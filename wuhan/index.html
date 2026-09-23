@@ -1,557 +1,543 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>武汉 4天4夜 · 精简行程单（含美食·奶茶·店铺）</title>
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#1f3a5f" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#15171b" media="(prefers-color-scheme: dark)">
+<html lang="zh-CN" data-page-node-id="YkfEUYpKu9158BC0FeA8td">
+<head data-page-node-id="nC1FEVwMDwDdEXe2CT2uU7">
+<meta charset="UTF-8" data-page-node-id="PYsTo4flXWcfV19WXeTGNL">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" data-page-node-id="QnFx4ccRt5eONAV5vfokuW">
+<meta name="theme-color" content="#1f3a5f" media="(prefers-color-scheme: light)" data-page-node-id="plgUPB79YiKW4wF8z2qrjn">
+<meta name="theme-color" content="#0f131a" media="(prefers-color-scheme: dark)" data-page-node-id="cywnXu0O1ekzsuOLT2yzaR">
+<meta name="description" content="武汉 4 天 4 夜精简行程单：9.28 落地 — 10.2 返厦。含预约抢票时间表、逐日安排、美食奶茶店铺、天气穿衣、通勤速查与预算。" data-page-node-id="fAxMVUbE52lJ3bUDFEWtZc">
+<meta name="format-detection" content="telephone=no" data-page-node-id="vUAA2GD8WidZvAWtlTJNr8">
+<title>武汉 4 天 4 夜 · 精简行程单（含美食·奶茶·店铺）</title>
 <style>
-  /* ================= 主题变量 ================= */
-  :root {
-    color-scheme: light dark;
-    --bg:#f5f3ee; --ink:#333; --card:#fff; --line:#e5e0d5; --line-soft:#f1ede4;
-    --th-bg:#f0ece2; --title:#1f3a5f; --muted:#8a8a8a; --accent:#d97b29;
-    --fee:#b05e12; --free:#1c7a2e;
-    --shadow:0 1px 4px rgba(0,0,0,.06);
-    --chip-bg:#f3f0e8; --chip-fg:#8c8779;
-    --item-bg:#faf8f3; --item-hover:#f3efe6; --accent-soft:#fdf0e3;
-    --eat-bg:#fdf6e6;  --eat-line:#e0a63c;  --eat-fg:#7d5410;
-    --tea-bg:#eef4fa;  --tea-line:#5b8fc9;  --tea-fg:#2f5d8a;
-    --hop-bg:#f6f2fc;  --hop-line:#8f6fc4;  --hop-fg:#5b3f96;
-    --warn-bg:#fff4f0; --warn-line:#d9534f;
-    --ok-bg:#eef6ee;   --ok-line:#4a9e5c;
-    --food-bg:#fffaf0; --food-line:#e0a63c;
-    --b-book-bg:#e8f5ea; --b-book-fg:#1c7a2e;
-    --b-fee-bg:#fdf0e3;  --b-fee-fg:#b05e12;
-    --b-free-bg:#eef3f9; --b-free-fg:#3d6b96;
-    --hl-green:#eef6ee; --hl-warm:#fdf0e3; --hl-plain:#faf8f3;
-    --hl-food:#fffaf0;  --hl-tea:#eef4fa;
-    --head-a:#1f3a5f; --head-b:#2e6f8e;
-    --fab-bg:rgba(31,58,95,.88);
+:root{
+  --bg:#f5f3ee;
+  --surface:#ffffff;
+  --surface-2:#faf8f3;
+  --line:#e5e0d5;
+  --ink:#333333;
+  --ink-2:#666666;
+  --ink-3:#8a8a8a;
+  --navy:#1f3a5f;
+  --orange:#d97b29;
+  --fee:#b05e12;
+  --ok:#1c7a2e;
+  --ok-bg:#e8f5ea;
+  --ok2-bg:#eef6ee;
+  --warn-bg:#fff4f0;
+  --warn-line:#d9534f;
+  --food-bg:#fffaf0;
+  --food-line:#e0a63c;
+  --eat-bg:#fdf6e6; --eat-line:#e0a63c; --eat-ink:#7d5410;
+  --tea-bg:#eef4fa; --tea-line:#5b8fc9; --tea-ink:#2f5d8a;
+  --hop-bg:#f6f2fc; --hop-line:#8f6fc4; --hop-ink:#5b3f96;
+  --free-bg:#eef3f9; --free-ink:#3d6b96;
+  --book-bg:#e8f5ea; --book-ink:#1c7a2e;
+  --thead-bg:#f0ece2;
+  --row-ok:#eef6ee;
+  --row-warn:#fdf0e3;
+  --row-food:#fffaf0;
+  --row-alt:#faf8f3;
+  --row-tea:#eef4fa;
+  --shadow:0 1px 4px rgba(0,0,0,.06);
+  --shadow-lg:0 8px 24px rgba(0,0,0,.14);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f131a;
+    --surface:#181e28;
+    --surface-2:#1e2531;
+    --line:#2e3746;
+    --ink:#e4e8ee;
+    --ink-2:#aab3c1;
+    --ink-3:#8b95a4;
+    --navy:#8fc0ea;
+    --orange:#f2ab63;
+    --fee:#f0b070;
+    --ok:#74d18c;
+    --ok-bg:#1b2a20;
+    --ok2-bg:#1b2a20;
+    --warn-bg:#2b1c1b;
+    --warn-line:#e06b66;
+    --food-bg:#2a2318;
+    --food-line:#e0a63c;
+    --eat-bg:#2a2318; --eat-line:#e0a63c; --eat-ink:#e9c88f;
+    --tea-bg:#1b2430; --tea-line:#5b8fc9; --tea-ink:#9dc3e8;
+    --hop-bg:#221d30; --hop-line:#8f6fc4; --hop-ink:#c5b0f0;
+    --free-bg:#1b2430; --free-ink:#9dc3e8;
+    --book-bg:#1b2a20; --book-ink:#8adf9f;
+    --thead-bg:#232a36;
+    --row-ok:#1a2a1f;
+    --row-warn:#2a2118;
+    --row-food:#26201a;
+    --row-alt:#202734;
+    --row-tea:#1b2430;
+    --shadow:0 1px 4px rgba(0,0,0,.35);
+    --shadow-lg:0 8px 24px rgba(0,0,0,.55);
   }
+}
+*,*::before,*::after{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.7;font-size:16px;
+  -webkit-font-smoothing:antialiased;overflow-wrap:break-word;
+}
+img{max-width:100%;height:auto;}
+.wrap{max-width:920px;margin:0 auto;padding:0 14px 48px;}
 
-  /* ================= 基础 ================= */
-  *, *::before, *::after { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
-                 "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    background: var(--bg); color: var(--ink); line-height: 1.65; font-size: 16px;
-    -webkit-font-smoothing: antialiased;
-    overflow-wrap: break-word; word-break: break-word;
+/* ---------- 顶部进度条 ---------- */
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#d97b29,#f0b25e);z-index:120;transition:width .08s linear;}
+
+/* ---------- 头图 ---------- */
+.hero{background:linear-gradient(135deg,#1f3a5f,#2e6f8e);color:#fff;border-radius:14px;padding:22px 18px;margin:14px 0 12px;}
+.hero h1{font-size:clamp(19px,5.2vw,23px);margin:0 0 6px;line-height:1.35;letter-spacing:.2px;}
+.hero p{margin:0;opacity:.93;font-size:13.5px;line-height:1.6;}
+.route{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;}
+.node{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:4px 10px;font-size:12px;white-space:nowrap;}
+.arrow{opacity:.6;font-size:11px;}
+
+/* ---------- 倒计时小条 ---------- */
+.countdown{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:13px;color:var(--ink-2);box-shadow:var(--shadow);}
+.countdown b{color:var(--orange);font-size:14.5px;}
+
+/* ---------- 目录 ---------- */
+.toc{position:sticky;top:0;z-index:60;padding:8px 0;margin:0 0 6px;}
+.toc-btn{width:100%;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;box-shadow:var(--shadow);text-align:left;}
+.toc-btn .ico{font-size:15px;line-height:1;}
+.toc-btn .cur{margin-left:auto;font-size:12.5px;color:var(--ink-3);max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.toc-btn .chev{font-size:11px;color:var(--ink-3);transition:transform .18s;}
+.toc.open .toc-btn .chev{transform:rotate(180deg);}
+.toc-list{position:absolute;left:0;right:0;top:calc(100% - 3px);margin:0;padding:6px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lg);max-height:60vh;overflow:auto;display:none;z-index:70;}
+.toc.open .toc-list{display:block;}
+.toc-list li{margin:0;}
+.toc-list a{display:block;padding:9px 11px;border-radius:8px;font-size:14px;color:var(--ink);text-decoration:none;line-height:1.45;}
+.toc-list a:active{background:var(--surface-2);}
+.toc-list a.on{background:var(--ok2-bg);color:var(--navy);font-weight:700;}
+
+/* ---------- 图例 ---------- */
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:12.5px;color:var(--ink-2);background:var(--surface);border-radius:12px;padding:12px 14px;margin-bottom:12px;box-shadow:var(--shadow);}
+.legend b{color:var(--ink);}
+.legend .eat,.legend .tea,.legend .hop{display:inline-block;margin-top:0;padding:3px 8px;}
+
+/* ---------- 标题 ---------- */
+h2{font-size:clamp(17px,4.7vw,18.5px);color:var(--navy);margin:26px 0 10px;padding-left:10px;border-left:4px solid var(--orange);line-height:1.4;scroll-margin-top:70px;}
+
+/* ---------- 卡片 ---------- */
+.card{background:var(--surface);border-radius:12px;padding:15px 15px;margin-bottom:12px;box-shadow:var(--shadow);}
+.day-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:3px 10px;margin-bottom:10px;padding-bottom:9px;border-bottom:1px dashed var(--line);}
+.day-head .t{font-size:15.5px;font-weight:700;color:var(--navy);line-height:1.45;}
+.day-head .d{font-size:12px;color:var(--ink-3);}
+
+/* ---------- 表格（桌面） ---------- */
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top;}
+th{background:var(--thead-bg);color:var(--navy);font-size:12.5px;white-space:nowrap;}
+tbody tr,.card table tr{background:transparent;}
+tr.row-ok{background:var(--row-ok);}
+tr.row-warn{background:var(--row-warn);}
+tr.row-food{background:var(--row-food);}
+tr.row-alt{background:var(--row-alt);}
+tr.row-tea{background:var(--row-tea);}
+
+/* ---------- 文字样式 ---------- */
+.time{color:var(--orange);font-weight:700;white-space:nowrap;}
+.spot{font-weight:700;color:var(--navy);}
+.fee{color:var(--fee);}
+.free{color:var(--ok);}
+.alt{color:var(--ink-3);font-size:12.5px;}
+.sub{font-size:12.5px;color:var(--ink-2);margin-top:7px;line-height:1.65;}
+.hl-fee{color:var(--fee);}
+.badge{display:inline-block;font-size:11.5px;line-height:1.6;border-radius:5px;padding:1px 6px;margin-right:4px;white-space:nowrap;}
+.b-book{background:var(--book-bg);color:var(--book-ink);}
+.b-fee{background:var(--eat-bg);color:var(--fee);}
+.b-free{background:var(--free-bg);color:var(--free-ink);}
+
+/* ---------- 店铺标签 ---------- */
+.eat,.tea,.hop{display:block;margin-top:5px;padding:5px 9px;border-radius:5px;font-size:12.5px;line-height:1.6;}
+.eat{background:var(--eat-bg);border-left:3px solid var(--eat-line);color:var(--eat-ink);}
+.tea{background:var(--tea-bg);border-left:3px solid var(--tea-line);color:var(--tea-ink);}
+.hop{background:var(--hop-bg);border-left:3px solid var(--hop-line);color:var(--hop-ink);}
+
+/* ---------- 提示块 ---------- */
+.warn{background:var(--warn-bg);border-left:4px solid var(--warn-line);padding:11px 14px;border-radius:8px;font-size:13.5px;line-height:1.7;margin:10px 0;}
+.ok{background:var(--ok2-bg);border-left:4px solid #4a9e5c;padding:11px 14px;border-radius:8px;font-size:13.5px;line-height:1.75;margin:10px 0;}
+.food{background:var(--food-bg);border-left:4px solid var(--food-line);padding:11px 14px;border-radius:8px;font-size:13.5px;line-height:1.7;margin:10px 0;}
+
+/* ---------- 列表 ---------- */
+ul{list-style:none;margin:0;padding:0;}
+ul li{font-size:13.5px;line-height:1.7;margin-bottom:8px;padding-left:15px;position:relative;}
+ul li:before{content:"·";position:absolute;left:3px;color:var(--orange);font-weight:700;}
+
+footer{margin-top:26px;font-size:12px;color:var(--ink-3);text-align:center;line-height:1.9;}
+
+/* ---------- 返回顶部 ---------- */
+.top-btn{position:fixed;right:14px;bottom:20px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--navy);font-size:17px;line-height:1;cursor:pointer;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:opacity .2s;z-index:90;}
+.top-btn.show{opacity:1;pointer-events:auto;}
+
+/* ================= 手机端：表格转卡片 ================= */
+@media (max-width:700px){
+  body{font-size:16px;}
+  .wrap{padding:0 11px 40px;}
+  .hero{border-radius:12px;padding:18px 15px;margin:10px 0 10px;}
+  .card{padding:13px 12px;border-radius:11px;}
+  .day-head .t{font-size:15px;}
+  h2{margin:24px 0 9px;}
+
+  table.stack{font-size:14px;margin:0;}
+  table.stack tr{display:block;}
+  table.stack tr:first-child{display:none;}
+  table.stack tr + tr{
+    display:block;border:1px solid var(--line);border-radius:10px;
+    padding:10px 11px;margin-bottom:9px;background:var(--surface-2);
   }
-  .wrap { max-width: 1020px; margin: 0 auto; padding: 28px 18px 56px; }
-  a { color: var(--title); }
-  a:focus-visible, button:focus-visible {
-    outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px;
+  table.stack tr:last-child{margin-bottom:0;}
+  table.stack tr.row-ok{background:var(--row-ok);}
+  table.stack tr.row-warn{background:var(--row-warn);}
+  table.stack tr.row-food{background:var(--row-food);}
+  table.stack tr.row-alt{background:var(--row-alt);}
+  table.stack tr.row-tea{background:var(--row-tea);}
+  table.stack td{display:block;border:none;padding:3px 0;font-size:14px;line-height:1.65;}
+  table.stack td:first-child{
+    font-size:15px;font-weight:700;color:var(--navy);
+    padding:0 0 6px;margin-bottom:6px;border-bottom:1px dashed var(--line);
   }
-
-  /* ================= 头部 ================= */
-  header { background: linear-gradient(135deg,var(--head-a),var(--head-b)); color:#fff; border-radius:14px; padding:26px; margin-bottom:20px; }
-  header h1 { font-size:23px; line-height:1.35; margin:0 0 8px; font-weight:700; }
-  header p { margin:0; opacity:.92; font-size:13.5px; line-height:1.6; }
-  .route { display:flex; align-items:center; gap:7px; margin-top:14px; flex-wrap:wrap; }
-  .node { background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.32); border-radius:9px; padding:5px 12px; font-size:12.5px; white-space:nowrap; }
-  .arrow { opacity:.65; font-size:12px; }
-
-  /* ================= 标题 / 卡片 ================= */
-  h2 { font-size:18.5px; color:var(--title); margin:30px 0 12px; padding-left:11px;
-       border-left:4px solid var(--accent); line-height:1.4; scroll-margin-top:16px; }
-  .card { background:var(--card); border-radius:12px; padding:18px 20px; margin-bottom:13px; box-shadow:var(--shadow); }
-  .day-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px; margin-bottom:10px; padding-bottom:9px; border-bottom:1px dashed var(--line); }
-  .day-head .t { font-size:16.5px; font-weight:700; color:var(--title); line-height:1.4; }
-  .day-head .d { font-size:12.5px; color:var(--muted); }
-
-  /* ================= 目录 ================= */
-  .toc { margin-bottom:13px; }
-  .toc-h { display:flex; justify-content:space-between; align-items:baseline; gap:10px;
-           margin-bottom:11px; padding-bottom:9px; border-bottom:1px dashed var(--line);
-           font-size:15px; font-weight:700; color:var(--title); }
-  .toc-n { font-size:12px; font-weight:400; color:var(--muted); white-space:nowrap; }
-  .toc-list { list-style:none; margin:0; padding:0; display:grid; gap:7px;
-              grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); }
-  .toc-list li { margin:0; padding:0; }
-  .toc-list a { display:flex; align-items:center; min-height:42px; padding:8px 12px;
-                border:1px solid var(--line); border-radius:9px; background:var(--item-bg);
-                color:var(--ink); text-decoration:none; font-size:14px; line-height:1.45; }
-  .toc-list a:hover { background:var(--item-hover); border-color:var(--accent); }
-  .toc-list a.is-active { background:var(--accent-soft); border-color:var(--accent); color:var(--title); font-weight:700; }
-
-  /* ================= 表格（宽屏） ================= */
-  .table-wrap { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
-  table { width:100%; border-collapse:collapse; font-size:13.5px; }
-  th, td { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
-  th { background:var(--th-bg); color:var(--title); font-size:12.5px; white-space:nowrap; }
-  .time { color:var(--accent); font-weight:700; white-space:nowrap; }
-  .spot { font-weight:700; color:var(--title); }
-  .fee  { color:var(--fee); }
-  .free { color:var(--free); }
-  .alt  { color:var(--muted); font-size:12.5px; }
-  .sub  { font-size:12.5px; color:var(--muted); margin-top:7px; line-height:1.7; }
-  .mt-12 { margin-top:12px; }
-
-  /* 行 / 单元格高亮（原内联样式的语义化版本） */
-  .hl-green { background:var(--hl-green); }
-  .hl-warm  { background:var(--hl-warm); }
-  .hl-plain { background:var(--hl-plain); }
-  .hl-food  { background:var(--hl-food); }
-  .hl-tea   { background:var(--hl-tea); }
-  .c-warm   { color:var(--fee); }
-
-  /* ================= 徽标 / 提示块 ================= */
-  .badge { display:inline-block; font-size:11.5px; border-radius:5px; padding:1px 6px; margin-right:4px; white-space:nowrap; }
-  .b-book { background:var(--b-book-bg); color:var(--b-book-fg); }
-  .b-fee  { background:var(--b-fee-bg);  color:var(--b-fee-fg); }
-  .b-free { background:var(--b-free-bg); color:var(--b-free-fg); }
-  .eat { background:var(--eat-bg); border-left:3px solid var(--eat-line); color:var(--eat-fg); padding:4px 8px; border-radius:4px; display:block; margin-top:5px; font-size:12.5px; }
-  .tea { background:var(--tea-bg); border-left:3px solid var(--tea-line); color:var(--tea-fg); padding:4px 8px; border-radius:4px; display:block; margin-top:5px; font-size:12.5px; }
-  .hop { background:var(--hop-bg); border-left:3px solid var(--hop-line); color:var(--hop-fg); padding:4px 8px; border-radius:4px; display:block; margin-top:5px; font-size:12.5px; }
-  .legend { display:flex; gap:16px; flex-wrap:wrap; align-items:center; font-size:12.5px; color:var(--muted);
-            background:var(--card); border-radius:12px; padding:12px 18px; margin-bottom:13px; box-shadow:var(--shadow); }
-  .legend b { color:var(--ink); }
-  .legend span { display:inline-flex; align-items:center; }
-  .legend .eat, .legend .tea, .legend .hop { display:inline-block; margin-top:0; }
-  .warn { background:var(--warn-bg); border-left:4px solid var(--warn-line); padding:11px 15px; border-radius:8px; font-size:13.5px; margin:10px 0; line-height:1.75; }
-  .ok   { background:var(--ok-bg);   border-left:4px solid var(--ok-line);   padding:11px 15px; border-radius:8px; font-size:13.5px; margin:10px 0; line-height:1.75; }
-  .food { background:var(--food-bg); border-left:4px solid var(--food-line); padding:11px 15px; border-radius:8px; font-size:13.5px; margin:10px 0; line-height:1.75; }
-  ul { list-style:none; margin:0; padding:0; }
-  ul li { font-size:13.5px; margin-bottom:7px; padding-left:15px; position:relative; line-height:1.7; }
-  ul li:before { content:"\00b7"; position:absolute; left:3px; color:var(--accent); font-weight:700; }
-  footer { margin-top:30px; font-size:12px; color:var(--muted); text-align:center; line-height:1.9; }
-
-  /* ================= 悬浮按钮 / 抽屉目录 ================= */
-  .fab { position:fixed; right:14px; width:44px; height:44px; border-radius:50%; border:0;
-         background:var(--fab-bg); color:#fff; font-size:18px; line-height:1; cursor:pointer;
-         display:flex; align-items:center; justify-content:center; text-decoration:none;
-         box-shadow:0 3px 12px rgba(0,0,0,.22); z-index:150; padding:0; }
-  .fab-top { bottom:18px; }
-  .fab-toc { bottom:72px; font-size:20px; display:none; }
-
-  .drawer { position:fixed; inset:0; z-index:200; display:flex; }
-  .drawer[hidden] { display:none; }
-  .drawer-mask { position:absolute; inset:0; background:rgba(0,0,0,.45); }
-  .drawer-panel { position:relative; margin-left:auto; width:min(86vw, 340px); height:100%;
-                  background:var(--card); box-shadow:-4px 0 24px rgba(0,0,0,.28);
-                  display:flex; flex-direction:column; }
-  @media (prefers-reduced-motion: no-preference) {
-    .drawer-panel { animation:drawerIn .22s ease-out; }
-    @keyframes drawerIn { from { transform:translateX(100%); } to { transform:translateX(0); } }
+  table.stack td.time:first-child{color:var(--orange);}
+  table.stack td::before{
+    content:attr(data-label) "：";
+    font-size:11.5px;color:var(--ink-3);font-weight:400;
   }
-  .drawer-head { display:flex; justify-content:space-between; align-items:center; gap:10px;
-                 padding:14px 16px; border-bottom:1px solid var(--line); }
-  .drawer-head b { font-size:16px; color:var(--title); }
-  .drawer-x { width:36px; height:36px; border:0; background:transparent; color:var(--muted);
-              font-size:18px; line-height:1; cursor:pointer; border-radius:8px; }
-  .drawer-body { overflow-y:auto; -webkit-overflow-scrolling:touch; padding:10px 12px 28px; }
-  .drawer-body .toc-list { grid-template-columns:1fr; }
-  .drawer-body .toc-list a { min-height:46px; }
+  table.stack td:first-child::before,
+  table.stack td.no-label::before{content:none;}
+  table.stack td.no-label{font-size:13.5px;color:var(--ink-2);}
+  table.stack .badge{margin-bottom:2px;}
+  .eat,.tea,.hop{font-size:13px;}
+  .sub{font-size:12.5px;}
+  ul li{font-size:14px;}
+  .legend{font-size:12.5px;padding:11px 12px;}
+}
 
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* ---------- 窄屏微调 ---------- */
+@media (max-width:380px){
+  .hero h1{font-size:18px;}
+  .node{font-size:11.5px;padding:3px 8px;}
+}
 
-  /* ================= 手机 / 平板窄屏 ================= */
-  @media (max-width: 820px) {
-    .wrap { padding:14px 12px 64px; }
-
-    header { padding:20px 16px; border-radius:13px; margin-bottom:16px; }
-    header h1 { font-size:19px; }
-    header p { font-size:13px; }
-    .route { gap:6px; margin-top:12px; }
-    .node { font-size:12px; padding:4px 9px; }
-    .arrow { font-size:11px; }
-
-    h2 { font-size:17px; margin:26px 0 10px; padding-left:10px; scroll-margin-top:12px; }
-    .card { padding:14px 13px; border-radius:12px; margin-bottom:12px; }
-    .day-head { flex-direction:column; align-items:flex-start; gap:3px; margin-bottom:11px; }
-    .day-head .t { font-size:16px; }
-    .day-head .d { font-size:12px; }
-
-    .toc-list { grid-template-columns:1fr; gap:6px; }
-    .toc-list a { min-height:40px; font-size:14.5px; padding:8px 11px; }
-    .toc-h { font-size:14.5px; }
-
-    .legend { gap:8px 14px; padding:12px 14px; font-size:13px; }
-    .legend .eat, .legend .tea, .legend .hop { width:auto; margin-top:0; }
-
-    /* 表格 → 卡片式：tr/td 改 block 后，table/tbody 必须一并脱离表格布局，
-       否则隐式 tbody 仍会生成匿名的 table-row/cell 包装盒，导致整表横向溢出 */
-    .table-wrap { overflow:visible; }
-    table { font-size:15px; border:0; }
-    table, thead, tbody, tfoot { display:block; width:100%; max-width:100%; }
-    table tr.th-row { display:none; }
-    table tr { display:block; border:1px solid var(--line); border-radius:10px; padding:9px 12px; margin:0 0 9px; }
-    table tr:last-child { margin-bottom:0; }
-    table td { display:block; border:0; padding:5px 0; font-size:15px; line-height:1.7; }
-    table td::before {
-      content: attr(data-label);
-      display: inline-block; font-size:11px; font-weight:700; color:var(--chip-fg);
-      background:var(--chip-bg); border-radius:4px; padding:1px 6px; margin-right:6px;
-      letter-spacing:.3px; white-space:nowrap;
-    }
-    table td:not([data-label]) { padding:7px 0; }
-    table td:not([data-label])::before { content:none; }
-    table td + td { border-top:1px dashed var(--line-soft); padding-top:7px; margin-top:2px; }
-    table td:first-child { padding-top:2px; border-top:0; margin-top:0; }
-
-    .sub { font-size:13.5px; line-height:1.75; margin-top:9px; }
-    .alt { font-size:13.5px; }
-    .eat, .tea, .hop { font-size:13.5px; line-height:1.7; padding:6px 9px; margin-top:7px; }
-    .warn, .ok, .food { font-size:14.5px; line-height:1.8; padding:12px 14px; margin:12px 0; }
-    .badge { font-size:11.5px; padding:2px 6px; }
-    ul li { font-size:14.5px; line-height:1.8; margin-bottom:9px; padding-left:16px; }
-    footer { font-size:12px; margin-top:26px; }
-
-    .fab-toc { display:flex; }
+/* ---------- 打印 / 导出 PDF ---------- */
+@page{size:A4;margin:12mm;}
+@media print{
+  :root{
+    --bg:#ffffff;--surface:#ffffff;--surface-2:#faf8f3;--line:#e5e0d5;
+    --ink:#333333;--ink-2:#666666;--ink-3:#8a8a8a;
+    --navy:#1f3a5f;--orange:#d97b29;--fee:#b05e12;--ok:#1c7a2e;
+    --row-ok:#eef6ee;--row-warn:#fdf0e3;--row-food:#fffaf0;--row-alt:#faf8f3;--row-tea:#eef4fa;
+    --thead-bg:#f0ece2;--shadow:none;--shadow-lg:none;
   }
-
-  @media (max-width: 360px) {
-    .wrap { padding:12px 10px 60px; }
-    header { padding:17px 13px; }
-    header h1 { font-size:17.5px; }
-    .card { padding:13px 11px; }
-    table tr { padding:8px 10px; }
-    table td { font-size:14.5px; }
-  }
-
-  /* ================= 夜间模式 ================= */
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg:#15171b; --ink:#dedad3; --card:#1e2126; --line:#343840; --line-soft:#2a2e35;
-      --th-bg:#262a31; --title:#a2c0de; --muted:#9198a1; --accent:#e59a55;
-      --fee:#dfa367; --free:#72c283;
-      --shadow:0 1px 4px rgba(0,0,0,.4);
-      --chip-bg:#282c33; --chip-fg:#9aa1a9;
-      --item-bg:#23262c; --item-hover:#2c3038; --accent-soft:#35291a;
-      --eat-bg:#2b2416;  --eat-line:#9c7629;  --eat-fg:#e6c489;
-      --tea-bg:#182530;  --tea-line:#45749e;  --tea-fg:#9dc0dd;
-      --hop-bg:#221c2e;  --hop-line:#7358a8;  --hop-fg:#b9a3dc;
-      --warn-bg:#2c1a18; --warn-line:#b85450;
-      --ok-bg:#17251b;   --ok-line:#4a9e5c;
-      --food-bg:#2a2114; --food-line:#a67c2c;
-      --b-book-bg:#1a2c20; --b-book-fg:#7fd08f;
-      --b-fee-bg:#2c2114;  --b-fee-fg:#dfa367;
-      --b-free-bg:#1a2530; --b-free-fg:#9dc0dd;
-      --hl-green:#1a2a20; --hl-warm:#2c2317; --hl-plain:#22252b;
-      --hl-food:#2a2114;  --hl-tea:#182530;
-      --head-a:#16293f; --head-b:#245b76;
-      --fab-bg:rgba(80,120,160,.9);
-    }
-  }
-
-  /* ================= 打印 ================= */
-  @page { size: A4; margin: 12mm 12mm 14mm; }
-  @media print {
-    :root { --bg:#fff; --card:#fff; --shadow:none; }
-    body { background:#fff; font-size:10.5pt; line-height:1.5; }
-    .wrap { max-width:none; padding:0; }
-    .fab, .drawer { display:none !important; }
-    header { background:#1f3a5f !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;
-             padding:14px 16px; border-radius:8px; margin-bottom:12px; }
-    header h1 { font-size:16pt; }
-    h2 { break-after:avoid; margin:14px 0 7px; font-size:12.5pt; scroll-margin-top:0; }
-    .card { box-shadow:none; border:1px solid #ddd; break-inside:auto; padding:8px 10px; margin-bottom:8px; }
-    .day-head { break-after:avoid; margin-bottom:6px; padding-bottom:5px; }
-    .toc { padding:8px 10px; }
-    .toc-list { grid-template-columns:1fr 1fr; gap:4px; }
-    .toc-list a { min-height:0; padding:3px 6px; border:0; background:transparent; font-size:9.5pt; }
-    a { color:inherit; text-decoration:none; }
-    .sub, .alt { font-size:9pt; }
-    .warn, .ok, .food { font-size:10pt; padding:6px 9px; margin:6px 0; break-inside:avoid;
-                        -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-    .eat, .tea, .hop { font-size:9pt; padding:2px 5px; margin-top:3px; break-inside:avoid;
-                       -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-    .hl-green, .hl-warm, .hl-plain, .hl-food, .hl-tea, .badge {
-      -webkit-print-color-adjust:exact; print-color-adjust:exact;
-    }
-
-    /* 打印时还原成紧凑表格（A4 宽度会落进手机断点，必须显式覆盖） */
-    .table-wrap { overflow:visible; }
-    table { display:table; border-collapse:collapse; font-size:9pt; width:100%; }
-    thead, tbody, tfoot { display:table-row-group; width:auto; }
-    table tr { display:table-row; border:0; border-radius:0; padding:0; margin:0; break-inside:avoid; }
-    table tr.th-row { display:table-row; }
-    table th, table td { display:table-cell; border:1px solid #ccc; padding:3px 5px; font-size:9pt; vertical-align:top; }
-    table th { background:#f0ece2 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-    table td::before { content:none; }
-    table td + td { border-top:1px solid #ccc; padding-top:3px; margin-top:0; }
-    table td:first-child { padding-top:3px; }
-    ul li { font-size:10pt; margin-bottom:4px; }
-    footer { margin-top:14px; font-size:8.5pt; }
-  }
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  body{background:#fff;font-size:12px;line-height:1.48;}
+  .progress,.toc,.top-btn,.countdown{display:none!important;}
+  .wrap{max-width:none;padding:0;}
+  .hero{border-radius:8px;padding:14px 16px;margin:0 0 10px;}
+  .card{box-shadow:none;border:1px solid #e5e0d5;padding:12px 13px;break-inside:avoid;page-break-inside:avoid;}
+  h2{font-size:15.5px;margin:14px 0 7px;break-after:avoid;page-break-after:avoid;}
+  .day-head{break-after:avoid;page-break-after:avoid;}
+  table.stack{font-size:10.8px;width:100%;}
+  table.stack tr{display:table-row!important;background:transparent!important;}
+  table.stack tr:first-child{display:table-row!important;}
+  table.stack td{display:table-cell!important;border:1px solid #e5e0d5!important;padding:5px 6px!important;font-size:10.8px!important;}
+  table.stack td::before{content:none!important;}
+  table.stack td:first-child{font-size:10.8px!important;font-weight:400!important;color:inherit!important;border-bottom:1px solid #e5e0d5!important;padding:5px 6px!important;margin:0!important;}
+  table.stack td.time:first-child{color:#d97b29!important;font-weight:700!important;}
+  ul li{font-size:11px;margin-bottom:5px;}
+  .warn,.ok,.food{font-size:11px;padding:8px 10px;break-inside:avoid;}
+  footer{font-size:10px;margin-top:14px;}
+}
 </style>
 </head>
-<body>
-<div class="wrap">
+<body data-page-node-id="4z3XdsTmibZnUsnGAAyc9q">
 
-<header>
-  <h1>武汉 4 天 4 夜 · 精简行程单</h1>
-  <p>9.28 晚落地（MF8367 已订）→ 10.2 动车 D3271 返厦｜住武汉美和酒店（黄鹤楼店）4 晚不换房</p>
-  <div class="route">
-    <span class="node">D0 9.28 落地</span><span class="arrow">→</span>
-    <span class="node">D1 9.29 武昌</span><span class="arrow">→</span>
-    <span class="node">D2 9.30 省博+汉口+知音号</span><span class="arrow">→</span>
-    <span class="node">D3 10.1 古德寺+东湖</span><span class="arrow">→</span>
-    <span class="node">D4 10.2 汉阳+返程</span>
+<div class="progress" id="progress" aria-hidden="true" data-page-node-id="JhGAG0JactA4URZxKIIrJ1"></div>
+
+<div class="wrap" data-page-node-id="rH1YIagMgNI67hr62ZctQ9">
+
+<header class="hero" data-page-node-id="X9KgbdHACC7jIZgTR4ph6p">
+  <h1 data-page-node-id="Khoj9i5BFeAb639u6AlxN8">武汉 4 天 4 夜 · 精简行程单</h1>
+  <p data-page-node-id="NBPf4BbQDtOlbdN9fN9AVe">9.28 晚落地（MF8367 已订）→ 10.2 动车 D3271 返厦｜住武汉美和酒店（黄鹤楼店）4 晚不换房</p>
+  <div class="route" data-page-node-id="o99elQSC7KT0otIfpjrrAz">
+    <span class="node" data-page-node-id="xDd2oMvphT9DQzGIM2YByL">D0 9.28 落地</span><span class="arrow" data-page-node-id="X4fzNZFaCELvJLtM0XX7Q6">→</span>
+    <span class="node" data-page-node-id="IsW8lnYlcqXSBGpD93WkDq">D1 9.29 武昌</span><span class="arrow" data-page-node-id="xhC2Fwif5wm3iAyrmL29sE">→</span>
+    <span class="node" data-page-node-id="pRaT3xHHFivyHyWWmvSrqC">D2 9.30 省博+汉口+知音号</span><span class="arrow" data-page-node-id="lCY8RkfY6DDe070YBbwg15">→</span>
+    <span class="node" data-page-node-id="zhZVbN739VXoYSVBx0XGjQ">D3 10.1 古德寺+东湖</span><span class="arrow" data-page-node-id="GDJxStUCwM3hzai21HXxds">→</span>
+    <span class="node" data-page-node-id="ttsqf6A2VO3Rs147mq8mp5">D4 10.2 汉阳+返程</span>
   </div>
 </header>
 
-<!--TOC-INLINE-->
-<nav class="toc card" aria-label="本页目录">
-  <div class="toc-h"><span>目录</span><span class="toc-n">共 8 节 · 点击跳转</span></div>
-  <ol class="toc-list">
-      <li><a href="#sec-1">一页速览</a></li>
-      <li><a href="#sec-2">① 要抢 / 要买的票（其余全免费免预约）</a></li>
-      <li><a href="#sec-3">② 逐日安排（吃 · 喝 · 店铺已标进格子里）</a></li>
-      <li><a href="#sec-4">③ 吃什么（按片区归好，照着走不绕路）</a></li>
-      <li><a href="#sec-5">④ 天气 & 穿衣</a></li>
-      <li><a href="#sec-6">⑤ 通勤速查（从酒店 / 中南路站出发）</a></li>
-      <li><a href="#sec-7">⑥ 避坑 + 待办</a></li>
-      <li><a href="#sec-8">⑦ 预算 & 雨天备选</a></li>
-  </ol>
+<div class="countdown" id="countdown" hidden data-page-node-id="g6Ej5Aca4HatSawz1IBojo">
+  <span data-page-node-id="VGiuiC697ATsN4GNwEc7Jk">🗓</span><span id="countdownText" data-page-node-id="kAjqqHIapFBAjFpqWpeL5X"></span>
+</div>
+
+<nav class="toc" id="toc" aria-label="目录" data-page-node-id="dfaqGvT3n6xDDsv5cHl1HO">
+  <button class="toc-btn" id="tocBtn" type="button" aria-expanded="false" aria-controls="tocList" data-page-node-id="HFTRovNDphHtArkCn0JLbV">
+    <span class="ico" data-page-node-id="OR3EnHgWtKbDXeCgUojuAF">☰</span><span data-page-node-id="UipK8vNT0ifE2Rvax4ZCDP">目录</span><span class="cur" id="tocCur" data-page-node-id="T4NXAOhvDaFqB5bj9U2Exv"></span><span class="chev" data-page-node-id="7muzF1FSN2EXXpEDjCbLwm">▾</span>
+  </button>
+  <ol class="toc-list" id="tocList" data-page-node-id="HOKnfR4UxweaEWpbq5tT07"></ol>
 </nav>
-<!--/TOC-INLINE-->
 
-<div class="legend">
-  <b>图例：</b>
-  <span class="eat">🍽 吃的（店名 + 在哪）</span>
-  <span class="tea">🧋 奶茶 · 饮品</span>
-  <span class="hop">↩ 吃完接着去哪（不回头）</span>
-  <span><span class="badge b-book">要抢</span><span class="badge b-fee">门票</span><span class="badge b-free">免预约</span></span>
+<div class="legend" data-page-node-id="iHn9depA87PYnO1Q2cJe7N">
+  <b data-page-node-id="8M6aKxtEJ54MD82Cn7D1Gs">图例：</b>
+  <span class="eat" data-page-node-id="mfNcAGrbWlErFk5dudhqbJ">🍽 吃的（店名 + 在哪）</span>
+  <span class="tea" data-page-node-id="Nc255Dvjsm8gS3EJHnAUuD">🧋 奶茶 · 饮品</span>
+  <span class="hop" data-page-node-id="BCcfOe3Tv2py6wndy1vIDv">↩ 吃完接着去哪（不回头）</span>
+  <span data-page-node-id="j3oRG4BWk6Rq0fusT5wzIL"><span class="badge b-book" data-page-node-id="7MIchmbFeO5Dpr8mCW4Z52">要抢</span><span class="badge b-fee" data-page-node-id="F0KdonqGuvZCNBihCYIhy1">门票</span><span class="badge b-free" data-page-node-id="pEIly6KUAuHGX0DlemSm74">免预约</span></span>
 </div>
 
-<h2 id="sec-1">一页速览</h2>
+<h2 data-page-node-id="kvtkQGdycL2xkaqUy8JNGs">一页速览</h2>
+<div class="card" data-page-node-id="O3XB753pTee9Tu1960WBC8">
+  <table data-page-node-id="t5WXjZfrjmAlQlVYAFATvS">
+    <tr data-page-node-id="YiY7ioJvgE9eZDvihCVLj7"><th data-page-node-id="BgcAkXeXr2eZJdOkghgAva">日期</th><th data-page-node-id="P44HZcAQAXDgv20fTQYvCh">主线</th><th data-page-node-id="G1cJffELU6kdBnoGksyXCt">吃 / 喝</th><th data-page-node-id="PNR9yBMifaeZnY17zvXiSB">天气</th><th data-page-node-id="bqagtpNhBFecDjgab9HROr">人流</th></tr>
+    <tr data-page-node-id="U5CUnAMfrfS6hMO7BSh10B"><td data-page-node-id="9UgSIdNVJ3zF0Q1anxo3tF">9.28 一</td><td data-page-node-id="lLHfcCfQKHwawjHdrVFloA">晚落地 → 入住（不外出）</td><td data-page-node-id="LpX0QxDOkJ8sfTlntTaoBB">就近解决 / 外卖</td><td data-page-node-id="B1KFmUdJZlfVOinHQXAqMy">多云，局地小雨 25~33℃</td><td data-page-node-id="dzgboTSYLMRWSzxy7Hmno2">低</td></tr>
+    <tr class="row-ok" data-page-node-id="Wzvf9S1FN6SmP0IevknABG"><td data-page-node-id="czMKGcWwMzCWWgqsnZlTNR"><b data-page-node-id="HWKa25gnFSJQNCjBbVZMAT">9.29 二</b></td><td data-page-node-id="RXsoj0tRIraWPSuWcNC21V"><b data-page-node-id="rnhZ4eL6Sb1HQ5Z0YBNfBC">武昌：黄鹤楼·户部巷·昙华林·长江大桥</b></td><td data-page-node-id="2x7nzpGyRX6rn4WY5DE7Lo">粮道街过早 · 大成路夜市</td><td data-page-node-id="W2romfyZgZTVfc93oVPXbp">阴转多云 21~28℃，阵风 5–6 级</td><td data-page-node-id="bLvnD4VRbUblaQyeGNDEHC"><b data-page-node-id="rpGnpnBFg4rRXajBMMtVTZ">工作日，低</b></td></tr>
+    <tr class="row-ok" data-page-node-id="LoVcWtPLWCFNRxHEC25UFo"><td data-page-node-id="kbnGnOFUKClQA9kz0TRUG1"><b data-page-node-id="d3lyaoKiAIBarCyPqJZnk5">9.30 三</b></td><td data-page-node-id="DdN3ZQlcBt6lfZlM8X3Nsa"><b data-page-node-id="WSpCLIm73hm7Ja8P9wc9sl">省博 + 汉口：江汉关·江汉路·黎黄陂路 + <span class="hl-fee" data-page-node-id="8SL9XIiMTS8eXMVCzhW5uy">《知音号》夜航</span></b></td><td data-page-node-id="OBsWSe12ohKVO1y4cR29d1">吉庆街 · <b data-page-node-id="g8t4WxZ3U4GMIA7agvgPxC">爷爷不泡茶</b> · 万松园晚餐 → 知音号</td><td data-page-node-id="OP1V9rqhwLGwyw7oEvTs3e">阴 20~26℃</td><td data-page-node-id="HAh41F3dyL9XSZvQdPTymR"><b data-page-node-id="0pjutCEEEGmNbkxoJBxohs">工作日，低</b></td></tr>
+    <tr class="row-warn" data-page-node-id="MOxruXteqfxYeckJ3JGf3T"><td data-page-node-id="OD3OE3GxOEUXjuq7iZrlUe"><b data-page-node-id="yKdSJmGiCtRLFCY42LvgfP">10.1 四</b></td><td data-page-node-id="tj6awqgmzHGvpdKfzoXn6C"><b data-page-node-id="9Pba8Ws8MVpPKKc3uW7X0i">古德寺 + 东湖（绿道·磨山）</b> <span class="hl-fee" data-page-node-id="UjY2i4rcTEXPBi6Ix8J2Kn">＋夜 长江烟花秀（可选）</span></td><td data-page-node-id="ihZd7t0AbOjqcNsckMJYEv">梨园 / 楚河汉街</td><td data-page-node-id="x3LXm3jKgCwyMvVvoLaNCE">阴 20~24℃</td><td data-page-node-id="CkuVHgA1lF6eAv4jH1cJnT">峰值（只走大空间）</td></tr>
+    <tr class="row-warn" data-page-node-id="VNz7Hbp0zhjfuZKQdBFA6d"><td data-page-node-id="C71WQzCZQ4tFIMQEvylcWJ">10.2 五</td><td data-page-node-id="WaTzi2QfT1kJc3FyZuSHmz">汉阳半日 → 13:07 D3271 返厦（终到<b data-page-node-id="8xifE33Km9pFbzn2JhmUBJ">厦门北</b>）</td><td data-page-node-id="ZHHXBcXaGHgPZ1g1mAlKkT">站内打包上车</td><td data-page-node-id="LSAOhWsI7jGH3UycKMIOeK">阴转多云 <b data-page-node-id="Tgk0MhsOPXWwBLBNUBsxI4">13~20℃（最凉）</b></td><td data-page-node-id="y75Yi7m9d6YcBGqCqbUHEQ">峰值（半日）</td></tr>
+  </table>
+  <p class="sub" data-page-node-id="ApZpBiCQ0Ty9uWabCRrXDV">核心逻辑：<b data-page-node-id="6UoY8aPvgja8zHjS8RutjI">要预约、要排队的全塞进 9.29 / 9.30 工作日；10.1 峰值日只去东湖这种"装得下人"的超大空间。</b></p>
+</div>
+
+<h2>① 预约 &amp; 抢票（其余免费免预约）</h2>
 <div class="card">
-  <div class="table-wrap"><table>
-    <tr class="th-row"><th>日期</th><th>主线</th><th>吃 / 喝</th><th>天气</th><th>人流</th></tr>
-    <tr><td data-label="日期">9.28 一</td><td data-label="主线">晚落地 → 入住（不外出）</td><td data-label="吃 / 喝">就近解决 / 外卖</td><td data-label="天气">多云，局地小雨 25~33℃</td><td data-label="人流">低</td></tr>
-    <tr class="hl-green"><td data-label="日期"><b>9.29 二</b></td><td data-label="主线"><b>武昌：黄鹤楼·户部巷·昙华林·长江大桥</b></td><td data-label="吃 / 喝">粮道街过早 · 大成路夜市</td><td data-label="天气">阴转多云 21~28℃，阵风 5–6 级</td><td data-label="人流"><b>工作日，低</b></td></tr>
-    <tr class="hl-green"><td data-label="日期"><b>9.30 三</b></td><td data-label="主线"><b>省博 + 汉口：江汉关·江汉路·黎黄陂路 + <span class="c-warm">《知音号》夜航</span></b></td><td data-label="吃 / 喝">吉庆街 · <b>爷爷不泡茶</b> · 万松园晚餐 → 知音号</td><td data-label="天气">阴 20~26℃</td><td data-label="人流"><b>工作日，低</b></td></tr>
-    <tr class="hl-warm"><td data-label="日期"><b>10.1 四</b></td><td data-label="主线"><b>古德寺 + 东湖（绿道·磨山）</b></td><td data-label="吃 / 喝">梨园 / 楚河汉街</td><td data-label="天气">阴 20~24℃</td><td data-label="人流">峰值（只走大空间）</td></tr>
-    <tr class="hl-warm"><td data-label="日期">10.2 五</td><td data-label="主线">汉阳半日 → 13:07 D3271 返厦（终到<b>厦门北</b>）</td><td data-label="吃 / 喝">站内打包上车</td><td data-label="天气">阴转多云 <b>13~20℃（最凉）</b></td><td data-label="人流">峰值（半日）</td></tr>
-  </table></div>
-  <p class="sub">核心逻辑：<b>要预约、要排队的全塞进 9.29 / 9.30 工作日；10.1 峰值日只去东湖这种"装得下人"的超大空间。</b></p>
+  <table>
+    <tr><th>时间节点</th><th>要办的</th><th>渠道</th><th>关键点</th></tr>
+    <tr class="row-warn">
+      <td class="time">今天 – 9.24</td>
+      <td><b>《知音号》9.30 晚 19:00 场</b></td>
+      <td>「武汉知音号」公众号 / 携程 / 美团</td>
+      <td>平日 ¥268、节假日 ¥328；提前 3–7 天订，国庆档现场基本无余票；<b>周一休演</b>，9.30（周三）正常开演</td>
+    </tr>
+    <tr class="row-ok">
+      <td class="time">9.25（周五）17:18</td>
+      <td><b>湖北省博物馆 9.30 免费票</b></td>
+      <td>「湖北省博物馆」公众号</td>
+      <td>每日 17:18 放票、最多提前 5 天，<b>全程唯一必须抢的</b>；没抢到就挂"门票候补"，之后每天 17:18 还会放退票</td>
+    </tr>
+    <tr class="row-warn">
+      <td class="time">9.26–9.28<br>每天上午 9:00</td>
+      <td><b>10.1 长江烟花秀核心观赏区</b>（可选）</td>
+      <td>「平安武汉」公众号的二维码链</td>
+      <td>实名 · 免费 · 限区域，<b>未预约不得进核心观赏区</b>；自选片区（推荐武昌）与出入口，约满即关闭</td>
+    </tr>
+    <tr>
+      <td class="time">9.28（周一）</td>
+      <td><b>黄鹤楼 9.29 日场票 ¥70</b></td>
+      <td>线上购票，刷身份证入园</td>
+      <td>提前 1 天买；<b>17:15 停止售票</b>；日场 ¥70 与夜场 ¥120 不互通，别买错</td>
+    </tr>
+    <tr>
+      <td class="time">行前 1–2 天</td>
+      <td>复核古德寺开门时间、东湖磨山是否临时限流</td>
+      <td>景区官方公众号</td>
+      <td>10.1 晚两江四岸有交通管控，先看官方出行提示</td>
+    </tr>
+    <tr class="row-ok">
+      <td class="time">现场即可<br>（免预约）</td>
+      <td>江汉关博物馆 / 辛亥革命博物院 / 晴川阁 / 东湖 / 古德寺 / 归元寺 / 武汉轮渡</td>
+      <td>—</td>
+      <td>江汉关凭本人有效证件刷证入馆（限流 300 人）；辛亥刷身份证；古德寺香火券 ¥13；归元寺 ¥10–15；轮渡现场扫码 ¥1.5–2。多数场馆周一闭馆（辛亥北区周二），你的行程不受影响</td>
+    </tr>
+  </table>
+  <p class="sub"><b>顺序：</b>订知音号 → 9.25 抢省博 → 9.26–9.28 抢烟花秀 → 9.28 买黄鹤楼票；其余全部现场解决。</p>
+  <p class="sub"><b>随到随逛（免费免预约）：</b>户部巷 · 昙华林 · 黎黄陂路 · 江汉路 · 汉口江滩 · 武昌江滩 · 长江大桥 · 楚河汉街 · 粮道街 · 沙湖公园 · 武汉轮渡（¥1.5–2，末班约 20:00）</p>
 </div>
 
-<h2 id="sec-2">① 要抢 / 要买的票（其余全免费免预约）</h2>
-<div class="card">
-  <div class="table-wrap"><table>
-    <tr class="th-row"><th>项目</th><th>票</th><th>预约 / 购票</th><th>日期</th></tr>
-    <tr class="hl-green">
-      <td data-label="项目"><b>湖北省博物馆</b></td>
-      <td data-label="票" class="free">免费<br><span class="alt">编钟演出 ¥50</span></td>
-      <td data-label="预约 / 购票"><span class="badge b-book">必须抢</span>公众号每日 17:18 放票、最多提前 5 天 → <b>9.25（周四）17:18 蹲点</b></td>
-      <td data-label="日期">9.30</td>
-    </tr>
-    <tr>
-      <td data-label="项目"><b>黄鹤楼</b></td>
-      <td data-label="票" class="fee">日场 ¥70<br><span class="alt">夜场 ¥120（不互通）</span></td>
-      <td data-label="预约 / 购票"><span class="badge b-book">提前 1 天线上买</span>刷身份证入园</td>
-      <td data-label="日期">9.29</td>
-    </tr>
-    <tr class="hl-green">
-      <td data-label="项目"><b>《知音号》夜场演出</b><br><span class="alt">汉口江滩内知音号码头 · 长江上的漂移式剧场</span></td>
-      <td data-label="票" class="fee">平日 ¥268<br><span class="alt">国庆及周末 ¥328</span></td>
-      <td data-label="预约 / 购票"><span class="badge b-book">提前 3–7 天订</span>「武汉知音号」公众号或携程/美团等授权平台；<b>周一休演</b>，迟到禁止登船，建议提前 45–60 分钟到码头取票安检</td>
-      <td data-label="日期">9.30 晚</td>
-    </tr>
-    <tr>
-      <td data-label="项目">古德寺 / 归元寺</td>
-      <td data-label="票" class="fee">¥13 / ¥10–15</td>
-      <td data-label="预约 / 购票"><span class="badge b-free">现场买</span></td>
-      <td data-label="日期">10.1 / 10.2</td>
-    </tr>
-    <tr>
-      <td data-label="项目">江汉关博物馆 / 辛亥革命博物院 / 晴川阁 / 东湖</td>
-      <td data-label="票" class="free">免费</td>
-      <td data-label="预约 / 购票">凭身份证直接进（晴川阁现场扫码）；<b>均周一闭馆</b>，你的行程不受影响</td>
-      <td data-label="日期">9.29–10.2</td>
-    </tr>
-    <tr>
-      <td colspan="4" class="alt hl-plain"><b>随到随逛（免费免预约）：</b>户部巷 · 昙华林 · 黎黄陂路 · 江汉路 · 汉口江滩 · 武昌江滩 · 长江大桥 · 楚河汉街 · 粮道街 · 沙湖公园 · 武汉轮渡（¥1.5–2，末班约 20:00）</td>
-    </tr>
-  </table></div>
-</div>
-
-<h2 id="sec-3">② 逐日安排（吃 · 喝 · 店铺已标进格子里）</h2>
+<h2>② 逐日安排（吃喝店铺已标进格子里）</h2>
 
 <div class="card">
   <div class="day-head"><span class="t">D0 · 9.28（周一）落地</span><span class="d">25~33℃ 闷热 · 夜里有雨带伞</span></div>
-  <div class="table-wrap"><table>
-    <tr class="th-row"><th>时间</th><th>安排</th><th>通勤</th></tr>
-    <tr><td data-label="时间" class="time">21:50</td><td data-label="安排">MF8367 落地天河机场 T2 → 取行李</td><td data-label="通勤">—</td></tr>
-    <tr><td data-label="时间" class="time">22:20</td><td data-label="安排">前往中南路酒店</td><td data-label="通勤">地铁 2 号线直达 <b>1h10m</b>（末班约 23:00）；赶不上打车 40 分钟 ¥90</td></tr>
-    <tr><td data-label="时间" class="time">23:10</td><td data-label="安排">入住</td><td data-label="通勤">—</td></tr>
-    <tr><td data-label="时间" class="time">23:30</td><td data-label="安排"><b>不外出，直接休息</b>（落地当晚养精蓄锐，明天 8:00 就要去过早）
-      <span class="eat">🍽 <b>就近解决</b>：机场 T2 到达层有便利店 / 快餐；或酒店周边、点外卖（热干面、糊汤粉夜里点得到）</span>
-      <span class="hop">↩ 今晚不出去，正好给 9.29 留足体力——那天要赶黄鹤楼 8:30 第一批，粮道街夜宵挪到 9.29 晚也不亏</span></td>
-      <td data-label="通勤">—</td></tr>
-  </table></div>
+  <table>
+    <tr><th>时间</th><th>安排</th><th>通勤</th></tr>
+    <tr><td class="time">21:50</td><td>MF8367 落地天河机场 T2 → 取行李</td><td>—</td></tr>
+    <tr><td class="time">22:20</td><td>前往中南路酒店</td><td>地铁 2 号线直达 <b>1h10m</b>（末班约 23:00）；赶不上打车 40 分钟 ¥90</td></tr>
+    <tr><td class="time">23:10</td><td>入住</td><td>—</td></tr>
+    <tr><td class="time">23:30</td><td><b>不外出，直接休息</b>（明早 8:00 就要去过早）
+      <span class="eat">🍽 就近解决：机场 T2 便利店 / 快餐，或酒店周边、点外卖（热干面、糊汤粉夜里点得到）</span></td><td>—</td></tr>
+  </table>
 </div>
 
 <div class="card">
-  <div class="day-head"><span class="t">D1 · 9.29（周二 · 工作日）武昌首义线</span><span class="d">21~28℃ · 北风阵风 5–6 级，大桥上风大</span></div>
-  <div class="table-wrap"><table>
-    <tr class="th-row"><th>时间</th><th>安排</th><th>通勤</th></tr>
-    <tr><td data-label="时间" class="time">08:00</td><td data-label="安排"><b>粮道街过早</b>
-      <span class="eat">🍽 热干面（<b>蔡林记</b>）｜ 三鲜豆皮 ｜ <b>赵师傅</b>·油饼包烧麦（排队王）｜ 蛋酒</span>
-      <span class="hop">↩ 吃完步行 10 分钟就是黄鹤楼，不用再折回酒店</span></td>
-      <td data-label="通勤">酒店→粮道街：打车 8 分钟</td></tr>
-    <tr><td data-label="时间" class="time">08:40</td><td data-label="安排"><span class="spot">黄鹤楼</span> <span class="badge b-fee">¥70</span><br>8:30 开园，赶第一批；17:15 停售
+  <div class="day-head"><span class="t">D1 · 9.29（周二 · 工作日）武昌首义线</span><span class="d">21~28℃ · 阵风 5–6 级，大桥上风大</span></div>
+  <table>
+    <tr><th>时间</th><th>安排</th><th>通勤</th></tr>
+    <tr><td class="time">08:00</td><td><b>粮道街过早</b>
+      <span class="eat">🍽 热干面（蔡林记）｜ 三鲜豆皮 ｜ <b>赵师傅</b>·油饼包烧麦（排队王）｜ 蛋酒</span>
+      <span class="hop">↩ 吃完步行 10 分钟就是黄鹤楼，不用折回酒店</span></td>
+      <td>酒店→粮道街：打车 8 分钟</td></tr>
+    <tr><td class="time">08:40</td><td><span class="spot">黄鹤楼</span> <span class="badge b-fee">¥70</span><br>8:30 开园，赶第一批；17:15 停售
       <span class="alt">不进门想拍照：地铁司门口黄鹤楼站 C 口红墙</span>
       <span class="hop">↩ 下山即司门口，直接接下一站户部巷</span></td>
-      <td data-label="通勤">步行 12 分钟</td></tr>
-    <tr><td data-label="时间" class="time">11:30</td><td data-label="安排">户部巷 <span class="alt">（走马观花拍照即可）</span>
+      <td>步行 12 分钟</td></tr>
+    <tr><td class="time">11:30</td><td>户部巷 <span class="alt">（走马观花拍照即可）</span>
       <span class="eat">🍽 老字号可试 <b>徐嫂糊汤粉</b>；<b>但别当正餐</b>——商业化重、价贵</span></td>
-      <td data-label="通勤">步行 10 分钟</td></tr>
-    <tr><td data-label="时间" class="time">13:00</td><td data-label="安排"><span class="spot">昙华林</span>文艺老街
+      <td>步行 10 分钟</td></tr>
+    <tr><td class="time">13:00</td><td><span class="spot">昙华林</span>文艺老街
       <span class="tea">🧋 街内咖啡 / 茶饮密集，随便挑一家歇脚</span>
       <span class="alt">想正经吃饭：打车 10 分钟去<b>大成路</b>（小秋水饺 · 丽华早点 · 李记鲜鱼糊汤粉）</span></td>
-      <td data-label="通勤">步行 15 分钟</td></tr>
-    <tr><td data-label="时间" class="time">14:30</td><td data-label="安排"><span class="spot">辛亥革命博物院 · 南区</span> <span class="badge b-free">免费·刷身份证</span><br>16:00 停止入馆
+      <td>步行 15 分钟</td></tr>
+    <tr><td class="time">14:30</td><td><span class="spot">辛亥革命博物院 · 南区</span> <span class="badge b-free">免费·刷身份证</span><br>16:00 停止入馆
       <span class="alt">北区（红楼）周二闭馆，今天只去南区</span></td>
-      <td data-label="通勤">打车 8 分钟</td></tr>
-    <tr><td data-label="时间" class="time">16:30</td><td data-label="安排"><span class="spot">长江大桥</span>步行跨江</td><td data-label="通勤">步行 10 分钟到桥头</td></tr>
-    <tr><td data-label="时间" class="time">18:00</td><td data-label="安排"><span class="spot">武昌江滩</span>看两岸灯光秀 + 中华路码头坐轮渡</td><td data-label="通勤">步行 15 分钟；轮渡单程 10 分钟</td></tr>
-    <tr><td data-label="时间" class="time">19:30</td><td data-label="安排"><b>晚餐 + 回酒店顺路</b>
+      <td>打车 8 分钟</td></tr>
+    <tr><td class="time">16:30</td><td><span class="spot">长江大桥</span>步行跨江</td><td>步行 10 分钟到桥头</td></tr>
+    <tr><td class="time">18:00</td><td><span class="spot">武昌江滩</span>看两岸灯光秀 + 中华路码头坐轮渡</td><td>步行 15 分钟；轮渡单程 10 分钟</td></tr>
+    <tr><td class="time">19:30</td><td><b>晚餐 + 回酒店顺路</b>
       <span class="eat">🍽 <b>大成路夜市</b>：小秋水饺（66 号）｜ 李记鲜鱼糊汤粉（26 号）｜ 丽华早点（8 号）｜ 司门口一带也不少</span>
-      <span class="hop">↩ 大成路离酒店只 1.5km，吃完打车 5 分钟回房，明天要早起</span></td>
-      <td data-label="通勤">打车 5 分钟回酒店</td></tr>
-  </table></div>
+      <span class="hop">↩ 大成路离酒店 1.5km，吃完打车 5 分钟回房，明天要早起</span></td>
+      <td>打车 5 分钟回酒店</td></tr>
+  </table>
 </div>
 
 <div class="card">
   <div class="day-head"><span class="t">D2 · 9.30（周三 · 工作日）省博 + 汉口老城 + 知音号夜航</span><span class="d">20~26℃ · 长袖 + 薄外套（晚上江风大）</span></div>
-  <div class="table-wrap"><table>
-    <tr class="th-row"><th>时间</th><th>安排</th><th>通勤</th></tr>
-    <tr><td data-label="时间" class="time">08:30</td><td data-label="安排">出发去省博（9:00 开馆，赶第一批）</td><td data-label="通勤">地铁 2 号线→街道口换 8 号线，<b>30 分钟</b></td></tr>
-    <tr><td data-label="时间" class="time">09:00<br>–12:00</td><td data-label="安排"><span class="spot">湖北省博物馆</span> <span class="badge b-book">9.25 17:18 抢票</span><br>越王勾践剑 · 曾侯乙编钟 · 楚国八百年</td><td data-label="通勤">—</td></tr>
-    <tr><td data-label="时间" class="time">12:20</td><td data-label="安排">午餐：楚河汉街
+  <table>
+    <tr><th>时间</th><th>安排</th><th>通勤</th></tr>
+    <tr><td class="time">08:30</td><td>出发去省博（9:00 开馆，赶第一批）</td><td>地铁 2 号线→街道口换 8 号线，<b>30 分钟</b></td></tr>
+    <tr><td class="time">09:00<br>–12:00</td><td><span class="spot">湖北省博物馆</span> <span class="badge b-book">9.25 17:18 抢票</span><br>越王勾践剑 · 曾侯乙编钟 · 楚国八百年</td><td>—</td></tr>
+    <tr><td class="time">12:20</td><td>午餐：楚河汉街
       <span class="eat">🍽 汉街餐饮最密集，湖北菜 / 简餐 / 面馆都有</span>
-      <span class="tea">🧋 <b>爷爷不泡茶（汉街店）</b>——武汉本土招牌，第一杯就在这喝，点「武汉茉莉」</span></td>
-      <td data-label="通勤">步行或打车 10 分钟</td></tr>
-    <tr><td data-label="时间" class="time">13:00</td><td data-label="安排">打车过江去汉口</td><td data-label="通勤">30–35 分钟（约 ¥35）</td></tr>
-    <tr><td data-label="时间" class="time">13:50</td><td data-label="安排"><span class="spot">江汉关博物馆</span>（顶楼平台离钟最近） <span class="badge b-free">免费·免预约</span><br>限流 260 人，工作日基本不排队
+      <span class="tea">🧋 <b>爷爷不泡茶（汉街店）</b>——本土招牌，第一杯就在这喝，点「武汉茉莉」</span></td>
+      <td>步行或打车 10 分钟</td></tr>
+    <tr><td class="time">13:00</td><td>打车过江去汉口</td><td>30–35 分钟（约 ¥35）</td></tr>
+    <tr><td class="time">13:50</td><td><span class="spot">江汉关博物馆</span>（顶楼平台离钟最近） <span class="badge b-free">免费·免预约</span><br>限流 300 人，凭本人有效证件刷证入馆，工作日基本不排队
       <span class="tea">🧋 中山大道 627 号有 <b>茶颜悦色</b>（美术馆店），出馆步行可达</span></td>
-      <td data-label="通勤">—</td></tr>
-    <tr><td data-label="时间" class="time">15:00</td><td data-label="安排"><span class="spot">江汉路步行街</span>（民国建筑群）
+      <td>—</td></tr>
+    <tr><td class="time">15:00</td><td><span class="spot">江汉路步行街</span>（民国建筑群）
       <span class="tea">🧋 <b>爷爷不泡茶（江汉路店）</b>：江汉路、汉街是它卖最火的两家，街上顺手买</span>
       <span class="eat">🍽 隔壁<b>吉庆街</b>：<b>老通城豆皮大王</b>（三鲜豆皮）｜ <b>汪玉霞</b>（糕点）｜ 蔡林记</span>
       <span class="alt">← 假期夜晚全城最挤，只能白天来</span></td>
-      <td data-label="通勤">步行 10 分钟</td></tr>
-    <tr><td data-label="时间" class="time">16:15</td><td data-label="安排"><span class="spot">黎黄陂路老租界</span>：巴公房子 · 宋庆龄旧居
+      <td>步行 10 分钟</td></tr>
+    <tr><td class="time">16:15</td><td><span class="spot">黎黄陂路老租界</span>：巴公房子 · 宋庆龄旧居
       <span class="tea">🧋 整条街都是咖啡 / 老洋房茶馆，最适合坐下来歇脚</span>
-      <span class="hop">↩ 吉庆街 → 黎黄陂路 → 江汉路三个点互相步行 10–15 分钟，一圈走完不回头</span></td>
-      <td data-label="通勤">步行 15 分钟</td></tr>
-    <tr><td data-label="时间" class="time">17:00</td><td data-label="安排"><b>晚餐：万松园（雪松路一条街）</b> <span class="alt">← 提前半小时吃，为 19:00 的知音号让路</span>
+      <span class="hop">↩ 吉庆街 → 黎黄陂路 → 江汉路三点互步 10–15 分钟，一圈走完不回头</span></td>
+      <td>步行 15 分钟</td></tr>
+    <tr><td class="time">17:00</td><td><b>晚餐：万松园（雪松路一条街）</b> <span class="alt">← 提前半小时吃，为 19:00 的知音号让路</span>
       <span class="eat">🍽 <b>靓靓蒸虾</b>·头牌蒸虾（创始店）｜ <b>巴厘龙虾</b>·榜首油焖大虾（一店）｜ <b>夏氏砂锅</b>（73 号）｜ <b>沈记海鲜烧烤</b>·蟹脚面（44 号）｜ 阿宝生煎包 ｜ 金焱牛肉粉大王</span>
       <span class="alt">⚠️ 10 月初已是小龙虾季尾，去前电话问一下有没有</span></td>
-      <td data-label="通勤">黎黄陂路→万松园：打车 10 分钟</td></tr>
-    <tr><td data-label="时间" class="time">18:05</td><td data-label="安排">打车去 <span class="spot">知音号码头</span>（汉口江滩内，三阳路与五福路之间临江步道）</td><td data-label="通勤">万松园→码头：打车 15–20 分钟</td></tr>
-    <tr><td data-label="时间" class="time">18:25</td><td data-label="安排">码头取票 · 安检 · 趸船候船区拍照 <span class="alt">（黄包车 · 老爷车 · 民国海报墙，入场免费领《知音报》当道具；旗袍租赁 ¥80–150，款式有限）</span>
+      <td>黎黄陂路→万松园：打车 10 分钟</td></tr>
+    <tr><td class="time">18:05</td><td>打车去 <span class="spot">知音号码头</span>（汉口江滩内，三阳路与五福路之间临江步道）</td><td>万松园→码头：打车 15–20 分钟</td></tr>
+    <tr><td class="time">18:25</td><td>码头取票 · 安检 · 趸船候船区拍照 <span class="alt">（黄包车 · 老爷车 · 民国海报墙，入场免费领《知音报》；旗袍租赁 ¥80–150）</span>
       <span class="hop">↩ 迟到禁止登船，务必按票面时间提前 45–60 分钟到</span></td>
-      <td data-label="通勤">步行 5 分钟即到码头（1/7 号线三阳路站 B 口）</td></tr>
-    <tr class="hl-food"><td data-label="时间" class="time">19:00</td><td data-label="安排"><b>🚢 《知音号》开演</b>（约 90 分钟）<br>一层鎏金舞厅 → 二层船舱小剧场 → 三层专属客舱（拍照黄金时间）→ <b>顶层甲板看两江四岸夜景</b>
-      <span class="alt">船会真的开出去，从江心回望两岸灯光——比在江滩岸上看高一个层次。船内拍照禁开闪光灯</span>
-      <span class="alt">若 9.30 只排 19:30 单场，则 18:25 取票后先在江滩走走，整体顺延 30 分钟，末班地铁约 23:00 仍来得及</span></td>
-      <td data-label="通勤"><span class="badge b-fee">平日 ¥268 / 节假日 ¥328</span></td></tr>
-    <tr><td data-label="时间" class="time">20:30</td><td data-label="安排">散场 → 人已在 <span class="spot">汉口江滩</span> 里，顺路沿江散步看两岸灯光秀
-      <span class="hop">↩ 江滩步行 12 分钟到地铁 2 号线「江汉路」站 → 4 站 12 分钟直达中南路，收尾不绕路</span></td>
-      <td data-label="通勤">—</td></tr>
-    <tr><td data-label="时间" class="time">21:15</td><td data-label="安排">回酒店（明天要早起赶古德寺第一批）</td><td data-label="通勤">地铁 2 号线 4 站，<b>12 分钟</b></td></tr>
-  </table></div>
-  <p class="sub">🚢 <b>《知音号》实操提示</b>：① 官方渠道提前 <b>3–7 天</b> 购票，国庆档现场基本无余票；② <b>周一休演</b>，你排的 9.30（周三）正常开演；③ 建议穿旗袍 / 民国风或素雅衣物，沉浸感和出片效果差一个档次；④ 顶层甲板江风大，带件薄外套；⑤ 船内禁开闪光灯，1.2 米以下儿童夜间谢绝登船。</p>
+      <td>步行 5 分钟（1/7 号线三阳路站 B 口）</td></tr>
+    <tr class="row-food"><td class="time">19:00</td><td><b>🚢 《知音号》开演</b>（约 90 分钟）<br>舞厅 → 船舱小剧场 → 专属客舱（拍照黄金时间）→ <b>顶层甲板看两江四岸夜景</b>
+      <span class="alt">船会真的开出去，从江心回望两岸灯光。若只排 19:30 单场，整体顺延 30 分钟，末班地铁约 23:00 仍来得及</span></td>
+      <td><span class="badge b-fee">平日 ¥268 / 节假日 ¥328</span></td></tr>
+    <tr><td class="time">20:30</td><td>散场 → 人已在 <span class="spot">汉口江滩</span> 里，顺路沿江散步看两岸灯光秀
+      <span class="alt">今晚正是<b>长江灯光秀「中秋国庆特辑」</b>：9.30–10.7 每晚 19:00–22:00，两江四岸千栋楼宇同步点亮，免费</span>
+      <span class="hop">↩ 江滩步行 12 分钟到地铁 2 号线「江汉路」站 → 4 站直达中南路</span></td>
+      <td>—</td></tr>
+    <tr><td class="time">21:15</td><td>回酒店（明天要早起赶古德寺第一批）</td><td>地铁 2 号线 4 站，<b>12 分钟</b></td></tr>
+  </table>
+  <p class="sub">🚢 <b>《知音号》提示</b>：建议穿旗袍 / 民国风或素雅衣物，沉浸感和出片效果差一个档次；顶层甲板江风大，带件薄外套；船内禁开闪光灯，1.2 米以下儿童夜间谢绝登船。</p>
 </div>
 
 <div class="card">
   <div class="day-head"><span class="t">D3 · 10.1（周四 · 国庆峰值）古德寺 + 东湖</span><span class="d">20~24℃ · 江边风大，带防风外套</span></div>
-  <div class="table-wrap"><table>
-    <tr class="th-row"><th>时间</th><th>安排</th><th>通勤</th></tr>
-    <tr><td data-label="时间" class="time">07:30</td><td data-label="安排">出发去汉口（今天唯一的关键就是早起）
+  <table>
+    <tr><th>时间</th><th>安排</th><th>通勤</th></tr>
+    <tr><td class="time">07:30</td><td>出发去汉口（今天唯一的关键就是早起）
       <span class="eat">🍽 早点在酒店周边解决，别为吃排队耽误赶第一批</span></td>
-      <td data-label="通勤">地铁 2→1 号线 <b>40 分钟</b>；打车过江 25 分钟</td></tr>
-    <tr><td data-label="时间" class="time">08:20</td><td data-label="安排"><span class="spot">古德寺</span> <span class="badge b-fee">香火券 ¥13</span><br>约 8:00 开门，赶第一批；不穿短裙 / 暴露衣物</td><td data-label="通勤">寺内约 40 分钟</td></tr>
-    <tr><td data-label="时间" class="time">09:00</td><td data-label="安排">打车过江去东湖</td><td data-label="通勤">过江约 35 分钟</td></tr>
-    <tr><td data-label="时间" class="time">09:45</td><td data-label="安排"><span class="spot">东湖听涛 + 绿道骑行</span> <span class="badge b-free">免费</span><br>几百公顷开敞空间，人流一进去就被稀释</td><td data-label="通勤">单车约 ¥10/小时</td></tr>
-    <tr><td data-label="时间" class="time">12:00</td><td data-label="安排">午餐：梨园 / 楚河汉街（就在湖边）
+      <td><b>打车过江约 25 分钟（推荐，赶 8:30 第一批最稳）</b>；地铁 2→8 号线至赵家条站，约 45 分钟</td></tr>
+    <tr><td class="time">08:30</td><td><span class="spot">古德寺</span> <span class="badge b-fee">香火券 ¥13</span><br><b>08:30 开园（16:30 停止入园）</b>，正好赶开门第一批；不穿短裙 / 暴露衣物，寺内保持安静
+      <span class="hop">↩ 地铁 <b>8 号线赵家条站</b> 或 <b>3 号线罗家庄站</b>步行可达</span></td><td>寺内约 40 分钟</td></tr>
+    <tr><td class="time">09:00</td><td>打车过江去东湖</td><td>过江约 35 分钟</td></tr>
+    <tr><td class="time">09:45</td><td><span class="spot">东湖听涛 + 绿道骑行</span> <span class="badge b-free">免费</span><br>几百公顷开敞空间，人流一进去就被稀释</td><td>单车约 ¥10/小时</td></tr>
+    <tr><td class="time">12:00</td><td>午餐：梨园 / 楚河汉街（就在湖边）
       <span class="eat">🍽 梨园一带餐馆多，汉街选择更全（湖锦酒楼等湖北菜也有）</span>
       <span class="tea">🧋 汉街再补一杯 <b>爷爷不泡茶</b>，下午逛东湖正好解渴</span></td>
-      <td data-label="通勤">打车 12 分钟</td></tr>
-    <tr><td data-label="时间" class="time">13:30</td><td data-label="安排"><span class="spot">磨山</span>：楚城 → 楚天台 360° 俯瞰东湖<br><span class="badge b-free">大门票免费</span>楚天台 ¥20 / 索道 ¥30 / 滑道 ¥35
-      <span class="alt">主园区 8:30–17:00，16:30 停止付费项目检票 → 13:30 到磨山时间刚好，别拖到下午 4 点后</span></td>
-      <td data-label="通勤">听涛→磨山：打车 10 分钟或骑行 40 分钟</td></tr>
-    <tr><td data-label="时间" class="time">17:30</td><td data-label="安排"><span class="spot">楚河汉街</span>晚餐 + 夜景
+      <td>打车 12 分钟</td></tr>
+    <tr><td class="time">13:30</td><td><span class="spot">磨山</span>：楚城 → 楚天台 360° 俯瞰东湖<br><span class="badge b-free">大门票免费</span><b>楚天台 ¥20（已含编钟乐舞演出）</b> ｜ 索道单程 ¥30 / 往返 ¥50 ｜ 山林滑道 上行 ¥20 / 下行 ¥40
+      <span class="alt">国庆场：索道 9:00–17:00、滑道 9:30–17:00、编钟 10:30 / 11:30 / 14:00 / 15:00 / 16:00 / 17:00 → 13:30 到磨山刚好接得住</span>
+      <span class="hop">↩ 绿道观光车 10.1 起运营：环郭郑湖 / 环团山线 单程 ¥30、联程 ¥40，磨山走累了直接坐车到梅园码头</span></td>
+      <td>听涛→磨山：打车 10 分钟或骑行 40 分钟；402 路至磨山南门</td></tr>
+    <tr><td class="time">17:30</td><td><span class="spot">楚河汉街</span>晚餐 + 夜景
       <span class="eat">🍽 汉街沿街餐厅密集，看着挑，不用提前订</span></td>
-      <td data-label="通勤">打车 20 分钟</td></tr>
-    <tr><td data-label="时间" class="time">20:00</td><td data-label="安排">回酒店（明天要赶 13:07 的动车，早睡）</td><td data-label="通勤">地铁 4 号线 <b>20 分钟</b></td></tr>
-  </table></div>
-  <p class="sub">起晚了可随时砍掉古德寺，直接 8:00 进东湖。</p>
+      <td>打车 20 分钟</td></tr>
+    <tr><td class="time">19:00</td><td><b>🎆 可选：10.1 长江烟花秀</b>（20:00 起，约 40 分钟，两江四岸均可见）
+      <span class="hop">↩ 要看就 19:00 出发去占位；详情与预约办法见下方专段</span></td>
+      <td>去中华路城市阳台：打车 15 分钟</td></tr>
+    <tr><td class="time">21:00</td><td>散场回酒店（两岸人极多、地铁会限流，预留 40–60 分钟）<br><span class="alt">不看烟花就 20:00 从汉街直接回酒店早睡——<b>明天 11:45 前必须出发去武汉站</b></span></td><td>地铁 5→4 号线 <b>30–40 分钟</b></td></tr>
+  </table>
+  <p class="sub">起晚了可随时砍掉古德寺，直接 8:00 进东湖。<b>今晚是你这趟唯一的国庆夜</b>——10.1 的长江烟花秀 + 灯光秀特辑是全年最大场面，想看就必须在 9.26–9.28 抢到预约。</p>
+  <div class="warn">
+    <b>🎆 10.1「相约长江看烟花」专段（可选，需预约）</b><br>
+    · <b>规模</b>：20:00 起约 40 分钟，长江大桥—长江二桥之间江面；烟花 + 无人机编队 + 激光 + 长江灯光秀四重联动<br>
+    · <b>预约</b>：实名 · 免费 · 限区域，<b>未预约不得进入核心观赏区</b>；9.26–9.28 每天上午 9:00「平安武汉」二维码链放号，自选片区（推荐武昌）与出入口，约满即关闭<br>
+    · <b>分区</b>：武昌江滩大堤口闸口—铁机路闸口、临江大道武昌湾公园、汉口江滩 1 号门—永清门、汉阳江滩南岸嘴<br>
+    · <b>最顺落点</b>：武昌<b>中华路城市阳台</b>（正对长江大桥，离酒店最近，19:00 前占位）；不想挤可买长江游船票（知音号 / 古琴号 / 两江游览 / 船长 9 号）从江面看；散场人多、地铁限流，预留 40–60 分钟
+  </div>
 </div>
 
 <div class="card">
   <div class="day-head"><span class="t">D4 · 10.2（周五）汉阳半日 → 13:07 D3271 返厦（终到厦门北）</span><span class="d">13~20℃ 全程最凉，早上穿厚外套</span></div>
-  <div class="table-wrap"><table>
-    <tr class="th-row"><th>时间</th><th>安排</th><th>通勤</th></tr>
-    <tr><td data-label="时间" class="time">07:30</td><td data-label="安排">早餐 → 退房，大件行李寄前台
+  <table>
+    <tr><th>时间</th><th>安排</th><th>通勤</th></tr>
+    <tr><td class="time">07:30</td><td>早餐 → 退房，大件行李寄前台
       <span class="eat">🍽 就近过早即可；<b>手信别留到今天买</b>（9.30 江汉路 / 汪玉霞已买好）</span></td>
-      <td data-label="通勤">—</td></tr>
-    <tr><td data-label="时间" class="time">08:10</td><td data-label="安排"><span class="spot">归元禅寺</span> <span class="badge b-fee">¥10–15</span><br>数罗汉 · 双面观音，8:00 开门人少
+      <td>—</td></tr>
+    <tr><td class="time">08:10</td><td><span class="spot">归元禅寺</span> <span class="badge b-fee">¥10–15</span><br>数罗汉 · 双面观音，8:00 开门人少
       <span class="alt">汉阳好吃的多为宵夜向，午饭不用在这吃</span></td>
-      <td data-label="通勤">地铁 4 号线 6 站 + 步行 12 分钟，约 30 分钟</td></tr>
-    <tr><td data-label="时间" class="time">09:50</td><td data-label="安排"><span class="spot">汉阳造艺术区</span> <span class="badge b-free">免费</span> <span class="alt">时间紧可直接跳过</span></td><td data-label="通勤">打车 10 分钟</td></tr>
-    <tr><td data-label="时间" class="time">10:30</td><td data-label="安排"><span class="spot">晴川阁</span>：与黄鹤楼隔江对望，最佳江景机位 <span class="badge b-free">白天免费</span>
+      <td>地铁 4 号线 6 站 + 步行 12 分钟，约 30 分钟</td></tr>
+    <tr><td class="time">09:50</td><td><span class="spot">汉阳造艺术区</span> <span class="badge b-free">免费</span> <span class="alt">时间紧可直接跳过</span></td><td>打车 10 分钟</td></tr>
+    <tr><td class="time">10:30</td><td><span class="spot">晴川阁</span>：与黄鹤楼隔江对望，最佳江景机位 <span class="badge b-free">白天免费</span>
       <span class="hop">↩ 看完直接过江回酒店取行李，不再往南走</span></td>
-      <td data-label="通勤">打车 5–10 分钟</td></tr>
-    <tr><td data-label="时间" class="time">11:15</td><td data-label="安排">回武昌酒店取寄存行李 <span class="alt">（宁早勿晚，11:40 前回到）</span></td><td data-label="通勤">打车过江 20–25 分钟</td></tr>
-    <tr><td data-label="时间" class="time">11:45</td><td data-label="安排">出发去 <b>武汉站</b> <span class="alt">（杨春湖，不是武昌站，别跑错）</span></td><td data-label="通勤">地铁 4 号线直达 <b>25 分钟</b>；打车 25–30 分钟</td></tr>
-    <tr><td data-label="时间" class="time">12:15</td><td data-label="安排">到站安检
-      <span class="eat">🍽 车上 7 小时，站内买：<b>周黑鸭 / 精武鸭脖</b>锁鲜装 + 面包水，够路上吃</span></td><td data-label="通勤">提前 45–60 分钟到站</td></tr>
-    <tr class="hl-green"><td data-label="时间" class="time">13:07</td><td data-label="安排"><b>🚄 D3271 武汉站发车</b> → 南昌西 · 三明北 · 泉州 → <b>终到厦门北</b><br><span class="badge b-fee">二等座约 ¥374</span>全程 7h19m</td><td data-label="通勤">刷身份证进站，不用取票</td></tr>
-    <tr class="hl-green"><td data-label="时间" class="time">20:26</td><td data-label="安排"><b>抵达厦门北站 —— 终点，出站即到</b>，不用再进岛
-      <span class="hop">↩ 车次终到厦门北（集美），20:26 下车就是目的地；D3271 不到岛内厦门站</span></td><td data-label="通勤">—</td></tr>
-  </table></div>
+      <td>打车 5–10 分钟</td></tr>
+    <tr><td class="time">11:15</td><td>回武昌酒店取寄存行李 <span class="alt">（宁早勿晚，11:40 前回到）</span></td><td>打车过江 20–25 分钟</td></tr>
+    <tr><td class="time">11:45</td><td>出发去 <b>武汉站</b> <span class="alt">（杨春湖，不是武昌站，别跑错）</span></td><td>地铁 4 号线直达 <b>25 分钟</b>；打车 25–30 分钟</td></tr>
+    <tr><td class="time">12:15</td><td>到站安检
+      <span class="eat">🍽 车上 7 小时，站内买：<b>周黑鸭 / 精武鸭脖</b>锁鲜装 + 面包水</span></td><td>提前 45–60 分钟到站</td></tr>
+    <tr class="row-ok"><td class="time">13:07</td><td><b>🚄 D3271 武汉站发车</b> → 南昌西 · 三明北 · 泉州 → <b>终到厦门北</b><br><span class="badge b-fee">二等座约 ¥374</span>全程 7h19m</td><td>刷身份证进站，不用取票</td></tr>
+    <tr class="row-ok"><td class="time">20:26</td><td><b>抵达厦门北站——终点，出站即到</b>，不用再进岛
+      <span class="hop">↩ D3271 不到岛内厦门站</span></td><td>—</td></tr>
+  </table>
 </div>
 
-<h2 id="sec-4">③ 吃什么（按片区归好，照着走不绕路）</h2>
+<h2>③ 吃什么（按片区归好，照着走不绕路）</h2>
 
 <div class="card">
   <div class="day-head"><span class="t">过早（早餐）· 基本 11:00–13:00 收摊</span><span class="d">都在你要去的地方附近</span></div>
-  <div class="table-wrap"><table>
-    <tr class="th-row"><th>必吃</th><th>店</th><th>顺路哪天 / 在哪</th></tr>
-    <tr class="hl-green"><td data-label="必吃"><b>热干面</b></td><td data-label="店">蔡林记（老字号）· 庞记热干面</td><td data-label="顺路哪天 / 在哪">连锁 · 硚口 ｜ <b>9.29 粮道街 / 9.30 吉庆街</b></td></tr>
-    <tr><td data-label="必吃"><b>油饼包烧麦</b></td><td data-label="店">天天红油赵师傅（顶流，排队 1h）· 家阳赵师傅（司门口分店人少）</td><td data-label="顺路哪天 / 在哪"><b>粮道街</b> ｜ 9.29 早</td></tr>
-    <tr><td data-label="必吃"><b>三鲜豆皮</b></td><td data-label="店">老通城豆皮大王</td><td data-label="顺路哪天 / 在哪">吉庆街 ｜ <b>9.30 下午</b></td></tr>
-    <tr><td data-label="必吃"><b>鲜鱼糊汤粉</b></td><td data-label="店">李记（大成路 26 号）· 汪记（山海关路）</td><td data-label="顺路哪天 / 在哪">大成路 ｜ 9.29 晚</td></tr>
-    <tr><td data-label="必吃">非遗水饺 / 小秋水饺 / 丽华早点</td><td data-label="店">熊太婆（粮道街）· 小秋水饺（大成路 66 号）</td><td data-label="顺路哪天 / 在哪">武昌 ｜ 9.29 早 / 晚</td></tr>
-    <tr><td data-label="必吃"><b>重油烧梅</b></td><td data-label="店">严老幺烧麦（前进四路）· 汪玉霞（糕点）</td><td data-label="顺路哪天 / 在哪">汉口 ｜ 9.30</td></tr>
-    <tr><td data-label="必吃">糊米酒 · 蛋酒 · 面窝</td><td data-label="店">三镇民生甜食馆（糊米酒 + 煎包）</td><td data-label="顺路哪天 / 在哪">连锁 ｜ 随手</td></tr>
-  </table></div>
+  <table>
+    <tr><th>必吃</th><th>店</th><th>顺路哪天 / 在哪</th></tr>
+    <tr class="row-ok"><td><b>热干面</b></td><td>蔡林记（老字号）· 庞记热干面</td><td>连锁 · 硚口 ｜ <b>9.29 粮道街 / 9.30 吉庆街</b></td></tr>
+    <tr><td><b>油饼包烧麦</b></td><td>天天红油赵师傅（顶流，排队 1h）· 家阳赵师傅（司门口分店人少）</td><td><b>粮道街</b> ｜ 9.29 早</td></tr>
+    <tr><td><b>三鲜豆皮</b></td><td>老通城豆皮大王</td><td>吉庆街 ｜ <b>9.30 下午</b></td></tr>
+    <tr><td><b>鲜鱼糊汤粉</b></td><td>李记（大成路 26 号）· 汪记（山海关路）</td><td>大成路 ｜ 9.29 晚</td></tr>
+    <tr><td>非遗水饺 / 小秋水饺 / 丽华早点</td><td>熊太婆（粮道街）· 小秋水饺（大成路 66 号）</td><td>武昌 ｜ 9.29 早 / 晚</td></tr>
+    <tr><td><b>重油烧梅</b></td><td>严老幺烧麦（前进四路）· 汪玉霞（糕点）</td><td>汉口 ｜ 9.30</td></tr>
+    <tr><td>糊米酒 · 蛋酒 · 面窝</td><td>三镇民生甜食馆（糊米酒 + 煎包）</td><td>连锁 ｜ 随手</td></tr>
+  </table>
+  <p class="sub"><b>想过早又怕排队：</b>粮道街、大成路相对可控；山海关路名气最大但假期队伍常几百米，这次别专程去。</p>
 </div>
 
 <div class="card">
-  <div class="day-head"><span class="t">🧋 奶茶 · 饮品（重点：别错过武汉本土的）</span><span class="d">江汉路 / 汉街 两大商圈全都有</span></div>
-  <div class="table-wrap"><table>
-    <tr class="th-row"><th>品牌</th><th>说明</th><th>在哪买 / 哪天</th></tr>
-    <tr class="hl-tea"><td data-label="品牌"><b>爷爷不泡茶</b> ⭐</td><td data-label="说明"><b>武汉本土品牌</b>（2018 年南湖佰港城首店），招牌「武汉茉莉」「咸宁桂花」「白兰玉露」。来武汉"一定要喝一杯"的就是它</td><td data-label="在哪买 / 哪天"><b>江汉路 · 汉街</b>两大热门商圈销量最高（周末日均 2000+ 杯）→ <b>9.30 汉街 / 江汉路都顺路</b></td></tr>
-    <tr><td data-label="品牌"><b>茶颜悦色</b></td><td data-label="说明">长沙来的品牌，武汉已开十几家</td><td data-label="在哪买 / 哪天">中山大道 627 号（美术馆店，紧邻江汉关 / 黎黄陂路）｜ 万象城 · 新天地 ｜ <b>9.30</b></td></tr>
-    <tr><td data-label="品牌">百武西 · 武空茶</td><td data-label="说明">武汉本土茶饮，从街道口起步</td><td data-label="在哪买 / 哪天">银泰创意城等商圈（省博方向）｜ 9.30 可顺</td></tr>
-    <tr><td data-label="品牌">其他</td><td data-label="说明">霸王茶姬 · 茶百道 · 奈雪 · 吾饮良品（湖北本土连锁）</td><td data-label="在哪买 / 哪天">各大商圈密集，随处都有</td></tr>
-  </table></div>
+  <div class="day-head"><span class="t">🧋 奶茶 · 饮品（别错过武汉本土的）</span><span class="d">江汉路 / 汉街 两大商圈全都有</span></div>
+  <table>
+    <tr><th>品牌</th><th>说明</th><th>在哪买 / 哪天</th></tr>
+    <tr class="row-tea"><td><b>爷爷不泡茶</b> ⭐</td><td><b>武汉本土品牌</b>（2018 年南湖佰港城首店），招牌「武汉茉莉」「咸宁桂花」「白兰玉露」</td><td><b>江汉路 · 汉街</b>销量最高 → <b>9.30 汉街 / 江汉路都顺路</b></td></tr>
+    <tr><td><b>茶颜悦色</b></td><td>长沙来的品牌，武汉已开十几家</td><td>中山大道 627 号（美术馆店，紧邻江汉关 / 黎黄陂路）｜ <b>9.30</b></td></tr>
+    <tr><td>百武西 · 武空茶</td><td>武汉本土茶饮，从街道口起步</td><td>银泰创意城等商圈（省博方向）｜ 9.30 可顺</td></tr>
+    <tr><td>其他</td><td>霸王茶姬 · 茶百道 · 奈雪 · 吾饮良品（湖北本土连锁）</td><td>各大商圈密集，随处都有</td></tr>
+  </table>
   <div class="food"><b>最省事的喝法：</b>9.30 中午在<b>汉街</b>喝第一杯爷爷不泡茶 → 下午到<b>江汉路</b>顺手再带一杯，一天把武汉本土味道喝全；10.1 在汉街补第三杯。</div>
 </div>
 
 <div class="card">
   <div class="day-head"><span class="t">正餐 · 湖北菜</span><span class="d">点这几道：排骨藕汤、清蒸 / 葱烧武昌鱼、辣得跳</span></div>
-  <div class="table-wrap"><table>
-    <tr class="th-row"><th>店</th><th>招牌</th><th>位置</th></tr>
-    <tr class="hl-green"><td data-label="店"><b>湖锦酒楼（三阳路店）</b></td><td data-label="招牌">葱烧武昌鱼、辣得跳</td><td data-label="位置">汉口 · 老字号连锁（汉街也有店）</td></tr>
-    <tr><td data-label="店">融厨·湖北菜铫子藕汤（江汉路一店）</td><td data-label="招牌">排骨藕汤</td><td data-label="位置">汉口江汉路</td></tr>
-    <tr><td data-label="店">大中华酒楼（江汉路店）</td><td data-label="招牌">老字号楚菜</td><td data-label="位置">汉口江汉路</td></tr>
-    <tr><td data-label="店">刘胖子家常菜（黄陂街店）</td><td data-label="招牌">排骨藕汤，本地人聚餐首选</td><td data-label="位置">汉口</td></tr>
-    <tr><td data-label="店">燕子煨汤（山海关路）／ 董厨煨汤馆</td><td data-label="招牌">藕汤专门</td><td data-label="位置">汉口</td></tr>
-    <tr><td data-label="店">小民大排档（白沙洲店）</td><td data-label="招牌">藕汤、干煸藕丝</td><td data-label="位置">武昌</td></tr>
-  </table></div>
+  <table>
+    <tr><th>店</th><th>招牌</th><th>位置</th></tr>
+    <tr class="row-ok"><td><b>湖锦酒楼（三阳路店）</b></td><td>葱烧武昌鱼、辣得跳</td><td>汉口 · 老字号连锁（汉街也有店）</td></tr>
+    <tr><td>融厨·湖北菜铫子藕汤（江汉路一店）</td><td>排骨藕汤</td><td>汉口江汉路</td></tr>
+    <tr><td>大中华酒楼（江汉路店）</td><td>老字号楚菜</td><td>汉口江汉路</td></tr>
+    <tr><td>刘胖子家常菜（黄陂街店）</td><td>排骨藕汤，本地人聚餐首选</td><td>汉口</td></tr>
+    <tr><td>燕子煨汤（山海关路）／ 董厨煨汤馆</td><td>藕汤专门</td><td>汉口</td></tr>
+    <tr><td>小民大排档（白沙洲店）</td><td>藕汤、干煸藕丝</td><td>武昌</td></tr>
+  </table>
 </div>
 
 <div class="card">
@@ -559,163 +545,216 @@
   <ul>
     <li><b>靓靓蒸虾 · 头牌蒸虾</b>（雪松路创始店）——蒸虾蘸料一绝，16:30–02:00</li>
     <li><b>巴厘龙虾 · 榜首油焖大虾</b>（万松园一店）——油焖大虾，11:30–02:00</li>
-    <li><b>夏氏砂锅</b>（雪松路 73 号）——砂锅 + 湖北菜</li>
-    <li><b>沈记海鲜烧烤</b>（雪松路 44 号）——蟹脚面、烤虾球，20 年老店</li>
+    <li><b>夏氏砂锅</b>（雪松路 73 号）——砂锅 + 湖北菜 ｜ <b>沈记海鲜烧烤</b>（雪松路 44 号）——蟹脚面、烤虾球</li>
     <li><b>阿宝生煎包</b>（万松园总店）｜ <b>金焱牛肉粉大王</b>（雪松路）｜ 肥肥虾庄（江汉路 M+ 店）</li>
   </ul>
-  <div class="warn">10 月初已是小龙虾季尾，部分店可能停售或规格变小，去之前打个电话。</div>
+  <div class="food"><b>带走的手信：</b>周黑鸭 / 精武鸭脖（锁鲜装好带）· 汪玉霞糕点 · 热干面礼盒 · 矮子馅饼</div>
 </div>
 
+<h2>④ 天气 &amp; 穿衣</h2>
 <div class="card">
-  <div class="day-head"><span class="t">按天对号入座（打印这张就够用）</span><span class="d">吃 · 喝 · 顺路动线</span></div>
-  <ul>
-    <li><b>9.28 夜</b>：<b>不外出</b>，就近吃（机场便利店 / 酒店周边 / 外卖），早睡养力</li>
-    <li><b>9.29</b>：粮道街过早 → 黄鹤楼 → 户部巷（徐嫂糊汤粉，走马观花）→ 昙华林喝茶 → <b>晚大成路夜市</b>（小秋水饺、李记糊汤粉）→ 回酒店</li>
-    <li><b>9.30</b>：省博 → 汉街午餐 + <b>爷爷不泡茶第 1 杯</b> → 江汉关（旁边茶颜悦色）→ <b>江汉路 + 爷爷不泡茶第 2 杯</b> + 吉庆街（老通城豆皮 / 汪玉霞）→ 黎黄陂路咖啡 → <b>晚万松园夜宵</b> → 汉口江滩</li>
-    <li><b>10.1</b>：古德寺 → 东湖绿道 → 梨园 / 汉街午餐（补第 3 杯）→ 磨山 → 汉街晚餐</li>
-    <li><b>10.2</b>：酒店过早 → 归元寺 → 汉阳造 → 晴川阁 → 回酒店取行李 → <b>武汉站买周黑鸭上车</b></li>
-    <li><b>想吃"过早"又怕排队</b>：粮道街、大成路相对可控；<b>山海关路</b>名气最大但假期队伍常几百米，这次别专程去</li>
-  </ul>
-  <div class="food"><b>带走的手信：</b>周黑鸭 / 精武鸭脖（锁鲜装好携带）· 汪玉霞糕点 · 热干面礼盒 · 矮子馅饼</div>
+  <table>
+    <tr><th>日期</th><th>天气</th><th>气温</th><th>怎么穿</th></tr>
+    <tr><td>9.28 一</td><td>多云，局地短时小雨</td><td>25~33℃</td><td>短袖，带伞（闷热像回夏天）</td></tr>
+    <tr><td>9.29 二</td><td>阴到多云，局地小雨</td><td>21~28℃</td><td>短袖 + 薄外套；<b>江风大</b>，大桥上帽子拿稳</td></tr>
+    <tr><td>9.30 三</td><td>阴</td><td>20~26℃</td><td>长袖 + 薄外套</td></tr>
+    <tr><td>10.1 四</td><td>阴</td><td>20~24℃</td><td>长袖 + 防风外套（东湖、江边风大）</td></tr>
+    <tr class="row-warn"><td>10.2 五</td><td>阴转多云</td><td><b>13~20℃</b></td><td><b>厚外套</b>，全程最冷的一天</td></tr>
+  </table>
+  <p class="sub">行李：短袖 ×2 + 长袖 + 薄外套 + <b>一件厚外套</b> + 折叠伞 + 防滑鞋 + 充电宝（每天在外 10 小时以上）。9.29 前后冷空气南下，之后一路降温、9.30 起连续阴雨——9.28 还是 33℃，两套节奏都得带，鞋比衣服更重要。</p>
 </div>
 
-<h2 id="sec-5">④ 天气 & 穿衣</h2>
+<h2>⑤ 通勤速查（从酒店 / 中南路站出发）</h2>
 <div class="card">
-  <div class="table-wrap"><table>
-    <tr class="th-row"><th>日期</th><th>天气</th><th>气温</th><th>怎么穿</th></tr>
-    <tr><td data-label="日期">9.28 一</td><td data-label="天气">多云，局地短时小雨</td><td data-label="气温">25~33℃</td><td data-label="怎么穿">短袖，带伞（闷热像回夏天）</td></tr>
-    <tr><td data-label="日期">9.29 二</td><td data-label="天气">阴到多云，局地小雨</td><td data-label="气温">21~28℃</td><td data-label="怎么穿">短袖 + 薄外套；<b>江风大</b>，大桥上帽子拿稳</td></tr>
-    <tr><td data-label="日期">9.30 三</td><td data-label="天气">阴</td><td data-label="气温">20~26℃</td><td data-label="怎么穿">长袖 + 薄外套</td></tr>
-    <tr><td data-label="日期">10.1 四</td><td data-label="天气">阴</td><td data-label="气温">20~24℃</td><td data-label="怎么穿">长袖 + 防风外套（东湖、江边风大）</td></tr>
-    <tr class="hl-warm"><td data-label="日期">10.2 五</td><td data-label="天气">阴转多云</td><td data-label="气温"><b>13~20℃</b></td><td data-label="怎么穿"><b>厚外套</b>，全程最冷的一天</td></tr>
-  </table></div>
-  <p class="sub">行李：短袖 ×2 + 长袖 + 薄外套 + <b>一件厚外套</b> + 折叠伞 + 防滑鞋 + 充电宝（每天在外 10 小时以上）。<b>9.29 前后北方冷空气南下</b>，之后一路降温、9.30 起连续阴雨——9.28 还是 33℃ 的闷热天，两套节奏都得带；鞋比衣服更重要。</p>
+  <table>
+    <tr><th>目的地</th><th>地铁</th><th>时长</th><th>打车</th></tr>
+    <tr><td>黄鹤楼</td><td>5 号线司门口黄鹤楼站 C 口 + 步行 800m</td><td>约 30 分钟</td><td><b>约 10 分钟（推荐）</b></td></tr>
+    <tr><td>户部巷 / 昙华林 / 粮道街 / 大成路</td><td>—</td><td>—</td><td>约 5–15 分钟或步行</td></tr>
+    <tr><td>湖北省博物馆</td><td>2 号线→街道口换 8 号线</td><td>约 30 分钟</td><td>约 15 分钟</td></tr>
+    <tr><td>东湖听涛 / 磨山</td><td>8 号线梨园站；梨园站换 402 路到磨山南门</td><td>听涛 35 / 磨山 50 分钟</td><td>听涛 20 / 磨山 30 分钟</td></tr>
+    <tr><td>楚河汉街</td><td>4 号线楚河汉街站</td><td>约 20 分钟</td><td>约 12 分钟</td></tr>
+    <tr><td>江汉路 / 吉庆街（汉口）</td><td><b>2 号线 4 站直达</b></td><td><b>约 12 分钟</b></td><td>约 20 分钟</td></tr>
+    <tr><td>黎黄陂路（汉口）</td><td>2 号线→江汉路 + 步行</td><td>约 25 分钟</td><td>约 20 分钟</td></tr>
+    <tr><td>万松园（汉口夜宵）</td><td>2 号线中山公园站 + 步行</td><td>约 25 分钟</td><td>约 20 分钟</td></tr>
+    <tr><td>古德寺</td><td>2 号线→街道口换 8 号线→赵家条站 + 步行（或 3 号线罗家庄站）</td><td>约 45 分钟</td><td><b>约 25 分钟（推荐）</b></td></tr>
+    <tr><td>归元寺（汉阳）</td><td>4 号线钟家村 + 步行</td><td>约 30 分钟</td><td>约 20 分钟</td></tr>
+    <tr><td>天河机场</td><td>2 号线直达</td><td>约 1h10m</td><td>约 40–50 分钟</td></tr>
+    <tr class="row-ok"><td><b>武汉站（10.2 乘 D3271）</b></td><td><b>4 号线直达，不用换乘</b></td><td><b>约 25 分钟</b></td><td>约 25–30 分钟</td></tr>
+  </table>
+  <p class="sub">地铁单程 ¥2–5，微信 / 支付宝领"武汉地铁乘车码"。原则：<b>每个半天只待在一个片区，一天过江最多一次</b>——本行程已按此排。</p>
 </div>
 
-<h2 id="sec-6">⑤ 通勤速查（从酒店 / 中南路站出发）</h2>
-<div class="card">
-  <div class="table-wrap"><table>
-    <tr class="th-row"><th>目的地</th><th>地铁</th><th>时长</th><th>打车</th></tr>
-    <tr><td data-label="目的地">黄鹤楼</td><td data-label="地铁">5 号线司门口黄鹤楼站 C 口 + 步行 800m</td><td data-label="时长">约 30 分钟</td><td data-label="打车"><b>约 10 分钟（推荐）</b></td></tr>
-    <tr><td data-label="目的地">户部巷 / 昙华林 / 粮道街 / 大成路</td><td data-label="地铁">—</td><td data-label="时长">—</td><td data-label="打车">约 5–15 分钟或步行</td></tr>
-    <tr><td data-label="目的地">湖北省博物馆</td><td data-label="地铁">2 号线→街道口换 8 号线</td><td data-label="时长">约 30 分钟</td><td data-label="打车">约 15 分钟</td></tr>
-    <tr><td data-label="目的地">东湖听涛 / 磨山</td><td data-label="地铁">8 号线梨园站；梨园站换 402 路到磨山南门</td><td data-label="时长">听涛 35 / 磨山 50 分钟</td><td data-label="打车">听涛 20 / 磨山 30 分钟</td></tr>
-    <tr><td data-label="目的地">楚河汉街</td><td data-label="地铁">4 号线楚河汉街站</td><td data-label="时长">约 20 分钟</td><td data-label="打车">约 12 分钟</td></tr>
-    <tr><td data-label="目的地">江汉路 / 吉庆街（汉口）</td><td data-label="地铁"><b>2 号线 4 站直达</b></td><td data-label="时长"><b>约 12 分钟</b></td><td data-label="打车">约 20 分钟</td></tr>
-    <tr><td data-label="目的地">黎黄陂路（汉口）</td><td data-label="地铁">2 号线→江汉路 + 步行</td><td data-label="时长">约 25 分钟</td><td data-label="打车">约 20 分钟</td></tr>
-    <tr><td data-label="目的地">万松园（汉口夜宵）</td><td data-label="地铁">2 号线中山公园站 + 步行</td><td data-label="时长">约 25 分钟</td><td data-label="打车">约 20 分钟</td></tr>
-    <tr><td data-label="目的地">古德寺</td><td data-label="地铁">2 号线→循礼门换 1 号线→三阳路 + 步行</td><td data-label="时长">约 40 分钟</td><td data-label="打车">约 25 分钟</td></tr>
-    <tr><td data-label="目的地">归元寺（汉阳）</td><td data-label="地铁">4 号线钟家村 + 步行</td><td data-label="时长">约 30 分钟</td><td data-label="打车">约 20 分钟</td></tr>
-    <tr><td data-label="目的地">天河机场</td><td data-label="地铁">2 号线直达</td><td data-label="时长">约 1h10m</td><td data-label="打车">约 40–50 分钟</td></tr>
-    <tr class="hl-green"><td data-label="目的地"><b>武汉站（10.2 乘 D3271）</b></td><td data-label="地铁"><b>4 号线直达，不用换乘</b></td><td data-label="时长"><b>约 25 分钟</b></td><td data-label="打车">约 25–30 分钟</td></tr>
-  </table></div>
-  <p class="sub">地铁单程 ¥2–5，微信/支付宝领"武汉地铁乘车码"。原则：<b>每个半天只待在一个片区，一天过江最多一次</b>——本行程已按此排。</p>
-</div>
-
-<h2 id="sec-7">⑥ 避坑 + 待办</h2>
+<h2>⑥ 避坑 &amp; 票务改动</h2>
 <div class="card">
   <ul>
     <li><b>黄鹤楼 17:15 就停售</b>，别掐点去；日场 ¥70 与夜场 ¥120 不互通，别买错。</li>
     <li><b>户部巷别当正餐吃</b>——商业化重、价贵，真想吃好去粮道街、大成路。</li>
     <li><b>轮渡别买贵的</b>：普通轮渡 ¥1.5–2 就能横渡长江，¥90–158 那些是两江夜游船，两码事；末班约 20:00。</li>
-    <li><b>江汉关博物馆不用预约</b>，凭身份证进，但限流 260 人——所以在 9.30 工作日去几乎不排队。</li>
+    <li><b>江汉关博物馆不用预约</b>：自 9 月 28 日起取消线上预约，凭本人有效证件刷证入馆；瞬时限流 300 人。周一闭馆（9.28、10.8 闭馆，9.25–9.27、10.1–10.7 正常开放）——你安排在 9.30，几乎不排队。咨询 027-82880866。</li>
     <li><b>19:00 之后的江汉路别去</b>（假期人贴人），白天逛完就走。</li>
     <li><b>国庆打车难</b>，景点周边高峰叫车等很久，优先地铁。</li>
     <li><b>古德寺着装</b>：不穿短裙 / 暴露衣物，殿内安静。</li>
-    <li><b>奶茶别在景区门口随便买</b>——认准「爷爷不泡茶」（武汉本土）和「茶颜悦色」，江汉路 / 汉街都有；景区店价高、口味一般。</li>
+    <li><b>奶茶别在景区门口随便买</b>——认准「爷爷不泡茶」「茶颜悦色」，江汉路 / 汉街都有。</li>
     <li><b>《知音号》迟到禁止登船</b>：按票面时间提前 45–60 分钟到汉口江滩知音号码头取票安检；它是船、会开出去，错过开航只能作废，不接受改场。</li>
   </ul>
-  <div class="ok">
-    <b>1️⃣ 9.25（周四）17:18</b> — 蹲"湖北省博物馆"公众号抢 9.30 免费票（全程唯一必须抢的；没抢到就每天 17:18 捡退票）<br>
-    <b>2️⃣ 提前 1 天</b> — 线上买 9.29 黄鹤楼日场票（¥70）<br>
-    <b>3️⃣ 行前 1–2 天</b> — 复核 10.1 古德寺开门时间、东湖磨山当天是否临时限流<br>
-    <b>4️⃣ 提前 3–7 天</b> — 订 <b>9.30 晚《知音号》夜场票</b>（平日 ¥268／节假日 ¥328），认准 <b>19:00 场</b>：「武汉知音号」公众号 / 携程 / 美团；周一休演，节假日现场基本无余票<br>
-    <b>5️⃣ 已订票的改动</b> — 动车改签 / 退票走 <b>12306</b>（有候补与改签功能，开车前可办）；酒店若需调整，优先在可免费取消的时限内操作
-  </div>
+  <p class="sub"><b>已订票的改动：</b>动车改签 / 退票走 <b>12306</b>（有候补与改签功能，开车前可办）；酒店若需调整，优先在可免费取消的时限内操作。</p>
 </div>
 
-<h2 id="sec-8">⑦ 预算 & 雨天备选</h2>
+<h2>⑦ 预算 &amp; 雨天备选</h2>
 <div class="card">
-  <div class="table-wrap"><table>
-    <tr class="th-row"><th>项目</th><th>单人估算</th><th>构成</th></tr>
-    <tr><td data-label="项目">门票</td><td data-label="单人估算" class="fee">约 ¥470–590</td><td data-label="构成">黄鹤楼 ¥70 + 古德寺 ¥13 + 归元寺 ¥10–15 + 楚天台 ¥20 + 索道 ¥30 + 轮渡 ¥2 + <b>知音号 ¥268–328</b>（可再加编钟演出 ¥50）</td></tr>
-    <tr><td data-label="项目">餐饮</td><td data-label="单人估算" class="fee">约 ¥500–750</td><td data-label="构成">过早 ¥15–25 / 顿、正餐 ¥60–120 / 顿、万松园夜宵人均 ¥100+、奶茶 ¥15–25</td></tr>
-    <tr><td data-label="项目">市内交通</td><td data-label="单人估算" class="fee">约 ¥300–400</td><td data-label="构成">地铁全程 ¥2–5 / 程 + 若干次过江打车（汉口 ↔ 武昌 单程约 ¥35）</td></tr>
-    <tr class="hl-green"><td data-label="项目"><b>当地合计</b></td><td data-label="单人估算" class="fee"><b>约 ¥1300–1800</b></td><td data-label="构成"><b>不含已订好的往返交通与 4 晚酒店</b></td></tr>
-  </table></div>
-  <div class="warn mt-12"><b>🌧 连续阴雨时的室内替换方案</b><br>· <b>江汉关博物馆</b>（免费·免预约，9.30 已排）｜ · <b>武汉美术馆（琴台馆）</b>——建筑本身就是打卡点，在汉阳，可并入 10.2 上午<br>· <b>武商梦时代 / 万象城</b>——超大室内商场，吃逛买一站式｜ · <b>《知音号》</b>——以船舱室内为主，下雨基本不影响<br><span class="alt">最怕雨的是 10.1 的东湖全天；若当天持续降雨，可换成"武商梦时代 + 楚河汉街 + 知音号（如未订到就改江汉关二刷）"。</span></div>
+  <table>
+    <tr><th>项目</th><th>单人估算</th><th>构成</th></tr>
+    <tr><td>门票</td><td class="fee">约 ¥470–590</td><td>黄鹤楼 ¥70 + 古德寺 ¥13 + 归元寺 ¥10–15 + 楚天台 ¥20（含编钟乐舞） + 索道 ¥30 + 轮渡 ¥2 + <b>知音号 ¥268–328</b>（可再加省博编钟演出 ¥50）</td></tr>
+    <tr><td>餐饮</td><td class="fee">约 ¥500–750</td><td>过早 ¥15–25 / 顿、正餐 ¥60–120 / 顿、万松园夜宵人均 ¥100+、奶茶 ¥15–25</td></tr>
+    <tr><td>市内交通</td><td class="fee">约 ¥300–400</td><td>地铁全程 ¥2–5 / 程 + 若干次过江打车（汉口 ↔ 武昌 单程约 ¥35）</td></tr>
+    <tr class="row-ok"><td><b>当地合计</b></td><td class="fee"><b>约 ¥1300–1800</b></td><td><b>不含已订好的往返交通与 4 晚酒店</b></td></tr>
+  </table>
+  <div class="warn"><b>🌧 连续阴雨时的室内替换方案</b><br>
+    · <b>江汉关博物馆</b>（免费·免预约，9.30 已排）｜ <b>武汉美术馆（琴台馆）</b>——建筑本身就是打卡点，在汉阳，可并入 10.2 上午<br>
+    · <b>武商梦时代 / 万象城</b>——超大室内商场，吃逛买一站式｜ <b>《知音号》</b>——以船舱室内为主，下雨基本不影响<br>
+    · 最怕雨的是 <b>10.1 东湖全天</b>；若持续降雨，换成"武商梦时代 + 楚河汉街 + 知音号（没订到就改江汉关二刷）"</div>
   <p class="sub">可选加项：<b>武汉大学</b>——就在东湖边上，入校政策需提前在"武汉大学"公众号确认（免费）；<b>沙湖公园</b>——武昌免费大公园，紧邻楚河汉街，顺路可去。</p>
 </div>
 
-<footer>
-  交通住宿均已订齐：去程 MF8367 ｜ 返程 10.2 D3271（武汉站 13:07 → 厦门北 20:26，二等座约 ¥374）｜ 酒店 武汉美和酒店（黄鹤楼店）4 晚<br>
-  票价与开放时间基于 2026-09-23 查询，国庆期间政策可能调整，出行前请以景区官方公众号最新公告为准
+<footer data-page-node-id="RiBZRICCSTg6tvVRlPzsJJ">
+  交通住宿均已订齐：去程 MF8367 ｜ 返程 10.2 D3271（武汉站 13:07 → 厦门北 20:26，二等座约 ¥374）｜ 酒店 武汉美和酒店（黄鹤楼店）· 9.28–10.2 共 4 晚<br data-page-node-id="TypDNAq7dBg8z8beFZiqyi">
+  票价与开放时间基于 2026-09-23 复核（含江汉关 9.22 最新公告、国务院 2026 放假安排），国庆期间政策可能调整，出行前请以景区官方公众号最新公告为准
 </footer>
-</div>
-<!--UI-TAIL-->
-<button type="button" class="fab fab-toc" id="fabToc" aria-label="打开目录" aria-expanded="false" aria-controls="tocDrawer">☰</button>
-<a class="fab fab-top" href="#" id="fabTop" aria-label="回到顶部">↑</a>
 
-<div class="drawer" id="tocDrawer" hidden>
-  <div class="drawer-mask" data-close></div>
-  <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="本页目录">
-    <div class="drawer-head">
-      <b>目录</b>
-      <button type="button" class="drawer-x" data-close aria-label="关闭目录">✕</button>
-    </div>
-    <div class="drawer-body">
-      <ol class="toc-list">
-        <li><a href="#sec-1">一页速览</a></li>
-        <li><a href="#sec-2">① 要抢 / 要买的票（其余全免费免预约）</a></li>
-        <li><a href="#sec-3">② 逐日安排（吃 · 喝 · 店铺已标进格子里）</a></li>
-        <li><a href="#sec-4">③ 吃什么（按片区归好，照着走不绕路）</a></li>
-        <li><a href="#sec-5">④ 天气 & 穿衣</a></li>
-        <li><a href="#sec-6">⑤ 通勤速查（从酒店 / 中南路站出发）</a></li>
-        <li><a href="#sec-7">⑥ 避坑 + 待办</a></li>
-        <li><a href="#sec-8">⑦ 预算 & 雨天备选</a></li>
-      </ol>
-    </div>
-  </div>
 </div>
+
+<button class="top-btn" id="topBtn" type="button" aria-label="返回顶部" data-page-node-id="XHkwFG1RKmEGF00CLIleGe">↑</button>
 
 <script>
 (function () {
-  var d = document.getElementById('tocDrawer');
-  var fab = document.getElementById('fabToc');
-  var top = document.getElementById('fabTop');
-  if (top) {
-    top.addEventListener('click', function (e) {
-      e.preventDefault();
+  'use strict';
+
+  /* ---------- 1. 表格移动端卡片化：自动从表头行取列名 ---------- */
+  var tables = document.querySelectorAll('table');
+  Array.prototype.forEach.call(tables, function (t) {
+    var rows = t.rows;
+    if (!rows || !rows.length) return;
+    var head = rows[0];
+    var labels = [];
+    for (var i = 0; i < head.cells.length; i++) {
+      var c = head.cells[i];
+      if (c.tagName !== 'TH') return; // 首行不是表头，跳过
+      labels.push((c.textContent || '').replace(/\s+/g, ' ').trim());
+    }
+    t.classList.add('stack');
+    for (var r = 1; r < rows.length; r++) {
+      var cells = rows[r].cells;
+      for (var j = 0; j < cells.length; j++) {
+        var td = cells[j];
+        if (td.hasAttribute('colspan') || !labels[j]) { td.classList.add('no-label'); continue; }
+        if (j > 0) td.setAttribute('data-label', labels[j]);
+      }
+    }
+  });
+
+  /* ---------- 2. 基于 h2 自动生成锚点目录 ---------- */
+  var hs = Array.prototype.slice.call(document.querySelectorAll('h2'));
+  var tocList = document.getElementById('tocList');
+  var toc = document.getElementById('toc');
+  var tocBtn = document.getElementById('tocBtn');
+  var tocCur = document.getElementById('tocCur');
+  var links = [];
+
+  hs.forEach(function (h, i) {
+    if (!h.id) h.id = 'sec-' + (i + 1);
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = (h.textContent || '').trim();
+    li.appendChild(a);
+    tocList.appendChild(li);
+    links.push(a);
+  });
+
+  function closeToc() {
+    toc.classList.remove('open');
+    tocBtn.setAttribute('aria-expanded', 'false');
+  }
+  tocBtn.addEventListener('click', function () {
+    var open = toc.classList.toggle('open');
+    tocBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  tocList.addEventListener('click', function (e) {
+    if (e.target && e.target.tagName === 'A') closeToc();
+  });
+  document.addEventListener('click', function (e) {
+    if (toc.classList.contains('open') && !toc.contains(e.target)) closeToc();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeToc();
+  });
+
+  /* ---------- 3. 滚动：进度条 / 当前章节 / 返回顶部 ---------- */
+  var progress = document.getElementById('progress');
+  var topBtn = document.getElementById('topBtn');
+  var ticking = false;
+
+  function onScroll() {
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var doc = document.documentElement;
+    var max = (doc.scrollHeight - window.innerHeight) || 1;
+    progress.style.width = Math.min(100, Math.max(0, (y / max) * 100)) + '%';
+
+    if (topBtn) {
+      if (y > 700) topBtn.classList.add('show');
+      else topBtn.classList.remove('show');
+    }
+
+    var cur = hs[0];
+    for (var i = 0; i < hs.length; i++) {
+      var top = hs[i].getBoundingClientRect().top + y;
+      if (top <= y + 90) cur = hs[i];
+    }
+    if (cur && tocCur) {
+      var txt = (cur.textContent || '').trim();
+      if (tocCur.textContent !== txt) {
+        tocCur.textContent = txt;
+        for (var k = 0; k < links.length; k++) {
+          links[k].classList.toggle('on', links[k].getAttribute('href') === '#' + cur.id);
+        }
+      }
+    }
+    ticking = false;
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
+  }, { passive: true });
+
+  if (topBtn) {
+    topBtn.addEventListener('click', function () {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
-  if (!d || !fab) { return; }
-  var root = document.documentElement;
-  function open() { d.hidden = false; fab.setAttribute('aria-expanded', 'true'); root.style.overflow = 'hidden'; }
-  function close() { d.hidden = true; fab.setAttribute('aria-expanded', 'false'); root.style.overflow = ''; }
-  fab.addEventListener('click', function () { if (d.hidden) { open(); } else { close(); } });
-  d.addEventListener('click', function (e) {
-    var t = e.target;
-    if (t.hasAttribute('data-close') || t.tagName === 'A') { close(); }
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !d.hidden) { close(); fab.focus(); }
-  });
-  var links = [].slice.call(d.querySelectorAll('.toc-list a[href^="#"]'));
-  var heads = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) { return; }
-        var i = heads.indexOf(en.target);
-        if (i < 0) { return; }
-        links.forEach(function (l, j) { l.classList.toggle('is-active', j === i); });
-      });
-    }, { rootMargin: '0px 0px -75% 0px' });
-    heads.forEach(function (h) { if (h) { io.observe(h); } });
-  }
+
+  /* ---------- 4. 出发倒计时（轻量，可整段删除） ---------- */
+  try {
+    var box = document.getElementById('countdown');
+    var txt = document.getElementById('countdownText');
+    var start = new Date(2026, 8, 28);            // 9.28 出发
+    var end = new Date(2026, 9, 2, 23, 59, 59);   // 10.2 返程当天结束
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (today <= end) {
+      box.hidden = false;
+      if (today < start) {
+        var days = Math.round((start - today) / 86400000);
+        txt.innerHTML = days === 0
+          ? '就是今天！<b>今晚出发去武汉</b>'
+          : '距 9.28 出发还有 <b>' + days + ' 天</b>';
+      } else {
+        var d = Math.round((today - start) / 86400000);
+        txt.innerHTML = '行程进行中 · 第 <b>' + (d + 1) + '</b> 天（9.28 出发 → 10.2 返程）';
+      }
+    }
+  } catch (err) { /* 忽略 */ }
+
+  onScroll();
 })();
 </script>
-<!--/UI-TAIL-->
 </body>
 </html>
