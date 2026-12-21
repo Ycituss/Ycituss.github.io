@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大肥鱼 · 功能树图（memtk 1.29.0）</title>
+<style>
+:root{
+  --bg:#F7F7F6; --panel:#FFFFFF; --ink:#18181B; --ink2:#3F3F46;
+  --muted:#71717A; --faint:#A1A1AA; --line:#E4E4E7; --line2:#F4F4F5;
+  --accent:#F97316; --accent-dk:#C2410C; --accent-soft:#FFF7ED;
+  --cost:#B45309; --cost-bg:#FFF7ED; --cost-bd:#FED7AA;
+  --free:#3F6212; --free-bg:#F6FAF0; --free-bd:#DCE9C8;
+  --grp:#1E4E5F;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(900px 320px at 50% -80px,#FFFFFF 0%,rgba(255,255,255,0) 72%),var(--bg);
+  color:var(--ink);
+  font:14px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── 页头 ── */
+header{padding:44px 40px 0;max-width:1180px;margin:0 auto}
+.hd{display:flex;align-items:center;gap:13px}
+.logo{
+  width:40px;height:40px;flex:0 0 40px;border-radius:12px;
+  background:linear-gradient(145deg,#3F3F46,#18181B);color:#fff;
+  display:grid;place-items:center;
+  box-shadow:0 4px 12px rgba(24,24,27,.18),inset 0 1px 0 rgba(255,255,255,.14);
+}
+.logo svg{width:21px;height:21px}
+.kicker{color:var(--faint);font:10px/1.4 var(--mono);letter-spacing:2px;text-transform:uppercase;margin-bottom:3px}
+h1{font-size:25px;line-height:1.2;margin:0;font-weight:650;letter-spacing:-.3px}
+.meta{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0 0;padding-left:53px}
+.chip{
+  font:11px/1 var(--mono);color:var(--ink2);background:var(--panel);
+  border:1px solid var(--line);border-radius:999px;padding:6px 11px;
+  box-shadow:0 1px 2px rgba(0,0,0,.02);
+}
+.chip.hi{background:var(--accent-soft);border-color:#FED7AA;color:var(--accent-dk);font-weight:600}
+.chip.dim{background:transparent;border-style:dashed;color:var(--muted)}
+
+/* ── 标签 ── */
+nav{max-width:1180px;margin:22px auto 0;padding:0 40px;display:flex;flex-wrap:wrap;gap:5px}
+.tab{
+  border:1px solid var(--line);background:var(--panel);color:var(--ink2);
+  padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer;white-space:nowrap;
+  transition:.16s ease;font-family:inherit;box-shadow:0 1px 2px rgba(0,0,0,.02);
+}
+.tab:hover{border-color:#D4D4D8;color:var(--ink);transform:translateY(-1px)}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 3px 10px rgba(24,24,27,.2)}
+.tab .n{font-family:var(--mono);font-size:10px;opacity:.5;margin-left:5px}
+.tab.on .n{color:#FDBA74;opacity:1}
+
+/* ── 工具栏 ── */
+#bar{
+  width:calc(100% - 80px);max-width:1100px;margin:18px auto 0;padding:11px 14px;
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 1px 3px rgba(0,0,0,.03);
+}
+#q{
+  flex:1;min-width:200px;max-width:320px;border:1px solid var(--line);background:var(--bg);
+  border-radius:8px;padding:8px 12px;font-family:inherit;font-size:13px;color:var(--ink);
+  transition:.16s;
+}
+#q:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px var(--accent-soft)}
+#q::placeholder{color:var(--faint)}
+.btn{
+  border:1px solid var(--line);background:var(--panel);color:var(--ink2);
+  border-radius:7px;padding:7px 11px;font-size:12px;cursor:pointer;font-family:inherit;
+  transition:.16s;white-space:nowrap;
+}
+.btn:hover{color:var(--ink);border-color:#D4D4D8;background:var(--line2)}
+.hint{margin-left:auto;color:var(--faint);font-size:11.5px;font-family:var(--mono)}
+
+main{max-width:1180px;margin:0 auto;padding:24px 40px 80px}
+.panel{display:none}
+.panel.on{display:block;animation:in .2s ease both}
+@keyframes in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.lede{
+  color:var(--ink2);font-size:13px;line-height:1.8;margin:0 0 22px;
+  padding:12px 16px;border-radius:0 10px 10px 0;
+  background:linear-gradient(90deg,var(--accent-soft) 0%,rgba(255,247,237,0) 85%);
+  border-left:3px solid var(--accent);
+}
+.lede em{color:var(--accent-dk);font-style:normal;font-weight:650}
+
+/* ── 树 ── */
+ul.tree,ul.tree ul{list-style:none;margin:0;padding:0}
+ul.tree ul{margin-left:18px;padding-left:18px;border-left:1px solid var(--line)}
+li{position:relative}
+ul.tree ul>li::before{
+  content:"";position:absolute;left:-18px;top:14px;width:14px;height:1px;background:var(--line);
+}
+.node{
+  display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+  padding:4px 9px 4px 5px;border-radius:7px;cursor:default;transition:background .14s;
+}
+.node.has{cursor:pointer}
+.node.has:hover{background:var(--line2)}
+li.d1{margin:14px 0 6px}
+li.d1:first-child{margin-top:0}
+li.d1 > .node{
+  background:linear-gradient(100deg,#fff 0%,#FBFBFA 100%);
+  border:1px solid var(--line);border-radius:10px;padding:11px 14px 11px 16px;
+  box-shadow:0 1px 2px rgba(0,0,0,.025);position:relative;
+}
+li.d1 > .node::before{
+  content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;
+  border-radius:0 3px 3px 0;background:var(--accent);
+}
+li.d1 > .node.has:hover{background:#fff;border-color:#D4D4D8;box-shadow:0 3px 10px rgba(0,0,0,.05)}
+li.d1 > .node .tt{font-size:15px;font-weight:650;color:var(--ink)}
+li.d2 > .node .tt{font-weight:600;color:var(--ink2)}
+.caret{
+  width:15px;flex:0 0 15px;color:var(--faint);font-size:10px;line-height:1;
+  transition:transform .16s,color .16s;display:inline-block;text-align:center;
+}
+.caret.open{transform:rotate(90deg);color:var(--ink2)}
+.node.has:hover .caret{color:var(--accent)}
+.leaf .caret{visibility:hidden}
+.tt{font-weight:500;color:var(--ink2)}
+.desc{color:var(--muted);font-size:12.5px;line-height:1.55}
+.bg{
+  font-family:var(--mono);font-size:10px;font-weight:600;line-height:1.4;letter-spacing:.2px;
+  padding:2px 7px;border-radius:5px;border:1px solid var(--line);
+  color:var(--muted);white-space:nowrap;background:var(--panel);
+}
+.bg.cost{color:var(--cost);background:var(--cost-bg);border-color:var(--cost-bd)}
+.bg.free{color:var(--free);background:var(--free-bg);border-color:var(--free-bd)}
+.bg.off{color:#9F1239;background:#FFF1F2;border-color:#FECDD3}
+.hide{display:none!important}
+mark{background:#FED7AA;color:#7C2D12;border-radius:3px;padding:0 2px;font-weight:600}
+
+/* 迭代记录页：阶段带底色，版本号用等宽橙字 */
+#p-log li.d2{margin:11px 0 4px}
+#p-log li.d2 > .node{background:var(--line2);border-radius:8px;padding:6px 10px}
+#p-log li.d2 > .node .tt{color:var(--grp)}
+#p-log li.d3 > .node .tt{font-family:var(--mono);font-size:12.5px;color:var(--accent-dk)}
+
+footer{max-width:1180px;margin:0 auto;padding:22px 40px 60px;border-top:1px solid var(--line);color:var(--faint);font-size:11.5px;font-family:var(--mono)}
+@media (max-width:720px){
+  header,nav,main,footer{padding-left:18px;padding-right:18px}
+  #bar{width:calc(100% - 36px)}
+  h1{font-size:21px}
+  .meta{padding-left:0}
+  .hint{display:none}
+  .desc{display:block;width:100%;flex-basis:100%}
+  ul.tree ul{margin-left:12px;padding-left:12px}
+  ul.tree ul>li::before{left:-12px;width:10px}
+  li.d1 > .node{padding:9px 11px 9px 13px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M5 4v16"/><path d="M5 8h5M5 16h5"/>
+        <circle cx="15" cy="8" r="2.3"/><circle cx="15" cy="16" r="2.3"/>
+        <circle cx="20" cy="5" r="1.3" fill="currentColor" stroke="none"/>
+      </svg>
+    </div>
+    <div>
+      <div class="kicker">MEMTK / FUNCTION MAP</div>
+      <h1>大肥鱼 · 功能树图</h1>
+    </div>
+  </div>
+  <div class="meta">
+    <span class="chip hi">v1.29.0</span>
+    <span class="chip">配置 v30</span>
+    <span class="chip">9 张功能树 + 迭代记录</span>
+    <span class="chip dim">每次发版同步 · 2026-12-16</span>
+  </div>
+</header>
+
+<nav id="tabs"></nav>
+
+<div id="bar">
+  <input id="q" placeholder="搜功能 / 命令 / 参数名…">
+  <button class="btn" data-act="open2">展开两层</button>
+  <button class="btn" data-act="openall">全部展开</button>
+  <button class="btn" data-act="closeall">全部折叠</button>
+  <span class="hint">点标题前的箭头展开 · 数字取自默认配置</span>
+</div>
+
+<main id="view"></main>
+
+<footer>从 qq_chat.py / persona.py / memory.py / portrait.py / expression.py / bot_admin.py / bot_config.py 逐段核对整理。</footer>
+
+<script>
+/* ───────────────────────── 数据 ───────────────────────── */
+
+const ALL = {
+  lede: "整机全景：接入 → 处理 → 记忆 / 状态 → 八条发言路径 → 输出。方框标签里 <em>花模型</em> 表示这一步发一次模型请求，<em>零模型</em> 表示纯本地。",
+  tree: [
+    {t:"大肥鱼 QQ 群机器人", d:"memtk 1.29.0 · 单进程 · 单工作线程 · SQLite 本地记忆", c:[
+
+      {t:"① 接入与调度", d:"NapCat 推事件 → 队列 → 一个线程干所有活", c:[
+        {t:"NapCat（OneBot v11）", d:"HTTP POST / → Bot.submit() → 队列", b:["零模型"]},
+        {t:"群消息 webhook（1.20 / 1.21 URL / 1.22 文案 / 1.23 标题+定时 / 1.25 @人+表情包）", d:"POST /webhook/<token> → 鉴权 → 文字/图片/@ 入队 → 发到指定群；每群一把 token、默认关", b:["零模型","旁路"], c:[
+          {t:"不走群聊链", d:"不记忆库、不认命令、不触发模型、不扣白饭；只发文字/图片/@，走同一 work 线程"},
+          {t:"图文可同时发", d:"body 里 content 和 images 一起给，文字段+图片段塞进同一个 segs，一次 send_segments 发成一条图文消息；content 兼容旧名 text，二者至少一个"},
+          {t:"标题（1.23）", d:"title 可选，放开头与正文之间空一行；不传或为空则不空行；单独只有标题也不加空行"},
+          {t:"定时发送（1.23）", d:"targetTime 格式 YYYYMMDDHHMMSS 本地时间到秒；独立 threading.Timer 到点再入队，不阻塞 worker；格式错当没传、已过立即发；重启丢未触发定时"},
+          {t:"@ 成员（1.25）", d:"正文/标题里 [@qq号]（5~12 位）投递时查 get_group_member_info：拿到有效 data.user_id 才发 at 段；不在群/网络失败整段去掉不占位；可多人混排"},
+          {t:"表情包（1.25）", d:"images 里 [#编号] 如 [#3114]，走 fetch_meme 本地缓存转 base64 发 image 段，可和公网图混排；取不到跳过不影响其他"},
+          {t:"图片来源（1.28 说清口径）", d:"外部 POST 只认公网 URL 和 data URL（data:image/png;base64,... / data:image/jpeg;base64,...）；裸 base64: 前缀不认（投递端只把 data:...;base64, 转成内部 base64:// 再解码）。下载失败跳过不连累文字"},
+          {t:"完整 URL（1.21）", d:"#设置 webhook地址 https://域名 配好后，#webhook 生成 直接给可复制的完整 URL；没配仍给相对路径"},
+          {t:"格式指令（1.28）", d:"#webhook 格式（别名 说明/用法/format/help）独立讲发送格式：POST+JSON、content/images/title/targetTime 四字段、图片 base64 只认 data:image/png;base64,...、[#编号]表情包、[@qq号]@人、字数图片上限和可复制例子；群里私聊都能看、不含 token 明文。修掉原来 #webhook 生成提示里的裸 base64:...（照填会被静默丢弃），改为引导看格式指令"}
+        ]},
+        {t:"单工作线程", d:"所有 DB / 模型调用都在这个线程；线程死 = 进程活着但不说话", b:["关键"]},
+        {t:"每轮开头四步", d:"热更新 → 记忆整理 → 补发连发 → 白饭自愈，各步单独兜异常", c:[
+          {t:"maybe_reload", d:"配置文件 mtime 变了就重读"},
+          {t:"maybe_consolidate", d:"每 24h 衰减清理一次"},
+          {t:"_flush_pending", d:"连发槽到点就派发"},
+          {t:"maybe_snack", d:"偷吃播报（白饭自愈的那一句）"}
+        ]},
+        {t:"定时检查", d:"冒泡 maybe_idle（1 分钟一次）· 会话窗口超时 · 偷吃时机"},
+        {t:"可观测", d:"/health 计数 · 线程自愈（最多重开 3 次）· 日志标签 [img] [hold] [live] […]", b:["零模型"]},
+        {t:"启动参数", d:"--db --scope --self-id --napcat-api --token --model --dry-run --simulate"}
+      ]},
+
+      {t:"② 消息处理流程", d:"过滤 → 解析 → 私聊/群 → 早退型指令 → 采集记账 → 分发", c:[
+        {t:"入口过滤", d:"非 message / 无 user_id / 自己发的 / 重复 mid 全丢"},
+        {t:"解析", d:"at_me · text · at_list · reply_id · 图片下载存本地 · 纯图占位"},
+        {t:"早退型指令", d:"今日菜价 · 屏蔽 · 管理命令 · 自定义图 —— 都不进记忆库"},
+        {t:"采集与记账", d:"画像 observe → 入库 safe_record → ctx push → 精力回血"},
+        {t:"分发到八条发言路径", d:"reply / feed / follow / join / chatter / idle / sneak / echo"},
+        {t:"合并与派发", d:"静默 2s 再答，最多等 6s；_dispatch 里冷却、额度、关联判定"},
+        {t:"生成与收尾", d:"检索 → 注入 → 模型 → 清洗 → 发送 → ctx/库/饭/画像/开窗"}
+      ]},
+
+      {t:"③ 指令系统", d:"22 个主命令 · 76 个叫法 · 210 个设置别名 → 133 个配置点", c:[
+        {t:"私聊管理命令", d:"群里发一律静默（连 @ 都不回）", b:["私聊"]},
+        {t:"群里能用的只有四种", d:"#投喂 · 今日菜价 · 屏蔽/解除屏蔽 · 自定义图关键词", b:["群里"]},
+        {t:"命令语义", d:"不进记忆库、不进画像、不触发检索；只在动词白名单内生效"}
+      ]},
+
+      {t:"④ 记忆体系", d:"实时入库 + 历史导入 → FTS5/向量检索 → 事实卡 + 旧话注入", c:[
+        {t:"写入", d:"qq_live 实时 · qce_import/qq_import 历史 · 机器人自己的回答也入库"},
+        {t:"检索", d:"中文二字切片 + BM25 + 可选向量 · 取 8 条 · 300 token 预算"},
+        {t:"画像", d:"谁是谁 / 谁跟谁熟 / 这个群怎么说话 / 我是谁 —— 全本地统计", b:["零模型"]},
+        {t:"整理", d:"每 24h 半衰期 60 天衰减，只清短碎话，长内容一律保"},
+        {t:"表达", d:"离线学句式，运行时零调用"}
+      ]},
+
+      {t:"⑤ 状态与情感", d:"白饭（玩法）· 精力（行为）· 情绪 VA（语气）· 额度 · 短期 ctx", c:[
+        {t:"白饭", d:"10~40 碗 · 每句 -1 · 投喂 +10 · 3h 掉一碗 · 饿了会自己偷吃"},
+        {t:"精力", d:"0~1 · 真人说话 +0.05 · 自己说话 -0.03 · 决定话长和主动性", b:["行为参数"]},
+        {t:"情绪", d:"愉悦度/唤醒度两个连续值 → 六个说法标签", b:["行为参数"]},
+        {t:"额度", d:"主动每小时 4 条 · 窗口每小时 12 条 · 免打扰 0~9 点"},
+        {t:"短期 ctx", d:"每群 20 条滚动窗口，图转成文字描述"}
+      ]},
+
+      {t:"⑥ 八条发言路径", d:"每条的花费、扣饭、进不进上下文都不一样", c:[
+        {t:"reply 被叫", d:"@ / 引用回复 / 近号探针", b:["花模型"]},
+        {t:"feed 投喂", d:"命令 +10 碗 / 口语 +3 碗，即时答不进合并", b:["花模型"]},
+        {t:"follow 跟聊", d:"窗口里的人接着说不 @ 也接", b:["花模型"]},
+        {t:"join 插话跟进", d:"窗口外的人，先判关联再并进来", b:["花模型"]},
+        {t:"chatter 主动接话", d:"本地初筛 → 8% 抽签 → 模型判一次", b:["花模型"]},
+        {t:"idle 冒泡", d:"安静 N~3N 分钟才冒一句，默认关", b:["花模型","默认关"]},
+        {t:"sneak 偷吃嘟囔", d:"文案池直发，可选模型临场编", b:["零模型"]},
+        {t:"echo 复读 +1", d:"照队形重复一句，零模型、不扣饭、不占额度", b:["零模型"]}
+      ]},
+
+      {t:"⑦ 人设与提示词", d:"蓝色鲸鱼娘 · 两档性格 · 9 个可空注入块", c:[
+        {t:"外形", d:"软乎乎的蓝色鲸鱼娘，圆滚滚胖胖的"},
+        {t:"性格档", d:"乖巧（默认）/ 傲娇 —— 换的是脾气那几行"},
+        {t:"注入块", d:"确知的事 · 旧话 · 对人印象 · 说话样子 · 真人示例 · 群里在聊 · 此刻状态 · 群名"},
+        {t:"硬规则", d:"短（上限 40 字）· 口语 · 无 markdown · 只输出台词"},
+        {t:"输出清洗", d:"剥 markdown → 截断 → 清占位符 → 空回复兜底"}
+      ]},
+
+      {t:"⑧ 图片与多媒体", d:"读图描述 · 表情包 1577 张 · 自定义图 · 菜价卡", c:[
+        {t:"读图", d:"下载存本地 → 确认回复时让模型写一句描述 → ctx 里变文字", b:["花模型"]},
+        {t:"表情包", d:"短回复里换图 · 三类概率分开 · 1577 张目录 · 可屏蔽", b:["零模型"]},
+        {t:"自定义图", d:"#图 加 关键词 + 引用图；命中要 @", b:["零模型"]},
+        {t:"菜价卡", d:"RSS 越线提醒 → 按作物归并 → 纯代码排 PNG", b:["零模型"]},
+        {t:"梗查询", d:"#梗 编号 / 关键词 → 站上文案 + 本地兜底", b:["零模型"]}
+      ]},
+
+      {t:"⑨ 账单与运维", d:"16 组 / 132 个可调点，能全在 QQ 里改", c:[
+        {t:"token 账单", d:"#账单 看真实 usage、峰谷/四时段拆分、官方余额实扣对账；按群/用途/日期查", b:["零模型"]},
+        {t:"配置分组", d:"llm billing record persona energy meme vision veg custom merge follow chatter portrait reply expression log…"},
+        {t:"改动方式", d:"私聊 #设置 名字 值；改文件也会热更新，最迟下一轮生效"},
+        {t:"发布", d:"deploy/pack.py → 包 + sha256 自动传 /tmp/memtk；update.sh 自动选版本号最高的包，无需手动执行"},
+        {t:"屏蔽名单随包下发", d:"包内 meme_blocklist.txt 由 update.sh 写入数据卷 memes/blocked.txt（rsync 不碰数据卷），重启即生效；来自逐张打标的 706 张全量名单"},
+        {t:"发版自动上传+触发", d:"打包即经 1Panel API 传包与 .sha256 到 /tmp/memtk，再自动写 /data 信箱请求；宿主机 cron 每分钟领走执行，完成后私信管理号；密钥不进包"},
+        {t:"更新信箱", d:"/data/update_bridge.json 状态机 pending→running→done/fail→reported；update_history.json 记最近 20 次，#版本 查"},
+        {t:"兜底", d:"队列单线程 · 每步异常隔离 · /health · 十套回归测试"}
+      ]}
+    ]}
+  ]
+};
+
+const FLOW = {
+  lede: "从一条群消息进来到发出回复，中间每一道判定。标 <em>return</em> 的分支表示这一步就结束了，不会往下走。",
+  tree: [
+    {t:"handle(ev)：一条消息的一生", c:[
+
+      {t:"1. 接收入口", c:[
+        {t:"HTTP POST → submit(ev)", d:"一个队列，单线程消费，DB 和模型调用都在这条线上"},
+        {t:"post_type ≠ message → return", d:"只处理消息事件", b:["结束"]},
+        {t:"排队超 20 秒打 [delay]", d:"唯一能把「没回」和「晚回」分开的证据"}
+      ]},
+
+      {t:"2. 入口过滤", c:[
+        {t:"没有 user_id → return", d:""},
+        {t:"qq == self_id → return", d:"自己发的消息在 reply() 之后单独回写，那里才有 message_id 当幂等键"},
+        {t:"is_dup(mid) → return", d:"记最近 800 条、每条 5 分钟，挡 NapCat 重推"}
+      ]},
+
+      {t:"3. 解析这条消息", c:[
+        {t:"parse_rich()", d:"拆出 at_me / 正文 / at 名单 / 引用的 message_id"},
+        {t:"引用回复我发过的 → 按被叫处理", d:"QQ 长按「回复」不会自动带 @；reply.quote_as_at 可关"},
+        {t:"近号探针 near_self_id", d:"at 号带全角数字 / 前导零时打一行 [at?]，不再无迹可查", b:["零模型"]},
+        {t:"图片：下载 → sha1 存本地", d:"QQ 图床 URL 带 rkey 会过期，本地文件转 data URL 最稳", b:["零模型"]},
+        {t:"纯图消息补一个占位", d:"否则会被当空消息丢掉，连 @ 一起丢（看着像「@ 了不理人」）"},
+        {t:"占位符绝不进模型", d:"ctx / 示例 / 记忆库 / 出口四处全清，长得很像动作描写会被照抄"}
+      ]},
+
+      {t:"4. 私聊分支", c:[
+        {t:"「今日菜价」", d:"管理号出卡片；非管理号静默", b:["私聊"]},
+        {t:"自定义图关键词", d:"只认管理号，否则等于把图库对全网开放", b:["私聊"]},
+        {t:"管理命令 on_private", d:"22 个主命令都在这条路上（含 #账单、#版本、#webhook）", b:["私聊"]},
+        {t:"其余一律静默", d:"这个号在私聊只认管理号，回话本身就是信息", b:["结束"]}
+      ]},
+
+      {t:"5. 群消息：先认早退型指令", c:[
+        {t:"不在 groups / listen_only → return", d:"完全静默，连库都不写（写了就是脏数据）"},
+        {t:"「今日菜价」+ @ → 出卡片 return", d:"是指令不是聊天，不进库不进上下文"},
+        {t:"「屏蔽 / 解除屏蔽」→ return", d:"管理号引用机器人那张图；非管理号静默忽略"},
+        {t:"管理命令 → return", d:"群里发命令一律不执行、不回应（静默才是对的）"},
+        {t:"自定义图命中 → return", d:"群里必须 @ 才认，否则「狗」这种词一屏能命中好几次"}
+      ]},
+
+      {t:"6. 采集与记账", c:[
+        {t:"observe_profile()", d:"谁跟谁说话、引用谁、用了哪些词、什么时段活跃", b:["零模型"]},
+        {t:"只听群 → 入库后 return", d:"照记不发言：不结算、不投喂、不接话、不冒泡", b:["结束"]},
+        {t:"persona.settle()", d:"按流逝时间掉白饭，顺手看一眼要不要自己偷吃", b:["零模型"]},
+        {t:"detect_feed()", d:"#投喂 +10 碗 / 顺口提到 +3 碗；同一人 60 秒一次", b:["零模型"]},
+        {t:"safe_record()", d:"record.all 或 @我才写库；纯图消息不入库", b:["零模型"]},
+        {t:"ctx.push() + 精力 +0.05", d:"所有消息都进窗口，不只被回的那些"}
+      ]},
+
+      {t:"7. 分发：八条路选一条", c:[
+        {t:"A 合并槽里已有他", d:"并进去，继承上一句的 mode，不重新判断", b:["结束"]},
+        {t:"B at_me → reply", d:"打断复读队形 · 认情绪 · 记「被喊次数」，连续被喊会烦躁"},
+        {t:"C fed → feed", d:"投喂即时回，不进合并槽（谢谢等两秒反而迟钝）"},
+        {t:"D try_echo → echo", d:"同一句刷满 4 次跟着 +1，零模型不扣饭", b:["零模型"]},
+        {t:"D′ try_mimic → 被复读（1.26）", d:"这句话是我刚发过的原话 → 调侃一句+表情包两条，不@不引用、不动窗口/计数/饭；放在 hold 前，免得被连发吞掉", b:["零模型","旁白"]},
+        {t:"E 有人连发且我不是窗口人", d:"[hold] 先不接，等人的话说完", b:["结束"]},
+        {t:"F 有窗口 + 我在窗口内 → follow", d:"硬档每条都过模型；软档先按概率抽"},
+        {t:"G 有窗口 + 我是新面孔 → join", d:"先判「跟正在聊的是不是一件事」；冒泡窗第一条直接接"},
+        {t:"H 没窗口 → chatter", d:"本地初筛（≥6 字）→ 8% 抽签 → 模型再判一次", b:["花模型"]}
+      ]},
+
+      {t:"8. 合并槽：等他把话说完", c:[
+        {t:"quiet_s 2 秒静默", d:"这期间他再发就并进同一轮，不再对半句话作答"},
+        {t:"max_wait 6 秒封顶", d:"防一直打字等不到头"},
+        {t:"fast_len 20 字直接放行", d:"一眼看得出是整句话的消息不等待，保住 @ 的即时感"},
+        {t:"_flush_pending → _dispatch", d:"到点统一派发，合并期来的消息一起看"}
+      ]},
+
+      {t:"9. _dispatch：真正发之前的四道闸", c:[
+        {t:"冷却", d:"只挡「被叫」：同人同群 8 秒内不重复回，其他路径不挡"},
+        {t:"额度", d:"chatter 每小时 4 条 / follow+join 每小时 12 条；判不过不占额度"},
+        {t:"关联判定", d:"join 判「是不是一件事」· follow 判「该不该接」· chatter 判「值不值得冒出来」", b:["花模型"]},
+        {t:"连回上限", d:"单轮 10 条后逐条问「还该继续吗」，绝对 30 条必停", b:["花模型"]}
+      ]},
+
+      {t:"10. answer()：生成这一句", c:[
+        {t:"检索或事实卡", d:"问「我是谁 / 记得我吗」改读画像事实，不做字面检索", b:["花模型?"]},
+        {t:"拼注入块", d:"旧话 · 画像 · 表达 · 真人示例 · 群里在聊 · 此刻状态", b:["零模型"]},
+        {t:"图片块", d:"只发当前这条消息的图（≤4 张）；历史图已经在 ctx 里变成文字描述"},
+        {t:"调模型", d:"temperature 0.9 · max_tokens 200 · 上限随情绪和精力缩放 0.75~1.10", b:["花模型"]},
+        {t:"clean_reply", d:"剥 markdown、截断、清占位符；空回复时被叫的用兜底话顶上"},
+        {t:"maybe_meme", d:"≤24 字的短回复有 18% 机会换成一张表情包", b:["零模型"]}
+      ]},
+
+      {t:"11. 收尾记账", c:[
+        {t:"发送（引用 auto）", d:"主动接话/短句不引用；像回答具体问题的长回复才带引用"},
+        {t:"回写 ctx（标「我」）", d:"模型下一轮才知道哪句是自己说的"},
+        {t:"入库 src=bot", d:"机器人自己的回答也进记忆，检索时会标成「我」"},
+        {t:"扣白饭 / 画像 +1 / 冷却", d:"投喂那一轮不扣碗，偷吃同理"},
+        {t:"开窗口", d:"被叫成功就开窗；冒泡说完也开一个「等人接话」的窗", b:["关键"]}
+      ]}
+    ]}
+  ]
+};
+
+const CMD = {
+  lede: "共 <em>22</em> 个主命令、<em>76</em> 种叫法、<em>210</em> 个设置别名指向 <em>133</em> 个配置点。管理命令只在私聊生效；群里能用的只有四种。",
+  tree: [
+    {t:"命令系统", c:[
+      {t:"通用约定", c:[
+        {t:"前缀 #（可改）", d:"动词有中文别名，白名单内才算命令，所以「#今天的天气」照常走聊天"},
+        {t:"只管私聊", d:"群里发命令一律静默，连 @ 了也不回应（不暴露管理入口）", b:["私聊"]},
+        {t:"不进记忆/画像", d:"否则以后搜「群」会命中一堆配置命令"}
+      ]},
+
+      {t:"概览类", c:[
+        {t:"#帮助", d:"命令速查表；别名 help ? 菜单"},
+        {t:"#可调 [组名]", d:"所有能改的值：分组、当前值、可直接照抄的改法"},
+        {t:"#状态", d:"群、管理号、模型、库规模、白饭和心情"},
+        {t:"#账单", d:"token 用量、峰谷/四时段拆分、官方余额对账；7 近7天 / 群 本群 / 昨天 / 12-10 / 12-08~12-10 / 9点-12点 / 时段"},
+        {t:"#重载", d:"立刻重读配置文件（平时改文件自动生效，这个用于马上核对）"},
+        {t:"#版本", d:"当前版本号 + 最近 5 次版本的新功能简介（读随包 release_notes.json）+ 实际部署成败时间（读 update_history.json），只读不触发"},
+        {t:"#更新", d:"手动兜底触发（平时打包已自动触发）：写 /data 信箱 → cron 执行 update.sh → 重启后私信管理号"},
+        {t:"#webhook", d:"群消息推送：格式（发什么 JSON，图片 base64 只认 data:image/png;base64,...）/列表 / 生成 群号（只私聊，明文 token 只显示一次）/ 删除 群号 / 开 / 关；外部 POST /webhook/<token> 发 content+images（可同发），可带 title 标题、targetTime 定时；正文 [@qq号] @人、images [#编号] 发表情包"},
+        {t:"#设置 webhook地址", d:"配公网前缀（https://域名），配好后 #webhook 生成 给完整 URL；留空则只给相对路径（本机/内网用）"}
+      ]},
+
+      {t:"管人和群", c:[
+        {t:"#群", d:"列出应答群与只听群；#群 加 123456 / #群 删 123456"},
+        {t:"#群 听 加 / 删 / 列出", d:"只听群：照记不发言，命令的回复也算发言"},
+        {t:"#管理", d:"#管理 123456 只留一个 / #管理 加 / #管理 删"},
+        {t:"#记录 开 / 关", d:"是否写进记忆库"},
+        {t:"#记录 全部 / 仅at", d:"记哪些消息"},
+        {t:"#人物 [名字] [群号]", d:"说话最多的人；带名字看详情"},
+        {t:"#人物 称呼 加 老张 123456 / 删 老张", d:"登记叫法，问「老张是谁」时用得上"},
+        {t:"#曾用名 名字", d:"这人换过哪些昵称（66.9% 的号换过名）"},
+        {t:"#发言 名字 [天数]", d:"最近每天说几句，和累计画像互补"}
+      ]},
+
+      {t:"怎么说话", c:[
+        {t:"#性格", d:"看性格档；#性格 傲娇 / 乖巧 切换（只换脾气那几行）"},
+        {t:"#说法", d:"这个群反复出现的说法（会拼进提示词）"},
+        {t:"#画像", d:"采集规模、注入预算、自我认知开关"},
+        {t:"#表达 / #表达 学 120 / #表达 清 40", d:"学这个群说话的句式；学的时候花钱，等二三十秒", b:["花模型"]},
+        {t:"#表情包", d:"开关、三类概率、上限、冷却"},
+        {t:"#图", d:"词表、每个词几张"},
+        {t:"#图 加 关键词 + 引用一张图", d:"同一个词再加就是攒随机池"},
+        {t:"#图 撤 / #图 删 关键词", d:"撤最后一张 / 删掉整个词"},
+        {t:"#梗 1171 / #梗 白饭", d:"某张表情包是什么梗，也认关键词"}
+      ]},
+
+      {t:"改数值", c:[
+        {t:"#可调 组名", d:"查当前值和改法，从这里开始"},
+        {t:"#设置 名字 值", d:"认中文别名（187 个）、英文短名、配置路径"},
+        {t:"#设置 k 清空", d:"key / url / 模型 三项清空 = 跟随环境变量（key 只许私聊改）"},
+        {t:"改完立刻重算", d:"接口三项改完会通知 Bot 重算 llm_args，下一条就生效"}
+      ]},
+
+      {t:"群里能用的四种", c:[
+        {t:"#投喂", d:"谁都能发，给肥鱼加饭（玩法，所以不走管理权限）", b:["群里"]},
+        {t:"今日菜价（@我）", d:"出一张订阅菜价卡片", b:["群里"]},
+        {t:"屏蔽 / 解除屏蔽", d:"管理号引用机器人那张图回两个字；非管理号完全忽略", b:["群里"]},
+        {t:"自定义图关键词", d:"必须 @ 才认，否则一屏能命中好几次", b:["群里"]}
+      ]}
+    ]}
+  ]
+};
+
+const MEM = {
+  lede: "记忆分三块：记忆库（原话）、画像（人和关系）、表达（句式）。前两块各有自己的库和半衰期；表达是离线学的，运行时零调用。",
+  tree: [
+    {t:"记忆体系", c:[
+      {t:"① 写入", c:[
+        {t:"实时回写 qq_live", d:"每来一条群消息就写：memories + live_chunks + live_sessions", b:["零模型"]},
+        {t:"幂等键", d:"meta 里带 message_id 算 salt，NapCat 重推不会进两条"},
+        {t:"机器人自己的回答也入库", d:"src=bot，检索时标成「我」，否则模型会把自己的旧话当群友证词"},
+        {t:"纯图消息不入库", d:"没有文字内容，不是谁说的话；进了库会被当例句照抄"},
+        {t:"历史导入", d:"qq-chat-exporter 导出 → QQ 号建索引 → 极简 uid → 会话段 → 段内定位", b:["零模型"]},
+        {t:"只听群照样写", d:"社会关系是记忆的一部分，漏掉会让画像缺一大块"}
+      ]},
+
+      {t:"② 存储", c:[
+        {t:"一个 SQLite 文件", d:"qq_memory.db；另有 .members.db 放成员索引"},
+        {t:"memories", d:"id / kind / text / scope / importance / hits / last_used_at / embed / meta"},
+        {t:"mem_fts", d:"FTS5 全文索引，检索走 BM25"},
+        {t:"chunks / sessions / live_*", d:"把连续发言拼成段，检索单元比单条消息长一点才有上下文"},
+        {t:"正文格式", d:"「极简UID: 内容」，uid 在正文开头，是渲染时换昵称的锚点"}
+      ]},
+
+      {t:"③ 检索", c:[
+        {t:"分词", d:"中文二字切片 + 英文词；整句都是虚词时退回原样，别把检索式清空", b:["零模型"]},
+        {t:"词法召回", d:"FTS5 MATCH + bm25()，取 6 倍候选池"},
+        {t:"评分压缩", d:"对数压缩而不是 x/(1+x)：后者在 goodness=8 就 0.89，排序看起来「全一样」"},
+        {t:"向量召回（可选）", d:"配了 embed 模型且库里真有向量才发请求；余弦 >0.30 融合", b:["花模型"]},
+        {t:"过滤", d:"排除刚写进去的提问本身 · min_score 门槛 · 纯图占位行直接丢"},
+        {t:"取数与预算", d:"k=8 条，渲染进 300 token（角色说话短，塞多了反而散）"},
+        {t:"命中加权重", d:"bump() 抬 importance，用过的记忆更容易再被翻出来"}
+      ]},
+
+      {t:"④ 注入（拼进提示词的三块）", c:[
+        {t:"【你确知的事】事实卡", d:"认识多久、喂过几次、喊我几次、我回过几次、最近原话 —— 确定、不许编"},
+        {t:"【脑子里翻出来的旧话】", d:"检索片段，可能对不上号，允许「记不清」"},
+        {t:"【刚才群里在聊】", d:"ctx 最近 20 条；当前这句按时间戳精确排掉，避免同一句出现两遍"},
+        {t:"为什么分开写", d:"合成一段的话，「记不清」会连带把确定的事实也变成能糊弄的东西"},
+        {t:"空块处理", d:"没内容时整段连标题一起去掉，不写「（新面孔）」——那反而暗示模型「你不认识他」"}
+      ]},
+
+      {t:"⑤ 整理（记忆衰减）", c:[
+        {t:"每 24 小时一次", d:"record.consolidate_hours，0 = 关", b:["定时"]},
+        {t:"半衰期 60 天", d:"比画像的 45 天保守：记忆是原始凭证"},
+        {t:"只清「短碎话 + 从没被检索过」", d:"importance 衰减到 0.05 以下才删"},
+        {t:"长内容一律不动", d:"原始消息删了就永远找不回来，那是语料不是垃圾"},
+        {t:"不做相似合并", d:"合并是 O(n²)，四十万条要跑几小时；留给命令行，可先 dry-run"},
+        {t:"分批删", d:"只记 id、500 条一批删，逐条 commit 能把一次整理拖成几分钟"}
+      ]},
+
+      {t:"⑥ 画像（独立库，全本地统计）", c:[
+        {t:"成员", d:"当前称呼 · 别名（问「老张是谁」用）· 累计发言 · 活跃时段 · 口头禅（≥3 次）", b:["零模型"]},
+        {t:"关系", d:"谁跟谁说话、引用谁、@ 谁；有向计数 + 半衰期加权"},
+        {t:"群体词表", d:"全群出现 ≥5 次、且不是 45% 以上成员都在用的词，才算这个群的调调"},
+        {t:"事实卡", d:"认识多久 / 喂过几次 / 喊我几次 / 我回过几次 / 最近 5 句原话"},
+        {t:"自我认知（默认关）", d:"攒 200 条总结一次「我在这个群是什么处境」，是本模块唯一花 token 的地方", b:["默认关","花模型"]},
+        {t:"半衰期 45 天", d:"三年前的「绝了」不该和这个月的「搞不定」一样重"},
+        {t:"注入预算 160 字", d:"画像块的字数上限，超了按权重裁"}
+      ]},
+
+      {t:"⑦ 表达（句式，离线学）", c:[
+        {t:"学", d:"python expression.py learn 或 #表达 学 120 —— 显式动作，聊天里不会偷偷跑", b:["花模型"]},
+        {t:"存", d:"句式片段 + 分数，按分数排序"},
+        {t:"用", d:"每次注入 2 条、60 字预算，运行时零调用", b:["零模型"]},
+        {t:"和画像的分工", d:"画像给「哪些词」，表达给「什么句式」——一个词，一个收尾方式"}
+      ]},
+
+      {t:"⑧ 短期上下文 ctx", c:[
+        {t:"每群 20 条滚动", d:"不只收被回的那些，否则串起来是独角戏", b:["零模型"]},
+        {t:"图片按消息分流", d:"当前这句的图发 image_url 块；历史图只留文字描述"},
+        {t:"skip_ts 精确排重", d:"合并的几条已在「他刚说」里逐行列出，上下文里不再重复"},
+        {t:"落盘", d:"persona.json，重启后接着用（图标记还在，描述也还在）"}
+      ]}
+    ]}
+  ]
+};
+
+const STATE = {
+  lede: "两条独立的轨：<em>白饭</em>是投喂玩法（影响嘴上怎么说），<em>精力</em>是行为参数（影响话长短和主不主动）。混在一起的后果是「没人投喂」把话长永久压到底。",
+  tree: [
+    {t:"状态与情感", c:[
+      {t:"① 白饭（玩法层）", c:[
+        {t:"数值", d:"起始 10 碗 · 上限 40 碗 · 每说一句 -1 碗"},
+        {t:"投喂", d:"#投喂 +10 碗；聊天里顺口提到 +3 碗；同一人 60 秒内只算一次"},
+        {t:"自然消耗", d:"白天 3 小时掉 1 碗；夜里（0~10 点）5 小时掉 1 碗"},
+        {t:"结算方式", d:"逐圈推进而不是一次除：昼夜周期不一样，一次除会把跨夜算错；零头保留"},
+        {t:"饿的表现", d:"低于 3 碗就蔫（weak_below）；只说软话，不拦回复——「饭没了就不理人」最难查"},
+        {t:"自愈偷吃", d:"四个条件缺一不可：开关开 · <28 碗 · 距上次投喂/偷吃够 40~120 分钟 · 不在夜里"},
+        {t:"偷吃分量", d:"一次 3~8 碗，碗越少越容易偷到多的；补到 28 碗就收手（剩下的 12 碗只能靠人喂）"},
+        {t:"被撞见", d:"30% 概率嘟囔一句，同群 20 分钟最多一次；默认从 20 多条文案池抽，不花模型", b:["零模型"]},
+        {t:"碗影响什么", d:"只影响嘴上怎么说（status_line），不掐话长——这是 1.4.0 的分家"}
+      ]},
+
+      {t:"② 精力（行为层，第二条轨）", c:[
+        {t:"数值", d:"0~1，首次见到这个群给 0.7"},
+        {t:"回血", d:"每条真人消息 +0.05"},
+        {t:"消耗", d:"自己回一句 -0.03（必须小于「+0.05 × 回复比」，否则聊得越热越掉）"},
+        {t:"时间", d:"白天没人说话 -0.08/小时；夜里 +0.05/小时（睡着那段本来就该缓过来）"},
+        {t:"分档", d:"<0.25 累 · >0.60 精神；中间是平常"},
+        {t:"影响话长", d:"系数 0.75~1.10 乘在 max_chars 上；累了是真的说不出长句"},
+        {t:"影响主动性", d:"软档概率会乘 energy_factor；硬档不走概率"},
+        {t:"为什么要拆", d:"精力只跟「这个群有没有人在聊」有关，玩法的归玩法、状态的归状态"}
+      ]},
+
+      {t:"③ 情绪（VA 两个连续值）", c:[
+        {t:"存什么", d:"不是标签，是愉悦度 v(-1~1) 和唤醒度 a(0~1) 两个坐标"},
+        {t:"静息点", d:"(0, 0.35)：平时不悲不喜，但也不呆滞"},
+        {t:"回归", d:"半衰期 45 分钟回到静息点——「被夸一下」大概一节课就淡掉"},
+        {t:"事件", d:"被夸 + · 被嘲 − · 十分钟内被喊 ≥3 次 dv=−0.34 da=+0.18（烦躁）"},
+        {t:"标签推导", d:"v≥0.32 且 a≥0.50 → happy；v≤−0.30 且 a≥0.42 → grumpy；v≤−0.28 → sulky；a≤0.18 → sleepy；v≥0.18 → shy；否则 normal"},
+        {t:"判断顺序", d:"先「高唤醒+低愉悦」= 烦，再「低唤醒+低愉悦」= 委屈；反了会把被催三次说成「蔫蔫的」"},
+        {t:"影响什么", d:"提示词里「此刻的状态」那一行 + 话长系数（v≤−0.45 时 0.75 倍）"},
+        {t:"安慰机制", d:"低落时有人喂饭或被夸会往回拉，不是单向恶化"}
+      ]},
+
+      {t:"④ 额度、冷却、免打扰", c:[
+        {t:"主动接话", d:"每小时 4 条；两次之间至少 10 分钟；短于 6 字的消息不接"},
+        {t:"窗口跟聊", d:"每小时 12 条，和 chatter 的额度互不占；单轮 10 条后逐条问，绝对 30 条停"},
+        {t:"被叫冷却", d:"同人同群 8 秒；只挡被叫，其他发言不记冷却"},
+        {t:"表情包上限", d:"平时 3/小时 · 冒泡 2/小时 · 偷吃 2/小时；同群两张之间 240 秒"},
+        {t:"免打扰", d:"冒泡 0~9 点禁声；只作用于冒泡，不拦插话（那是有话在聊）"},
+        {t:"判定不过不占额度", d:"否则「越犹豫越说不出话」"}
+      ]},
+
+      {t:"⑤ 昼夜与时钟", c:[
+        {t:"夜里定义", d:"night_from 0 点 ~ night_to 10 点（可改）；起 > 止表示跨零点"},
+        {t:"夜里掉饭慢", d:"5 小时一碗，而不是白天的 3 小时"},
+        {t:"夜里精力回升", d:"+0.05/小时，一小时一小时推进，不一次乘总衰减"},
+        {t:"夜里不偷吃", d:"到点的那一顿会重排到「10 点 + 新间隔」，不会冻着等到 10 点整扑上来"}
+      ]}
+    ]}
+  ]
+};
+
+const PATHS = {
+  lede: "八条路径各有各的门票：哪条扣饭、哪条花模型、哪条进上下文都不一样。复读是唯一「零成本发言」。",
+  tree: [
+    {t:"八条发言路径", c:[
+      {t:"1 reply · 被叫", d:"@ 我 / 引用回复我 / at 号变形被探针认出", b:["花模型","扣饭","进 ctx"], c:[
+        {t:"触发", d:"at_me；QQ 长按「回复」不带 @，但引用我发过的消息也算"},
+        {t:"前置", d:"打断复读队形 · 认情绪 · 记被喊次数 · 连喊 ≥3 次转烦躁"},
+        {t:"闸门", d:"同人同群 8 秒冷却；合并槽先等 2 秒"},
+        {t:"检索", d:"问「我是谁 / 记得我吗」改走事实卡，不做字面检索"},
+        {t:"收尾", d:"成功就开窗口；失败不记冷却、不扣饭、不写 ctx"}
+      ]},
+
+      {t:"2 feed · 投喂", d:"#投喂 或聊天里顺口提到", b:["花模型","不扣饭","进 ctx"], c:[
+        {t:"命令形态", d:"#投喂 / #投喂白饭 → +10 碗"},
+        {t:"口语形态", d:"「投喂 / 喂饭 / 给你饭 / 吃白饭…」→ +3 碗"},
+        {t:"防刷", d:"同一人同群 feed_gap_s 秒内只算一次（默认 60，#设置 投喂间隔 可改；用户服务器 10s）；日志显示真实值，不再写死"},
+        {t:"即时回", d:"不进合并槽——谢谢等两秒反而显得迟钝"},
+        {t:"不扣碗", d:"投喂那一轮回话不扣：刚 +1 又 -1 等于白喂"},
+        {t:"分档应对（1.27）", d:"连点/碗满/连喂不再句句谢：hurry（间隔内太急）回「别急」、full（碗到九成）回「吃撑了」、again（同人连喂≥3次）回「又是你」，各 8 句池随机、零模型不扣饭、不进ctx不入库；太急那条不进合并槽、不倒扣碗", c:[
+          {t:"单次去重", d:"普通投喂 prompt 加随机参考句要求换说法；发出那句记 recent，下次相似度≥0.82 自动换池子句，连喂不再复读同一句"},
+          {t:"旁白性质", d:"分档短话不引用、不进被复读原话缓存、不扣饭不占额度，跟 mimic 一样只是即时反应"},
+          {t:"可调", d:"#设置 投喂应对 关 / 吃撑阈值 / 连喂次数 / 连喂窗口 / 投喂去重"}
+        ]}
+      ]},
+
+      {t:"3 follow · 窗口跟聊", d:"聊起来之后，他不 @ 也接着判断接不接", b:["花模型","扣饭","进 ctx"], c:[
+        {t:"硬档（默认）", d:"窗口内每条都让模型决定，跳过 8% 抽签"},
+        {t:"软档", d:"概率 0.35 × 精力系数，抽中了再接"},
+        {t:"关窗依据", d:"主要逻辑人物 60 秒不吭声就散；兜底单轮最长 60 分钟"},
+        {t:"上限", d:"单轮连回 10 条后逐条问「还该继续吗」；绝对 30 条"},
+        {t:"插话窗例外", d:"chatter 开的窗走 chatwin 组（30秒/30分钟/5条/15条，默认全局一半）；真人接话后摘标记、切回这里的正常规则"}
+      ]},
+
+      {t:"4 join · 插话跟进", d:"窗口里在聊，来的是新面孔", b:["花模型","扣饭","进 ctx"], c:[
+        {t:"不再走 8% 抽签", d:"有窗口时先问「他这句跟正在聊的是不是一件事」，否则谁都能把话头拽走"},
+        {t:"判过才进窗口", d:"没判过就不算这一轮的人，下次再说不 @ 会再判一次"},
+        {t:"冒泡窗例外", d:"机器人喊「有人在吗」等来的第一条人话直接接，不再审关联", b:["关键"]},
+        {t:"关掉 join", d:"只跟窗口里的人聊，其他人一律让路"}
+      ]},
+
+      {t:"5 chatter · 主动接话", d:"没人叫，自己觉得这句话值得冒出来", b:["花模型","扣饭","进 ctx"], c:[
+        {t:"本地初筛", d:"≥6 字 · 距上次主动 ≥10 分钟 · 每小时 ≤4 条 · 不在免打扰时段"},
+        {t:"抽签", d:"8%（chance），高了像刷屏"},
+        {t:"模型判定", d:"问一句「这句值得你冒出来接一句吗」，只回接/不接", b:["花模型"]},
+        {t:"没窗口才走这条", d:"有窗口时走 follow / join，避免一边聊一边另起话头"},
+        {t:"说完开窗（1.19.2）", d:"插话发成功后开一个窗口等你接话；带 kind=chatter 标记，失效走更短的 chatwin 组；有人接话（counted）就切回正常窗口"}
+      ]},
+
+      {t:"5b 静默（1.19.3）", d:"被「话多 / 闭嘴 / 安静点」击中 → 先好好回一句，再闭嘴一阵", b:["0 调用识别"], c:[
+        {t:"触发", d:"短句（≤40 字）本地匹配嫌话多/叫安静；那句照常回，并追加提示让它认错收尾"},
+        {t:"时长", d:"chatter.quiet_seconds 默认 300 秒；#设置 静默时长 可改；0 / 关开关立即失效"},
+        {t:"拦什么", d:"answer() 统一拦自己开口：follow / join / chatter / idle / sneak + 复读；不拦记账与进 ctx"},
+        {t:"不拦什么", d:"被 @（reply）和投喂（feed）穿透——有事找它照样回，用户明确要求"}
+      ]},
+
+      {t:"6 idle · 冒泡", d:"群里安静太久，自己说一句「有人在吗」", b:["花模型","扣饭","默认关"], c:[
+        {t:"窗口", d:"安静 idle_minutes ~ 3 倍之间才冒；太短是打扰，太长说明群散了"},
+        {t:"免打扰", d:"0~9 点禁声；只在锁屏弹通知的时段开口最讨厌"},
+        {t:"有前提", d:"这个群必须有 ctx（聊过）；有人在连发时不冒"},
+        {t:"说完开窗", d:"开一个「等人接话」的窗口（默认 1800 秒），别人接了才认得出是在回它"},
+        {t:"出图概率", d:"冒泡的图概率单独给到 50%——本来一天没几句，共用 18% 就几天见不到一张"}
+      ]},
+
+      {t:"7 sneak · 偷吃嘟囔", d:"饿着自己扒了两口，被抓包的可见部分", b:["零模型","不扣饭","进 ctx"], c:[
+        {t:"触发", d:"settle 里判定偷吃成功后，30% 概率说一句"},
+        {t:"文案", d:"本地池 20 多条随机，避开最近用过的 6 条；同群 20 分钟一次"},
+        {t:"不说投喂", d:"绝不能写成「我被投喂了」，那会把自愈机制变成一句谎话"},
+        {t:"不报碗数", d:"碗数是后台设定，模型爱念出来，跟「别报数字」自相矛盾"},
+        {t:"可选模型", d:"persona.snack_talk_llm=true 才让模型临场编（更活但容易重复）", b:["默认关","花模型"]}
+      ]},
+
+      {t:"8 echo · 复读 +1 / mimic · 被复读", d:"echo=群里同一句刷够 4 次跟着 +1；mimic=有人照抄我刚发的原话，调侃一句+表情包", b:["零模型","不扣饭","不进 ctx"], c:[
+        {t:"门槛", d:"连续 4 次（echo_repeat）· 单句 ≤40 字 · 同一句 10 分钟内不重复复读"},
+        {t:"纯图不复读（1.19.4）", d:"多人各发一张图，正文补位文本「（发了一张图）」一模一样，曾被当成同一句刷屏跟着发；现在跳过占位符，不计数也不清别人的队形"},
+        {t:"为什么零成本", d:"复读就是跟队形；按正常发言扣饭占额度，会在最该复读的时候刚好被限流"},
+        {t:"会被打断", d:"有人 @ 我或投喂就作废队形，否则「A A @我 A A」也能凑满四次"},
+        {t:"mimic 被复读（1.26）", d:"reply() 发出的原话进独立缓存（60 条/20 分钟），有人原样贴回即认——哪怕只复读一次；echo 跟队形复读的那句不算我的原话，不进缓存", c:[
+          {t:"回应方式", d:"调侃短句（MIMIC_LINES，避免连着重复）+ 一张表情包，两条消息一起发；不@、不引用、旁白式，不冲着复读者说"},
+          {t:"不打乱节奏", d:"不动 follow 窗口 / pending / echo 计数，不进 ctx、不入库、不扣饭、不占主动额度；当前跟谁聊还跟谁聊"},
+          {t:"防自激", d:"调侃句与表情包都 record_line=False 不进原话缓存，否则有人跟着复读调侃句会无限套娃"},
+          {t:"闸门", d:"每群冷却 60s（被复读间隔）· 20 分钟窗口（被复读窗口）· 原话 ≥4 字 · 纯图/CQ/命令不算 · 静默期不回；#设置 被复读 关 可关"}
+        ]}
+      ]}
+    ]}
+  ]
+};
+
+const PROMPT = {
+  lede: "提示词是「人设 + 九个可空块 + 硬规则」。所有注入块都可空——缺什么写一句「没什么特别的」，留白时模型最容易自己编一段来填。",
+  tree: [
+    {t:"人设与提示词", c:[
+      {t:"① 人设底", c:[
+        {t:"外形", d:"软乎乎的蓝色鲸鱼娘，圆滚滚胖胖的，摸起来滑溜溜"},
+        {t:"身份否定", d:"不是客服、不是助手；不写代码、不写方案、不做长篇正经解释（除非特别要求）"},
+        {t:"叫法", d:"肥鱼、大肥鱼都行"},
+        {t:"性格档", d:"cute 乖巧（默认）/ tsundere 傲娇；换档只换「干活态度 + 说话风格」两段", b:["可切"]},
+        {t:"乖巧档要点", d:"软、黏人、被夸就认、先想是不是自己没做好、想要什么直说"},
+        {t:"傲娇档要点", d:"嘴硬心软、会别扭会撒娇、不一直甜腻；干活会推脱，真答应了好好做"},
+        {t:"为什么做成档", d:"性格是最容易改主意的一项，群里一句 #设置 性格 傲娇 就换，不用重新打包"}
+      ]},
+
+      {t:"② 九个注入块（都可空）", c:[
+        {t:"【你确知的事】", d:"画像事实卡：认识多久、喂过几次、喊我几次、我回过几次、最近原话"},
+        {t:"【脑子里翻出来的旧话】", d:"检索片段，允许记不清"},
+        {t:"【你对眼前这些人的印象】", d:"画像注入，160 字预算；走事实卡时不再重复"},
+        {t:"【你们平时说话的样子】", d:"表达模块学的句式，2 条 60 字"},
+        {t:"【这个群平时这么说话】", d:"真人原话 few-shot 4 条，去 AI 味最有效的一项"},
+        {t:"【刚才群里在聊】", d:"ctx 20 条，按时间排，当前这句排掉"},
+        {t:"【此刻的状态】", d:"白饭 + 精力 + 情绪三合一的 status_line"},
+        {t:"群名", d:"让它知道自己在哪个群"},
+        {t:"缺省兜底", d:"「（这次没翻到旧话）」「（群里刚安静下来）」「（关于这个人，你手上没有确切的记录）」"}
+      ]},
+
+      {t:"③ 硬规则", c:[
+        {t:"短", d:"上限 = max_chars × 话长系数（默认 50 × 0.75~1.10，模板里按 0.8 折算即 40 字）"},
+        {t:"口语", d:"不要书面语，不列 1234，不加标题，不用 markdown（QQ 不渲染）"},
+        {t:"只输出台词", d:"不写情绪标签、不写【情绪：xx】、不解释自己在扮演谁"},
+        {t:"依据", d:"76000 条真人发言中位数 7 字，84% 在 15 字以内——「短」是量化过的"}
+      ]},
+
+      {t:"④ 生成参数", c:[
+        {t:"temperature 0.9", d:"太低会滑进「标准答案腔」，高一点才有措辞上的意外"},
+        {t:"max_tokens 200", d:"留太多空间，模型一定会铺垫"},
+        {t:"max_chars 50", d:"比任何提示词技巧都影响「像不像人」"},
+        {t:"few_shot 4", d:"0 = 关，AI 味会明显回来"}
+      ]},
+
+      {t:"⑤ 输出处理", c:[
+        {t:"clean_reply", d:"剥 markdown 粗体/行内码/标题/列表 → 清占位符 → 按上限截断加省略号"},
+        {t:"空回复", d:"被叫时用「脑子卡住了…等下再说。」顶上；其他路径不发、不占冷却"},
+        {t:"占位符闸", d:"模型偶尔照着念「（发了一张图）」，出口直接清掉"},
+        {t:"引用策略", d:"auto（默认）/ always / never；真人在群里很少逐条引用"},
+        {t:"换表情包", d:"≤24 字的回复有 18% 换图，换了就不再补一条同义文字"}
+      ]},
+
+      {t:"⑥ 多模态怎么给", c:[
+        {t:"当前消息的图", d:"转 data URL 成 image_url 块，一条最多 4 张"},
+        {t:"历史图", d:"只发文字描述（确认回复时才生成，一张 0.03~0.05 分）", b:["花模型"]},
+        {t:"为什么分开", d:"多张图堆在末尾时模型分不清哪张是谁发的，回答会张冠李戴"},
+        {t:"生成时机", d:"不在收图时生成——那时还不知道会不会被回复，被抽签丢掉的消息不花这份钱"}
+      ]}
+    ]}
+  ]
+};
+
+const MEDIA = {
+  lede: "四类图片能力：读群友发的图、发表情包、发自定义图、出菜价卡。前两类会碰模型，后两类纯本地。",
+  tree: [
+    {t:"图片与多媒体", c:[
+      {t:"① 读图（群友发的图）", c:[
+        {t:"下载", d:"探活 6 秒超时（QQ 图床偶尔慢，不能卡住工作线程）；失败退回 URL 模式"},
+        {t:"存本地", d:"按内容 sha1 命名，放 /data/vision；容量 1024MB、保留 30 天，从旧往新删", b:["落盘"]},
+        {t:"送模型", d:"转 base64 data URL，detail=low"},
+        {t:"写描述", d:"确认要回复时让模型看一眼，生成 20 字左右画面描述，回写进 ctx", b:["花模型"]},
+        {t:"标记格式", d:"[IMG:文件名|描述]；取图只认 | 前的文件名，描述只给人读"},
+        {t:"渲染", d:"有描述 → [图：一只橘猫趴在键盘上]；没描述 → [之前发过一张图]"},
+        {t:"占位符不外泄", d:"ctx / 示例块 / 记忆库 / 出口四处都清，否则模型会跟着说「（发了一张图）」"}
+      ]},
+
+      {t:"② 表情包", c:[
+        {t:"规模", d:"目录 1577 张；curated 池 36 张（逐张看过画面，默认），all 池全部", b:["零模型"]},
+        {t:"三类场景分开", d:"被叫/接话/投喂 18% · 冒泡 50% · 偷吃 50%——共用一个概率时几天见不到一张"},
+        {t:"字数闸", d:"超过 24 字不用图（长回答换成图，信息就丢了）"},
+        {t:"上限", d:"平时 3/小时 · 冒泡 2/小时 · 偷吃 2/小时；同群两张间隔 240 秒"},
+        {t:"选图", d:"按场景（cute/sulk/…）+ 避开最近 8 张 + 避开被屏蔽的"},
+        {t:"屏蔽", d:"管理号引用那张图回「屏蔽」；编号落盘，重启仍生效"},
+        {t:"线上更新", d:"从「梗鲸」档案馆拉目录，抓完私聊通知管理号"},
+        {t:"发图后留记号", d:"ctx 里写「（发了个表情包：标题）」，下一轮它知道刚才发的是图"}
+      ]},
+
+      {t:"③ 自定义图", c:[
+        {t:"怎么加", d:"#图 加 关键词 + 引用一张图；同一个词再加就是攒随机池", b:["私聊"]},
+        {t:"撤销", d:"#图 撤 撤最后一张；#图 删 删整个词——加错了要能只修这一步"},
+        {t:"命中条件", d:"群里必须 @ 才认；私聊只认管理号"},
+        {t:"冷却", d:"默认 0（不拦）：严格命中说明人打的就是这个词"},
+        {t:"提示", d:"没命中但有近似词时给「你是指…」的引导"}
+      ]},
+
+      {t:"④ 今日菜价卡", c:[
+        {t:"来源", d:"订阅 RSS 的「越线提醒」流水（同一作物会被各种线重复提醒）", b:["零模型"]},
+        {t:"处理", d:"按作物归并、只留最高价；缓存 10 分钟"},
+        {t:"排版", d:"imgcard.py 纯标准库排 PNG，不依赖第三方"},
+        {t:"触发", d:"群里 @ 我 或私聊（私聊只认管理号）"},
+        {t:"带星空码", d:"卡片右下角二维码，扫码看详情"}
+      ]},
+
+      {t:"⑤ 梗文案查询", c:[
+        {t:"#梗 1171", d:"查编号对应那张表情包的梗"},
+        {t:"#梗 白饭", d:"也认关键词"},
+        {t:"来源", d:"先联网抓「大肥鱼说」+ 出处，抓到缓存；关掉只用本地兜底", b:["零模型"]},
+        {t:"兜底", d:"36 张有完整文案，其余只有一句短标题"}
+      ]}
+    ]}
+  ]
+};
+
+const OPS = {
+  lede: "16 组配置、132 个可调点，全部能在 QQ 里改。改动热更新，最迟下一轮生效——不用上服务器。",
+  tree: [
+    {t:"配置与运维", c:[
+      {t:"① 配置分组（16 组）", c:[
+        {t:"llm", d:"base_url / model / api_key / embed_model；留空跟随环境变量"},
+        {t:"billing", d:"记账开关 · 输入/输出/缓存单价（元/百万token）· 高峰倍数 · 余额对账开关"},
+        {t:"record", d:"开关 · 记全部还是只记 @ · 记忆归属群 · 整理周期/半衰期/阈值"},
+        {t:"persona", d:"白饭全组 + 情绪半衰期 + 性格档 + 偷吃全组"},
+        {t:"energy", d:"精力开关 · 起点 · 恢复 · 消耗 · 昼夜衰减 · 分档线"},
+        {t:"meme", d:"三类概率 · 字数闸 · 三档上限 · 冷却 · 池子 · 梗联网"},
+        {t:"vision", d:"读图开关 · 描述开关 · 目录上限 · 保留天数"},
+        {t:"custom / veg", d:"自定义图 · 菜价订阅与缓存"},
+        {t:"merge / follow / chatter", d:"连发合并 · 会话窗口 · 主动接话与复读"},
+        {t:"portrait / reply / expression", d:"画像 · 回复 · 表达"},
+        {t:"log", d:"recv 每条例打一行 · at_probe 认不出 @ 时打一行"}
+      ]},
+
+      {t:"② 怎么改", c:[
+        {t:"私聊 #设置 名字 值", d:"认 206 个中文别名、英文短名、配置路径，三种写法都行"},
+        {t:"#可调 组名", d:"先看当前值和可直接照抄的改法"},
+        {t:"改文件也行", d:"热更新监测 mtime；#重载 可以立刻核对"},
+        {t:"改完立刻生效", d:"接口三项会通知重算 llm_args，不会出现「说改好了但下一条还用旧 key」"},
+        {t:"升版保留手调项", d:"配置 v26，迁移只补新键，不动已有值"}
+      ]},
+
+      {t:"③ 发布", c:[
+        {t:"打包", d:"python deploy/pack.py → dist/memtk-x.y.z.tar.gz + sha256"},
+        {t:"包里只有运行所需", d:"根目录 *.py + VERSION + deploy/；数据库、备份、__pycache__ 一律不进"},
+        {t:"两个 Windows 坑已处理", d:".sh 的 CRLF、无执行位（显式写 755）"},
+        {t:"上线", d:"scp 到服务器 → bash update.sh <包>；配置版本自动升"},
+        {t:"回滚", d:"dist 目录留旧包，重新 update 一次即可"}
+      ]},
+
+      {t:"④ 可靠性", c:[
+        {t:"单线程队列", d:"所有 DB / 模型调用同一条线，避免 SQLite 跨线程"},
+        {t:"每步兜异常", d:"热更新 / 整理 / 补发 / 自愈各自 try，一步失败只丢这一轮"},
+        {t:"线程自愈", d:"线程死了最多重开 3 次，次数暴露到 /health"},
+        {t:"健康检查", d:"/health 全部是内存计数，不碰 DB——DB 卡住时它还能响应"},
+        {t:"日志标签", d:"[img] [hold] [live] [search] [follow] [mood] [bowl] [delay] [err]…按标签 grep 就能定位一层"},
+        {t:"测试", d:"十套：vision / follow / tunable / meme_auto / custom / 140 / bowl / bill / deploy_upload / update_bridge"}
+      ]},
+
+      {t:"⑤ 常见运行态", c:[
+        {t:"只听群", d:"照记不发言，命令的回复也算发言——「不发言」必须是零输出"},
+        {t:"dry-run", d:"不调模型不发消息，只把拼好的提示词打出来"},
+        {t:"simulate", d:"本地模拟一次提问后退出，调提示词用"},
+        {t:"半夜安静", d:"掉饭变慢、精力回血、不冒泡、不偷吃——四点一起才像在睡觉"}
+      ]}
+    ]}
+  ]
+};
+
+const LOG = {
+  lede: "94 次提交 · 1.0.10 基线 → 1.29.0（2026-11-27 ~ 12-21）。最新在最上面：先按功能阶段分段，段内按版本倒序，点版本看当次改了什么。",
+  tree: [{t:"版本迭代记录", d:"94 次提交 · 当前 1.29.0", c:[
+    {t:"1.29　开源脱敏：测试群号统一", d:"1 次提交 · 1.29.0 · 12-21 · 纯文档改动", c:[
+      {t:"1.29.0", d:"12-21", c:[
+        {t:"改了什么", d:"公开仓库示例文案、部署文档、测试常量里的真实群号 751244359 全部换成专用测试群 966348161（20 文件 68 处）"},
+        {t:"为什么", d:"项目已开源到 GitHub 公共仓库，真实运营群号不该留在公开代码里；966348161 是专门的测试群，公开无妨"},
+        {t:"没动的", d:"运行配置 bot_config.json 本就 gitignore、从未进仓库，不受影响；example 里的 123456789 占位符保留；功能零改动"}
+      ]}
+    ]},
+    {t:"1.28　webhook 发送格式有独立指令", d:"1 次提交 · 1.28.0 · 12-18", c:[
+      {t:"1.28.0", d:"12-18", c:[
+        {t:"为什么加", d:"发送格式原先散在 #webhook 列表末尾，且生成提示写「base64:...」——投递端根本不认这个前缀（只把 data:...;base64, 转成内部 base64:// 解码），照着填的图会被静默丢弃，排查半天"},
+        {t:"独立格式指令", d:"#webhook 格式（别名 说明/用法/format/help）专门讲清发送格式：POST+JSON、content/images/title/targetTime 四字段、图片 base64 只认 data:image/png;base64,...（jpeg 等同理，裸 base64: 不认）、图片 URL、[#编号]表情包、[@qq号]@人、字数/图片上限和可复制例子；群里私聊都能看、不含 token 明文"},
+        {t:"口径统一", d:"生成提示和列表末尾精简掉重复长说明，改为引导看格式指令；修掉生成提示里误导的 base64:...；HTTP handler 注释、帮助文本、功能树同步口径"}
+      ]}
+    ]},
+    {t:"1.27　连续投喂分档回应，不再复读", d:"1 次提交 · 1.27.0 · 12-17", c:[
+      {t:"1.27.0", d:"12-17", c:[
+        {t:"为什么加", d:"同一人连点十几次 #投喂，每次都 model 吐「谢谢投喂…肚子圆滚滚…尾巴晃」，近乎复读；被 10s 间隔挡下的那几次 fed=0 掉进 follow 被合并，最后还倒扣一碗"},
+        {t:"分档直发", d:"hurry（间隔内太急）回「别急」/ full（碗到九成）回「吃撑了」/ again（同人连喂够3次）回「又是你」，各 8 句池随机不连重，零模型不扣饭、不进ctx不入库"},
+        {t:"单次去重", d:"普通投喂 prompt 加随机参考句要求换说法，发出那句记进 recent，下次太像（相似度≥0.82）自动换池子句"},
+        {t:"顺手修", d:"[feed 太急] 日志不再写死「60 秒」，显示真实 feed_gap_s（用户服务器 10s）；太急那条不再进合并槽、不当普通聊天回"}
+      ]}
+    ]},
+    {t:"1.26　有人复读我的原话会单独回应", d:"1 次提交 · 1.26.0 · 12-16", c:[
+      {t:"1.26.0", d:"12-16", c:[
+        {t:"为什么加", d:"群里有人把机器人刚发的一大段原样贴回来，原来这条被 follow 判「不回」或被 [hold] 吞掉，等于机器人对被复读毫无反应"},
+        {t:"做了什么", d:"new try_mimic()：reply() 发出的原话进独立缓存，有人照抄即认，回一句轻调侃+一张表情包；与 echo 队形复读彻底分开，各自的别名/配置点一一对应"},
+        {t:"约束", d:"不@不引用、不动窗口/计数/饭、不进 ctx、防自激；冷却/静默/窗口/最短字数四道闸；QQ_TZ 等沿用既有口径"}
+      ]}
+    ]},
+    {t:"1.25　webhook 支持 @成员与表情包", d:"1 次提交 · 1.25.0 · 12-16", c:[
+      {t:"1.25.0", d:"12-16", c:[
+        {t:"[@qq号] @ 成员", d:"正文（含 title）里 [@2799282971] 投递时查 get_group_member_info，拿到有效 data.user_id 才发 at 段；不同实现对「查不到成员」返回码/异常不一，故只看有效 data；不在群或网络失败整段去掉、不占位，可多人混排"},
+        {t:"[#编号] 表情包", d:"images 里 [#3114] 走 fetch_meme 本地缓存转 base64 发 image 段，跟外部图片/文字混排；取不到跳过不影响同条其他内容"},
+        {t:"文案与测试同步", d:"#webhook 生成/列表 示例、部署 README、功能树补两个新用法；test_webhook 加 @ 切段/在群判断/表情包来源共 20 项断言"}
+      ]},
+    ]},
+    {t:"1.24　表情包全量打标名单入库", d:"1 次提交 · 1.24.0 · 12-16", c:[
+      {t:"1.24.0", d:"12-16", c:[
+        {t:"706 张全量屏蔽名单", d:"据打标网页导出的编号，规范化（去前导零 026→26、去重 713→706、全在 1593 个目录项内），随包 meme_blocklist.txt 下发"},
+        {t:"部署写数据卷", d:"update.sh 在 sync 之后、重建容器之前把它原子写入 /data/memes/blocked.txt（mv .part），机器人启动时读入内存，重启即生效；rsync 不碰数据卷"},
+        {t:"保留原有 8 项", d:"新名单含服务器原有 8 个屏蔽项；目录剩 887 张可用；#可调 表情包、表情池挑选自动跳过这些 stem"}
+      ]},
+    ]},
+    {t:"1.23.1　修 #可调 别名错位", d:"1 次提交 · 1.23.1 · 12-16", c:[
+      {t:"1.23.1", d:"12-16", c:[
+        {t:"别名一一对应", d:"#可调 的三个口语别名（表情包/画像与表达/白饭与精力）原来用两个集合交叉判断，排前面的白饭组把三个全截胡；改成显式映射，各自归到表情/画像/白饭组"},
+        {t:"测试防回归", d:"test_tunable.py 加三个别名的归属断言，防止以后再加别名又写成交叉匹配"}
+      ]},
+    ]},
+    {t:"1.23　webhook 加标题与定时发送", d:"1 次提交 · 1.23.0 · 12-16", c:[
+      {t:"1.23.0", d:"12-16", c:[
+        {t:"title 标题", d:"可选，放消息开头，与正文之间空一行；title 不传或为空则不空行，只有标题无正文也不加空行；上限 200 字"},
+        {t:"targetTime 定时", d:"格式 YYYYMMDDHHMMSS 本地时间到秒；用独立 threading.Timer 到点把事件塞回队列，不阻塞单工作线程；格式错当没传立即发、时间点已过也立即发；重启会丢未触发的定时"},
+        {t:"content 改名", d:"正文参数从 text 改名 content（仍兼容旧名 text）；content 与 images 至少一个、可同时发（沿用 1.20 的图文同发）；正文≤2000字、图≤5张"}
+      ]},
+    ]},
+    {t:"1.22　webhook 文案说清图文可同时发", d:"1 次提交 · 1.22.0 · 12-15", c:[
+      {t:"1.22.0", d:"12-15", c:[
+        {t:"文案改明确", d:"#webhook 生成/列表 的示例原本写成「文字 或 图片」像二选一，改为说明两者可同时给、同一条消息发出；#帮助 与部署 README 同步"},
+        {t:"功能本身不变", d:"text 和 images 一直都能一起传：解析层两个字段独立入队，发送层把文字段+图片段塞进同一个 segs 一次发出；这次只改说明不改行为"}
+      ]},
+    ]},
+    {t:"1.21　webhook 生成给完整 URL", d:"1 次提交 · 1.21.0 · 12-15", c:[
+      {t:"1.21.0", d:"12-15", c:[
+        {t:"公网地址可配", d:"新增 webhook.base_url 配置点（#设置 webhook地址 https://域名，别名 钩子地址/推送地址/webhookurl）；校验 http(s) 开头、自动去尾斜杠，留空不报错"},
+        {t:"生成给完整 URL", d:"#webhook 生成 返回的 URL 从相对路径 /webhook/<token> 改为拼上公网前缀的完整地址，直接复制就能调用；#webhook 列表的用法提示也按这个地址显示"},
+        {t:"兼容原有用法", d:"没配地址时仍给相对路径——本机 127.0.0.1、docker 内网、ssh 隧道这些场景不需要域名；cloudflare tunnel 反代的部署说明同步更新到 README"}
+      ]},
+    ]},
+    {t:"1.20　群消息 webhook：外部脚本 POST 文字/图片到群", d:"1 次提交 · 1.20.0 · 12-15", c:[
+      {t:"1.20.0", d:"12-15", c:[
+        {t:"每群一把独立 token", d:"私聊 #webhook 生成 群号 创建随机 token；POST /webhook/<token> 鉴权后进发送队列，token 只在生成时显示一次，列表脱敏；忘了就重置换一把"},
+        {t:"文字 + 图片", d:"body 给 text / image / images；图片支持公网 URL、base64://、data URL，下载/解码后转 NapCat image 段；单图下载失败跳过、文字照发；一次最多 5 图、2000 字"},
+        {t:"走工作线程、默认关", d:"复用 bot.q 单线程队列（不碰 sqlite、不触发模型/记忆/白饭）；webhook.enabled 默认 false，端口映射留给部署侧按需开（仅本机/反代/隧道）"},
+      ]},
+    ]},
+    {t:"1.19　全自动发版：包进 /tmp/memtk、打包即触发、私聊查版本与简介", d:"5 次提交 · 1.19.0 → 1.19.4 · 12-12 ~ 12-13", c:[
+      {t:"1.19.4", d:"12-13", c:[
+        {t:"复读不再泄漏图片占位符", d:"多人各发一张图，正文补位文本「（发了一张图）」完全相同，被 try_echo 当成同一句刷 4 次直接 reply 出去；复读路径绕过 answer 的出口闸，所以单独在 try_echo 入口拦"},
+        {t:"占位符对复读透明", d:"用统一的 strip_img_placeholder 识别，纯图不复读也不进计数，且不打断真人的复读队形；真人句子照常复读"},
+      ]},
+      {t:"1.19.3", d:"12-12", c:[
+        {t:"被嫌话多会静默", d:"识别「话多/闭嘴/安静点」等短句，先追加提示让它好好回一句，发成功后进入静默（chatter.quiet_seconds，默认 300s）"},
+        {t:"静默只拦开口", d:"answer() 统一拦自己开口（跟着聊/插话/冒泡/偷吃）与复读；被 @（reply）和投喂（feed）穿透；消息照常记库、进 ctx、结算白饭"},
+        {t:"配置 v27 → v28", d:"新增静默开关/时长（#设置 静默时长 可改）；长句不误判、开关关闭或时长 0 立即失效；新增第十一套测试 test_quiet.py"},
+      ]},
+      {t:"1.19.2", d:"12-12", c:[
+        {t:"插话（chatter）发成功后也开窗接着聊，带 kind=chatter 标记"},
+        {t:"新增 chatwin 配置组：插话窗失效参数默认取 follow 组一半（30秒/30分钟/5条/15条），被 @ 与冒泡窗不受影响"},
+        {t:"真人接话后摘掉 chatter 标记、切回正常 follow 规则；配置 v26 → v27"},
+      ]},
+      {t:"1.19.1", d:"12-12", c:[
+        {t:"#版本 显示最近 5 个版本的新功能简介：新增随包发布的 release_notes.json，pack.py 把它打进更新包"},
+        {t:"简介按版本号对上 update_history.json 的实际部署成败与时间；历史里有、简介里没有的版本也列出来"},
+        {t:"新增 update_bridge.read_release_notes()（文件缺失/坏掉返回空，不拖垮 #版本），功能树图迭代记录同源"},
+      ]},
+      {t:"1.19.0", d:"12-12", c:[
+        {t:"更新包目录从 /tmp 迁到 /tmp/memtk：1panel.json、上传脚本默认目录、update.sh 选包目录同步改"},
+        {t:"打包上传成功后自动写 /data 信箱请求（setup_update_bridge.py --trigger），不再需要私聊 #更新"},
+        {t:"更新完成私信管理号：自动触发无发起号时回落到配置里的第一个管理号；失败同样回报"},
+        {t:"新增私聊 #版本：当前版本号 + 最近几次更新的成败/版本/时间简介（读 update_history.json，最近 20 条）"},
+        {t:"#更新 保留为手动兜底；新增第十套测试外的历史记录与自动触发用例，十套全绿"},
+      ]},
+    ]},
+    {t:"1.18　账单与发版：分时段查询、余额对账、自动上传、固定指令、私聊触发", d:"5 次提交 · 1.18.0 → 1.18.4 · 12-11", c:[
+      {t:"1.18.4", d:"12-11", c:[
+        {t:"私聊 #更新 触发服务器更新：容器碰不到宿主机，改用 /data 文件信箱 + 宿主 cron 每分钟轮询"},
+        {t:"update_bridge.py 单文件状态机 pending→running→done/fail→reported，防重复执行与重复回报"},
+        {t:"更新后 worker 每轮检查信箱，把简化日志私聊回发起管理号；失败回滚同样回报"},
+        {t:"deploy/setup_update_bridge.py 经 1Panel API 装桥接脚本与 cron；新增第十套 update_bridge 测试"},
+      ]},
+      {t:"1.18.3", d:"12-11", c:[
+        {t:"update.sh 无参数时自动选 /tmp 里版本号最高的包（sort -V，避免 1.9 排在 1.18 后）"},
+        {t:"部署指令固定为 bash /opt/qqbot/update.sh，不再带包名；带包名/回滚/--list 照旧"},
+        {t:"update.sh 在 deploy/ 里被 rsync 排除，新增 --ops 模式单独把它传到 /opt/qqbot/"},
+      ]},
+      {t:"1.18.2", d:"12-11", c:[
+        {t:"自动上传时把包的 .sha256 校验文件一起传到服务器 /tmp，落地即可 sha256sum -c"},
+        {t:"上传脚本支持一次传多个文件；pack.py 打包后同时传包和校验文件"},
+      ]},
+      {t:"1.18.1", d:"12-11", c:[
+        {t:"打包后通过 1Panel API 自动把包传到服务器 /tmp；服务器上的更新仍手动执行"},
+        {t:"地址/密钥只放 deploy/1panel.json，不进包也不进 git；没填就跳过不阻断"},
+        {t:"按官方文档支持 HMAC-SHA256 与旧版 MD5 两种签名，业务码非 200 当失败"},
+        {t:"发版回复固定给一行 update.sh 部署指令；新增第九套测试 deploy_upload"},
+      ]},
+      {t:"1.18.0", d:"12-11", c:[
+        {t:"#账单 支持自然日 / 日期区间 / 小时段查询；默认拆峰谷，加「时段」看四段时间"},
+        {t:"查账单时拉官方 GET /user/balance 存快照，显示余额实扣并与本地估算对照"},
+        {t:"官方没有用量明细 API，余额只做对账校准，不替代响应里的真实 usage"},
+        {t:"新增 billing.balance_check 开关；配置 v25 → v26"},
+        {t:"八套测试全绿，bill 套补分时段与对账用例"},
+      ]},
+    ]},
+    {t:"1.17　账单：把真实 usage 变成能看的账", d:"1 次提交 · 1.17.0 · 12-11", c:[
+      {t:"1.17.0", d:"12-11", c:[
+        {t:"新增 #账单：token 用量与估算花费（按群/用途/天拆）"},
+        {t:"memory.chat 捕获 API 返回的 usage，不再丢弃"},
+        {t:"token_ledger.py 落库：缓存命中/输入/输出分开记，峰谷计价"},
+        {t:"单价做成配置（billing 组），官方价会变所以可改"},
+        {t:"八套测试全绿，配置 v24 → v25"},
+      ]},
+    ]},
+    {t:"1.14 – 1.16　读图三连：URL → 本地缓存 → 文字描述", d:"7 次提交 · 1.14.0 → 1.16.2 · 12-10 ~ 12-11", c:[
+      {t:"1.16.2", d:"12-11 · 纯图占位符不再流进模型（机器人不会再自己发「（发了一张图）」）"},
+      {t:"1.16.1", d:"12-10 · 修冒泡窗接不住话 + 日志文案误导"},
+      {t:"1.16.0", d:"12-10", c:[
+        {t:"旧图转成描述文字进上下文"},
+        {t:"描述只在确认回复时生成"},
+      ]},
+      {t:"1.15.1", d:"12-10 · 窗口多图分流——历史图转文字标记，只发当前消息的图"},
+      {t:"1.15.0", d:"12-10 · 读图改为下载到本地，按 1GB / 30 天从旧往新清"},
+      {t:"1.14.1", d:"12-10 · 修「@ + 图不回」——探活失败不再吞掉消息"},
+      {t:"1.14.0", d:"12-10 · 读图能力 —— 图片按消息走，URL 进上下文，本地不落图"},
+    ]},
+    {t:"1.12 – 1.13　#可调 说明书 / 冒泡开窗", d:"3 次提交 · 1.12.0 → 1.13.0 · 12-09 ~ 12-10", c:[
+      {t:"1.13.0", d:"12-10", c:[
+        {t:"冒泡后开窗，第一条接话的人当主人物"},
+        {t:"窗口时长独立配置"},
+      ]},
+      {t:"1.12.1", d:"12-09", c:[
+        {t:"#可调 每项加说明"},
+        {t:"组太大再拆细"},
+      ]},
+      {t:"1.12.0", d:"12-09", c:[
+        {t:"#可调 —— 当前值和改法合到一处"},
+        {t:"HELP 重排成分组索引"},
+      ]},
+    ]},
+    {t:"1.9 – 1.11　自定义图 / 三类出图概率 / 别名修复", d:"5 次提交 · 1.9.0 → 1.11.1 · 12-08 ~ 12-09", c:[
+      {t:"1.11.1", d:"12-09 · 修别名顶掉旧指令（#设置 偷吃概率 / #设置 插话）"},
+      {t:"1.11.0", d:"12-09", c:[
+        {t:"偷吃/冒泡用表情包 + 三类概率独立可调"},
+        {t:"修抽中即崩的老 bug"},
+      ]},
+      {t:"1.10.0", d:"12-08 · 自定义图支持一个词挂多张，触发时随机出一张"},
+      {t:"1.9.1", d:"12-08 · 自定义图改成严格边界 —— 整条消息就是这个词才触发"},
+      {t:"1.9.0", d:"12-08 · 自定义图 —— 引用图 + #图 加 关键词，群里 @ 说到这个词就发那张"},
+    ]},
+    {t:"1.8　今日菜价卡", d:"4 次提交 · 1.8.0 → 1.8.3 · 12-07 ~ 12-07", c:[
+      {t:"1.8.3", d:"12-07 · 菜价标题改为「星布谷地今日菜价」，触发词兼容新旧叫法"},
+      {t:"1.8.2", d:"12-07", c:[
+        {t:"菜价按档（12:00/20:00 清零）筛条目，本轮没价显示更新中"},
+        {t:"修正站点把北京时间写成 GMT 的 8 小时偏移"},
+      ]},
+      {t:"1.8.1", d:"12-07", c:[
+        {t:"菜价卡去掉对不上的更新时间，改标每日 12:00/20:00 清零"},
+        {t:"指令与回复不参与窗口记忆"},
+      ]},
+      {t:"1.8.0", d:"12-07", c:[
+        {t:"今日菜价（RSS 汇总成自绘卡片，带星空码"},
+        {t:"群里@或私聊管理号触发）"},
+      ]},
+    ]},
+    {t:"1.7　表情包全量 1577 张 + 屏蔽 + #发言", d:"6 次提交 · 1.7.0 → 1.7.5 · 12-07 ~ 12-07", c:[
+      {t:"1.7.5", d:"12-07", c:[
+        {t:"#发言 看某人最近每天说了几句/哪天断了"},
+        {t:"记忆表加 (scope,created_at) 组合索引"},
+      ]},
+      {t:"1.7.4", d:"12-07 · #表情包 更新 —— 从站上拉新目录，落 /data 补充表，启动时自动合并"},
+      {t:"1.7.3", d:"12-07 · 缓存目录不再落进代码目录（内存库/相对路径时退回临时目录），补 .gitignore"},
+      {t:"1.7.2", d:"12-07", c:[
+        {t:"引用表情包回「屏蔽」拉黑那张（仅管理号，指令不进记忆）"},
+        {t:"解除屏蔽可撤回"},
+      ]},
+      {t:"1.7.1", d:"12-07", c:[
+        {t:"全量抓取的文案落地（1577 条本地兜底），目录扩到 1582"},
+        {t:"数据外置成文件并进包"},
+      ]},
+      {t:"1.7.0", d:"12-07", c:[
+        {t:"表情包全量目录（1050 张）+ 文案联网优先本地兜底"},
+        {t:"工作线程加固与 /health"},
+        {t:"可从 1.6.2 直升"},
+      ]},
+    ]},
+    {t:"1.6　性格档 / 曾用名 / 表情包接入", d:"6 次提交 · 1.6.0 → 1.6.5 · 12-04 ~ 12-07", c:[
+      {t:"1.6.5", d:"12-07", c:[
+        {t:"工作线程单步异常不再带走对话"},
+        {t:"/health 说得出线程在不在、队列积压、上次发言"},
+        {t:"加看门狗"},
+      ]},
+      {t:"1.6.4", d:"12-07 · 表情包接上站上的中文文案——发完被追问「什么梗」能答，#梗 可按编号/关键词查"},
+      {t:"1.6.3", d:"12-07 · 接入蓝色大肥鱼表情包（精选 36 张，短回复按概率换成图片）+#表情包 命令"},
+      {t:"1.6.2", d:"12-07 · #曾用名 命令，按 QQ 或任意历史昵称查这个号换过的所有名字"},
+      {t:"1.6.1", d:"12-04 · #性格 命令（看/换），#状态 里带性格档"},
+      {t:"1.6.0", d:"12-04 · 性格拆成可切换档，默认乖巧可爱（提示词/心情说法/偷吃台词三处一起换）"},
+    ]},
+    {t:"1.5　白饭会自己偷吃 + 情绪阈值修正", d:"12 次提交 · 1.5.0 → 1.5.11 · 11-30 ~ 12-02", c:[
+      {t:"1.5.11", d:"12-02 · 引用回复不算被连喊，10 分钟窗口只罚一次（原来每条都叠，情绪撞底 -0.99）"},
+      {t:"1.5.10", d:"12-02 · 被欺负/被连喊的幅度调到能跨过门槛（原本日志说烦躁、状态显示平常）"},
+      {t:"1.5.9", d:"12-01", c:[
+        {t:"精力收支改成回一句比收一句便宜（0.05/0.03），冷群才掉"},
+        {t:"夜里按小时回血"},
+      ]},
+      {t:"1.5.8", d:"12-01 · 跳版本升级的默认值迁移改完即落盘（否则每次启动重跑、文件里还是旧值）"},
+      {t:"1.5.7", d:"12-01 · @ 判关联加门槛，连回 5 条以上才判一次（#设置 判关联 可调）"},
+      {t:"1.5.6", d:"12-01 · 被 @ 时先判关联，接得上并进当前这一轮，接不上才另开"},
+      {t:"1.5.5", d:"12-01 · 判窗口死活前先记上当前说话的人，同一个人隔两分钟再聊不会被切成新一轮"},
+      {t:"1.5.4", d:"12-01 · 偷吃台词改成真人口语（长短不齐、硬撑、边吃边说），去掉报告腔"},
+      {t:"1.5.3", d:"12-01", c:[
+        {t:"偷吃台词直接点明白饭/偷吃"},
+        {t:"夜里到点改重排到 10 点后随机等待"},
+      ]},
+      {t:"1.5.2", d:"12-01 · 偷吃台词句句带饭/碗/锅，陌生人扫一眼就知道在偷嘴"},
+      {t:"1.5.1", d:"12-01 · 白饭上限 40、偷吃 3~8 碗补到 28、台词改成 25 条随机抽"},
+      {t:"1.5.0", d:"11-30 · 白饭会自己偷吃（饿着没人喂就加饭），夜里掉饭放慢且不吃夜宵"},
+    ]},
+    {t:"1.4　对话机制：连发合并 + 会话窗口 + 白饭与精力分家", d:"4 次提交 · 1.4.0 → 1.4.3 · 11-30 ~ 11-30", c:[
+      {t:"1.4.3", d:"11-30 · 新 @ 不再续用早就散了的窗口（否则刚聊一句就撞兜底时长散场）"},
+      {t:"1.4.2", d:"11-30 · 主人物沉默先换人不散场（U2 连说十句、开窗那位不吭声时该他接手）"},
+      {t:"1.4.1", d:"11-30 · 窗口改成「一轮对话」，可按内容纳入插话者，主人物 1 分钟不吭声就散场"},
+      {t:"1.4.0", d:"11-30", c:[
+        {t:"等他说完再答"},
+        {t:"聊起来后不@也接着判断（10 条后问模型）"},
+        {t:"引用默认不带"},
+        {t:"白饭与精力分家"},
+      ]},
+    ]},
+    {t:"1.3　把人当真：事实卡 / 称呼表 / 复读 / 长度对齐", d:"7 次提交 · 1.3.0 → 1.3.6 · 11-28 ~ 11-29", c:[
+      {t:"1.3.6", d:"11-29", c:[
+        {t:"人物事实卡+称呼表，问人类问题不再靠检索"},
+        {t:"回复长度对齐真人（150→50）"},
+        {t:"白饭真正影响话长与主动"},
+      ]},
+      {t:"1.3.5", d:"11-28", c:[
+        {t:"引用回复也算被叫"},
+        {t:"@ 认不出时留 [at?] 痕迹，可开收信日志"},
+      ]},
+      {t:"1.3.4", d:"11-28 · @ 回复不再被「假发送成功」吃掉冷却，发送失败/空回不占额度"},
+      {t:"1.3.3", d:"11-28 · #人物的「说话 N 条」改回真实发言条数（块数偏低两成），补 --fix-count"},
+      {t:"1.3.2", d:"11-28 · 剥 @ 改成昵称表查表法，词典不再受 400 个上限截断"},
+      {t:"1.3.1", d:"11-28 · @昵称/引用块不再进语料，回填按历史曾用名精确剥离，附 --scrub 清存量"},
+      {t:"1.3.0", d:"11-28 · #人物 QQ 给详细画像（时间线/作息/口头禅/往来），加简可退回一句话"},
+    ]},
+    {t:"1.0 – 1.2　打底：记忆库 / 检索 / 画像 / 表达", d:"15 次提交 · 1.0.10 → 1.2.9 · 11-27 ~ 11-28", c:[
+      {t:"1.2.9", d:"11-28 · 同一句连刷四次就跟着复读，不扣饭也不占发言额度"},
+      {t:"1.2.8", d:"11-27 · 群里的命令要静默，不是「拒绝并说明」"},
+      {t:"1.2.7", d:"11-27 · 表达能在私聊里学了，不用为了学一次去开终端"},
+      {t:"1.2.6", d:"11-27 · 表达学习一直采不到样本——它把群号当 scope 查"},
+      {t:"1.2.5", d:"11-27 · 历史消息的时间不能是「导入那一刻」"},
+      {t:"1.2.4", d:"11-27 · 带 # 的命令都在私聊发，画像查询就默认看主群"},
+      {t:"1.2.3", d:"11-27 · 回填别猜群号，主群往往就是只听那个"},
+      {t:"1.2.2", d:"11-27 · 回填的 gid 要用真实群号，别把 scope 名当门牌"},
+      {t:"1.2.1", d:"11-27 · 把「写了但没接上」的地方接上，并修回填重复计数"},
+      {t:"1.2.0", d:"11-27 · 把画像真正用起来，补上回填、关系、衰减、情绪与表达"},
+      {t:"1.0.10（基线）", d:"11-27 · 基线版本（画像模块开发前）"},
+      {t:"开发期未编号提交", d:"4 次 · 11-27" , c:[
+        {t:"画像热开关：启动时关着也能在运行中打开"},
+        {t:"pack.py：.py 也按文本处理，强制 LF 进包（Windows 编辑后 CRLF 会混进去）"},
+        {t:"画像：补 #画像 清理（长尾词回收）"},
+        {t:"画像模块：人物/关系/群说法 + 自我认知（默认关）"},
+      ]},
+    ]},
+    {t:"维护约定", d:"发版时同步这一页", c:[
+      {t:"每次发版加一条", d:"在版本记录里插一条：改了什么、为什么改；版本号与日期对齐 VERSION 和 git log"},
+      {t:"版本简介同步", d:"release_notes.json 按新→旧写每个版本「改了什么」，与这一页迭代记录同源；#版本 只显示前 5 条，漏写就看不到新功能"},
+      {t:"页头版本号一起改", d:"标题下的 memtk 版本号、配置版本号"},
+      {t:"功能页跟着改", d:"新功能落到对应专题页；参数值变了顺手对一遍数字"},
+      {t:"开了新阶段", d:"新版本若跨过阶段（如 1.17），在 tree 最前面加一段，写清这一段的主线"}
+    ]},
+  ]}]
+};
+
+/* ───────────────────────── 渲染 ───────────────────────── */
+
+const TABS = [
+  {id:"all",  name:"综合总览", data:ALL},
+  {id:"flow", name:"消息流程", data:FLOW},
+  {id:"cmd",  name:"指令系统", data:CMD},
+  {id:"mem",  name:"记忆体系", data:MEM},
+  {id:"state",name:"状态与情感", data:STATE},
+  {id:"path", name:"发言路径", data:PATHS},
+  {id:"prompt",name:"人设与提示词", data:PROMPT},
+  {id:"media",name:"图片与多媒体", data:MEDIA},
+  {id:"ops",  name:"配置与运维", data:OPS},
+  {id:"log",  name:"迭代记录", data:LOG}
+];
+
+const nav = document.getElementById("tabs");
+const view = document.getElementById("view");
+
+TABS.forEach((tab, i) => {
+  const b = document.createElement("button");
+  b.className = "tab" + (i === 0 ? " on" : "");
+  b.dataset.id = tab.id;
+  b.innerHTML = tab.name + '<span class="n">' + String(i + 1).padStart(2, "0") + "</span>";
+  b.onclick = () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id === "p-" + tab.id));
+    apply();
+  };
+  nav.appendChild(b);
+});
+
+function badge(txt){
+  let cls = "bg";
+  if (txt === "花模型") cls += " cost";
+  else if (txt === "零模型") cls += " free";
+  else if (txt === "默认关" || txt === "结束") cls += " off";
+  return '<span class="' + cls + '">' + txt + "</span>";
+}
+
+function build(nodes, depth){
+  const ul = document.createElement("ul");
+  ul.className = depth === 1 ? "tree" : "";
+  nodes.forEach(node => {
+    const li = document.createElement("li");
+    li.className = "d" + Math.min(depth, 3);
+    const has = node.c && node.c.length;
+    const row = document.createElement("div");
+    row.className = "node" + (has ? " has" : " leaf");
+    row.innerHTML =
+      '<span class="caret' + (depth < 2 ? " open" : "") + '">▸</span>' +
+      '<span class="tt">' + node.t + "</span>" +
+      (node.b ? node.b.map(badge).join("") : "") +
+      (node.d ? '<span class="desc">' + node.d + "</span>" : "");
+    li.appendChild(row);
+    if (has){
+      const kids = build(node.c, depth + 1);
+      if (depth >= 2) kids.style.display = "none";
+      li.appendChild(kids);
+      const toggle = () => {
+        const open = kids.style.display !== "none";
+        kids.style.display = open ? "none" : "";
+        row.querySelector(".caret").classList.toggle("open", !open);
+      };
+      row.addEventListener("click", e => {
+        if (e.target.closest("mark")) return;
+        toggle();
+      });
+    }
+    ul.appendChild(li);
+  });
+  return ul;
+}
+
+TABS.forEach(tab => {
+  const p = document.createElement("section");
+  p.className = "panel" + (tab.id === "all" ? " on" : "");
+  p.id = "p-" + tab.id;
+  const lede = document.createElement("p");
+  lede.className = "lede";
+  lede.innerHTML = tab.data.lede;
+  p.appendChild(lede);
+  p.appendChild(build(tab.data.tree, 1));
+  view.appendChild(p);
+});
+
+/* 展开 / 折叠 / 搜索 */
+function allLis(panel){ return panel.querySelectorAll("li"); }
+function setDepth(panel, maxDepth){
+  allLis(panel).forEach(li => {
+    const kids = li.querySelector(":scope > ul");
+    if (!kids) return;
+    const d = parseInt(li.className.replace(/\D/g, ""), 10) || 1;
+    const show = d < maxDepth;
+    kids.style.display = show ? "" : "none";
+    const c = li.querySelector(":scope > .node > .caret");
+    if (c) c.classList.toggle("open", show);
+  });
+}
+
+document.querySelectorAll(".btn").forEach(btn => {
+  btn.onclick = () => {
+    const panel = document.querySelector(".panel.on");
+    if (btn.dataset.act === "openall") setDepth(panel, 99);
+    if (btn.dataset.act === "open2") setDepth(panel, 2);
+    if (btn.dataset.act === "closeall") setDepth(panel, 1);
+  };
+});
+
+const Q = document.getElementById("q");
+function clearMarks(panel){
+  panel.querySelectorAll("mark").forEach(m => {
+    m.replaceWith(document.createTextNode(m.textContent));
+  });
+}
+function apply(){
+  const panel = document.querySelector(".panel.on");
+  if (!panel) return;
+  const q = Q.value.trim();
+  clearMarks(panel);
+  const lis = Array.from(allLis(panel));
+  if (!q){
+    lis.forEach(li => li.classList.remove("hide"));
+    setDepth(panel, 2);
+    return;
+  }
+  // 命中判定：只看本节点的标题+说明
+  const hit = new Set();
+  lis.forEach(li => {
+    const row = li.querySelector(":scope > .node");
+    if (!row) return;
+    const tx = row.textContent;
+    if (tx.indexOf(q) >= 0) hit.add(li);
+  });
+  lis.forEach(li => li.classList.add("hide"));
+  hit.forEach(li => {
+    li.classList.remove("hide");
+    let p = li.parentElement;
+    while (p && p.tagName === "UL"){
+      const pl = p.parentElement;
+      if (pl && pl.tagName === "LI"){ pl.classList.remove("hide"); p = pl.parentElement; }
+      else break;
+    }
+    // 命中一个节点时，把它的整棵子树也放出来：搜到「维护约定」却看不到
+    // 里面写了什么，等于白搜
+    li.querySelectorAll("li").forEach(d => d.classList.remove("hide"));
+    li.querySelectorAll("ul").forEach(u => { u.style.display = ""; });
+    const row = li.querySelector(":scope > .node");
+    const tt = row.querySelector(".tt");
+    if (tt && tt.textContent.indexOf(q) >= 0 && !tt.querySelector("mark")){
+      tt.innerHTML = tt.textContent.replace(q, "<mark>" + q + "</mark>");
+    }
+  });
+  // 命中节点的祖先都要展开，否则结果藏在折叠里看不见
+  lis.forEach(li => {
+    if (li.classList.contains("hide")) return;
+    li.querySelectorAll(":scope > ul").forEach(u => { u.style.display = ""; });
+    const c = li.querySelector(":scope > .node > .caret");
+    if (c) c.classList.add("open");
+  });
+}
+Q.addEventListener("input", apply);
+</script>
+</body>
+</html>
