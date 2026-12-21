@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>大肥鱼 · 功能树图（memtk 1.29.0）</title>
+<title>大肥鱼 · 功能树图（memtk 1.30.0）</title>
 <style>
 :root{
   --bg:#F7F7F6; --panel:#FFFFFF; --ink:#18181B; --ink2:#3F3F46;
@@ -174,7 +174,7 @@ footer{max-width:1180px;margin:0 auto;padding:22px 40px 60px;border-top:1px soli
     </div>
   </div>
   <div class="meta">
-    <span class="chip hi">v1.29.0</span>
+    <span class="chip hi">v1.30.0</span>
     <span class="chip">配置 v30</span>
     <span class="chip">9 张功能树 + 迭代记录</span>
     <span class="chip dim">每次发版同步 · 2026-12-16</span>
@@ -201,7 +201,7 @@ footer{max-width:1180px;margin:0 auto;padding:22px 40px 60px;border-top:1px soli
 const ALL = {
   lede: "整机全景：接入 → 处理 → 记忆 / 状态 → 八条发言路径 → 输出。方框标签里 <em>花模型</em> 表示这一步发一次模型请求，<em>零模型</em> 表示纯本地。",
   tree: [
-    {t:"大肥鱼 QQ 群机器人", d:"memtk 1.29.0 · 单进程 · 单工作线程 · SQLite 本地记忆", c:[
+    {t:"大肥鱼 QQ 群机器人", d:"memtk 1.30.0 · 单进程 · 单工作线程 · SQLite 本地记忆", c:[
 
       {t:"① 接入与调度", d:"NapCat 推事件 → 队列 → 一个线程干所有活", c:[
         {t:"NapCat（OneBot v11）", d:"HTTP POST / → Bot.submit() → 队列", b:["零模型"]},
@@ -842,8 +842,15 @@ const OPS = {
 };
 
 const LOG = {
-  lede: "94 次提交 · 1.0.10 基线 → 1.29.0（2026-11-27 ~ 12-21）。最新在最上面：先按功能阶段分段，段内按版本倒序，点版本看当次改了什么。",
-  tree: [{t:"版本迭代记录", d:"94 次提交 · 当前 1.29.0", c:[
+  lede: "95 次提交 · 1.0.10 基线 → 1.30.0（2026-11-27 ~ 12-21）。最新在最上面：先按功能阶段分段，段内按版本倒序，点版本看当次改了什么。",
+  tree: [{t:"版本迭代记录", d:"95 次提交 · 当前 1.30.0", c:[
+    {t:"1.30　功能树图上线个人站，发版自动同步", d:"1 次提交 · 1.30.0 · 12-21 · 纯文档改动", c:[
+      {t:"1.30.0", d:"12-21", c:[
+        {t:"做了什么", d:"功能树图同步到个人站仓库 other/memtk/index.html，线上 https://www.ycitus.cn/other/memtk/；memtk README 新增「功能树图」小节（在线地址+版本），坏掉的本地相对链接改为在线网址"},
+        {t:"自动同步", d:"新增 deploy/pages_sync.py：发版时 pull 个人站仓库到最新、复制树图、更新 README 版本行、逐 commit push；pack.py 在 github_sync 之后自动调用，失败只告警不影响发版"},
+        {t:"幂等", d:"树图按 SHA 比对、README 按标记块比对，无改动则不提交；个人站仓库 .git 有 249M，逐 commit push 防 7890 代理 408"}
+      ]}
+    ]},
     {t:"1.29　开源脱敏：测试群号统一", d:"1 次提交 · 1.29.0 · 12-21 · 纯文档改动", c:[
       {t:"1.29.0", d:"12-21", c:[
         {t:"改了什么", d:"公开仓库示例文案、部署文档、测试常量里的真实群号 751244359 全部换成专用测试群 966348161（20 文件 68 处）"},
