@@ -1,173 +1,672 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>其他 · Ycitus 的网站</title>
-<style>
-:root{
-  --bg0:#0b1020; --bg1:#141a33; --card:rgba(255,255,255,.045);
-  --card-hi:rgba(255,255,255,.08); --line:rgba(255,255,255,.09);
-  --tx:#e8edf7; --tx2:#9aa6c0; --tx3:#6b7694;
-  --accent:#7aa2ff; --star:#ffd166; --new:#ff9f43; --green:#3fb950;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-  background:radial-gradient(1200px 600px at 15% -5%,#1d2749 0%,transparent 55%),
-             radial-gradient(900px 500px at 90% 0%,#23204a 0%,transparent 50%),
-             linear-gradient(160deg,var(--bg0),var(--bg1));
-  background-attachment:fixed;color:var(--tx);line-height:1.6;min-height:100vh;
-  -webkit-font-smoothing:antialiased;
-}
-body::before{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-  background-image:radial-gradient(1px 1px at 20% 30%,#fff8 0%,transparent 100%),
-    radial-gradient(1px 1px at 70% 60%,#fff7 0%,transparent 100%),
-    radial-gradient(1.5px 1.5px at 40% 80%,#fff6 0%,transparent 100%),
-    radial-gradient(1px 1px at 85% 20%,#fff7 0%,transparent 100%),
-    radial-gradient(1px 1px at 10% 70%,#fff6 0%,transparent 100%);
-  background-size:280px 280px,340px 340px,420px 420px,300px 300px,260px 260px;opacity:.5;
-}
-.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:46px 22px 80px}
-header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:36px}
-.brand{display:flex;align-items:center;gap:16px}
-.logo{
-  width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:27px;
-  background:linear-gradient(135deg,rgba(122,162,255,.22),rgba(255,209,102,.16));
-  border:1px solid rgba(122,162,255,.28);box-shadow:0 8px 30px rgba(0,0,0,.25);
-}
-h1{font-size:28px;font-weight:700;letter-spacing:.3px;line-height:1.25}
-h1 span{color:var(--accent)}
-.sub{margin-top:6px;font-size:13px;color:var(--tx2)}
-.back{
-  display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:10px;
-  background:var(--card);border:1px solid var(--line);color:var(--tx2);
-  font-size:13px;text-decoration:none;transition:.2s;
-}
-.back:hover{background:var(--card-hi);color:var(--tx);border-color:rgba(122,162,255,.4);transform:translateY(-1px)}
-.sec-title{display:flex;align-items:center;gap:10px;margin:34px 0 16px;font-size:14px;font-weight:600;color:var(--tx2);letter-spacing:.6px}
-.sec-title::after{content:"";flex:1;height:1px;background:var(--line)}
-.sec-title .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
-.card{
-  position:relative;display:flex;flex-direction:column;gap:10px;padding:22px;
-  border-radius:16px;background:var(--card);border:1px solid var(--line);
-  text-decoration:none;color:inherit;transition:transform .22s,background .22s,border-color .22s,box-shadow .22s;
-  overflow:hidden;
-}
-.card::before{
-  content:"";position:absolute;top:0;left:0;right:0;height:2px;
-  background:linear-gradient(90deg,var(--accent),transparent);opacity:0;transition:opacity .22s;
-}
-.card:hover{
-  transform:translateY(-3px);background:var(--card-hi);
-  border-color:rgba(122,162,255,.42);box-shadow:0 14px 36px rgba(0,0,0,.28);
-}
-.card:hover::before{opacity:1}
-.card.featured{background:linear-gradient(150deg,rgba(122,162,255,.13),rgba(255,255,255,.04));border-color:rgba(122,162,255,.3)}
-.card.feature-star{background:linear-gradient(150deg,rgba(255,209,102,.13),rgba(255,255,255,.04));border-color:rgba(255,209,102,.28)}
-.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.icon{
-  width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:21px;
-  background:rgba(255,255,255,.06);border:1px solid var(--line);
-}
-.badge{
-  font-size:10px;font-weight:700;letter-spacing:.5px;padding:3px 9px;border-radius:20px;
-  background:rgba(255,159,67,.16);color:var(--new);border:1px solid rgba(255,159,67,.32);
-}
-.badge.ver{background:rgba(63,185,80,.14);color:var(--green);border-color:rgba(63,185,80,.3)}
-.card h2{font-size:17px;font-weight:650;letter-spacing:.2px}
-.card p{font-size:12.5px;color:var(--tx2);line-height:1.7;flex:1}
-.card-foot{display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:var(--tx3)}
-.path{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;color:var(--tx3)}
-.arrow{font-size:15px;color:var(--accent);transition:transform .2s}
-.card:hover .arrow{transform:translateX(4px)}
-.site-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
-.site-card{flex-direction:row;align-items:center;gap:12px;padding:15px 18px}
-.site-card .icon{width:36px;height:36px;font-size:17px;flex:none}
-.site-card h2{font-size:14px;font-weight:600}
-.site-card .arrow{margin-left:auto}
-footer{margin-top:52px;text-align:center;font-size:12px;color:var(--tx3)}
-footer a{color:var(--tx2);text-decoration:none}
-footer a:hover{color:var(--accent)}
-@media(max-width:640px){
-  .wrap{padding:30px 16px 60px}
-  h1{font-size:23px}
-  header.top{margin-bottom:20px}
-}
-</style>
-</head>
-<body>
-<div class="wrap">
 
-  <header class="top">
-    <div class="brand">
-      <div class="logo">🗂️</div>
-      <div>
-        <h1><span>Other</span> · 其他</h1>
-        <div class="sub">零散的小工具、图鉴与实验页面</div>
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en" data-color-mode="auto" data-light-theme="light" data-dark-theme="dark">
+  <head>
+    <meta charset="utf-8">
+  <link rel="dns-prefetch" href="https://github.githubassets.com">
+  <link rel="dns-prefetch" href="https://avatars.githubusercontent.com">
+  <link rel="dns-prefetch" href="https://github-cloud.s3.amazonaws.com">
+  <link rel="dns-prefetch" href="https://user-images.githubusercontent.com/">
+  <link rel="preconnect" href="https://github.githubassets.com" crossorigin>
+  <link rel="preconnect" href="https://avatars.githubusercontent.com">
+
+
+
+  <link crossorigin="anonymous" media="all" integrity="sha512-+LlYCzoIINFSwdPG8+vqo6w8TBMZRoJRBASiCU48bzL3w5EvYcA2sb9hCNg0CTnuvvQrruwwAIfQVjZPw2dqGg==" rel="stylesheet" href="https://github.githubassets.com/assets/frameworks-f8b9580b3a0820d152c1d3c6f3ebeaa3.css" />
+  <link crossorigin="anonymous" media="all" integrity="sha512-5R5v3Ci/fE1QgPuXDk/0WYScJBEZHTbhELBvrtg5WOjh+jaBvW5L1gyU833CJFi+asDPvqCyegI18mx/F//+Yw==" rel="stylesheet" href="https://github.githubassets.com/assets/colors-v2-e51e6fdc28bf7c4d5080fb970e4ff459.css" />
+    <link crossorigin="anonymous" media="all" integrity="sha512-gDDlusf+VSWCO6r3ViKwCYxJ6SWdhOgXIwrb57P8h1WsfIGRyAs9z2iBDrrx7j+S5ngwV/h2zntUb8so1Z/MaA==" rel="stylesheet" href="https://github.githubassets.com/assets/behaviors-8030e5bac7fe5525823baaf75622b009.css" />
+    
+    
+    
+    <link crossorigin="anonymous" media="all" integrity="sha512-0GJYFh0qNez3x6MysVJnBLOHKF1YDffNwFSX0ac8U7uVa0ZFQt8+ATDsb+beK2Ca6Ch7vmPZkFFOyiDzjKdgSA==" rel="stylesheet" href="https://github.githubassets.com/assets/github-d06258161d2a35ecf7c7a332b1526704.css" />
+
+  <script crossorigin="anonymous" defer="defer" integrity="sha512-CzeY4A6TiG4fGZSWZU8FxmzFFmcQFoPpArF0hkH0/J/S7UL4eed/LKEXMQXfTwiG5yEJBI+9BdKG8KQJNbhcIQ==" type="application/javascript" src="https://github.githubassets.com/assets/environment-0b3798e0.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-TZkPQbHzKQlwW+kxvQa2+1+hzGJL1lEex6ZBgQWxichlceemjfbcbmDI4XwPdks5WtONvehmrLsDlAmHhAjgWg==" type="application/javascript" src="https://github.githubassets.com/assets/chunk-frameworks-4d990f41.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-tnwEQVx3bFE+l1zTlAqGzN7AU0FENRv0o4NUl8HqIPqTt8NRaBBE+p24tf4fByTFi3pRLOmzgHZqkDX8CYibag==" type="application/javascript" src="https://github.githubassets.com/assets/chunk-vendor-b67c0441.js"></script>
+  
+  <script crossorigin="anonymous" defer="defer" integrity="sha512-clgqHAAv0O85BQMmY0Oi/34FOUjLH9sJQZByLzH4fCqas7bvovA4wPq1D3AtYlL0Ps+/AYK9WcjvBHGT79PVdQ==" type="application/javascript" src="https://github.githubassets.com/assets/behaviors-72582a1c.js"></script>
+  
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-BUDbrXZbK9QorUrf0KoEbZAJhTnz+BqMm10bqZCK6w5Hwy7YaORQ4F4DXhLkAVTvaJhNhxxeXgmgJLP0TB7TOw==" type="application/javascript" data-module-id="./chunk-advanced.js" data-src="https://github.githubassets.com/assets/chunk-advanced-0540dbad.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-5tWKSr7mhAzSh4Sx5YRFgKftdGxKwHKnOGYw5DlxjHhkQVURYFU3Bk5IMOGMKuAiJTlC3OXYM3xzGcyjzuEFQQ==" type="application/javascript" data-module-id="./chunk-animate-on-scroll.js" data-src="https://github.githubassets.com/assets/chunk-animate-on-scroll-e6d58a4a.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-ct3QiK2mvpg7zor9R2psdWnNMM2K32RU4RGRB/7yA5FyZ8H4iY6SNynXc7UaJqzBx6NaReg3GsWJPwW3kgAAig==" type="application/javascript" data-module-id="./chunk-codemirror.js" data-src="https://github.githubassets.com/assets/chunk-codemirror-72ddd088.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-M6W/sGLOuJXCIkw+doDl6zl7J9q2DmqdwftQCtyEiZM/UJNGRVQdyKwI/PAMxD12se/wCx3ZcyJs9nz0o0OSVw==" type="application/javascript" data-module-id="./chunk-color-modes.js" data-src="https://github.githubassets.com/assets/chunk-color-modes-33a5bfb0.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-71HZu1T5JWqRNF9wrm2NXZAqYVvzxZ8Dvor5U5l/LuEBbGCBX57Sny60Rj+qUZZAvEBGFlNsz179DEn2HFwgVA==" type="application/javascript" data-module-id="./chunk-confetti.js" data-src="https://github.githubassets.com/assets/chunk-confetti-ef51d9bb.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-P29U0lNmhUj353VrCWp6czdhNpMtF70xVKf4GBGFVKCoqGtxp0sywAM8/46+iC0kdFiRvM13EBvDnq6oyWRwiw==" type="application/javascript" data-module-id="./chunk-contributions-spider-graph.js" data-src="https://github.githubassets.com/assets/chunk-contributions-spider-graph-3f6f54d2.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-arflMFcVzVAYaP2n7m7gklPChWsVsCDtRPav2Cb6bqLeJf8pgbojWJ3EseKXILCIqfxl/v6arBduZ9SLmpMEZw==" type="application/javascript" data-module-id="./chunk-delayed-loading-element.js" data-src="https://github.githubassets.com/assets/chunk-delayed-loading-element-6ab7e530.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-6j/oSF+kbW+yetNPvI684VzAu9pzug6Vj2h+3u1LdCuRhR4jnuiHZfeQKls3nxcT/S3H+oIt7FtigE/aeoj+gg==" type="application/javascript" data-module-id="./chunk-drag-drop.js" data-src="https://github.githubassets.com/assets/chunk-drag-drop-ea3fe848.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-VSSd+Yzi2iMS+pibY6hD/WdypxAEdob5F2RMKxuKcAHS2EpFYJPeTXoVxt0NXg03tfj2dka2mEtHS+vjpYSaDw==" type="application/javascript" data-module-id="./chunk-edit-hook-secret-element.js" data-src="https://github.githubassets.com/assets/chunk-edit-hook-secret-element-55249df9.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-o98K7rYxxlUmQd7Y9Ckhc0akYwzL4lnMmiukRXrXuQUOuAaM/BuYRddD9a0oTZ052Y70W2Up4qMjeAsHLmRlKQ==" type="application/javascript" data-module-id="./chunk-edit.js" data-src="https://github.githubassets.com/assets/chunk-edit-a3df0aee.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-aiqMIGGZGo8AQMjcoImKPMTsZVVRl6htCSY7BpRmpGPG/AF+Wq+P/Oj/dthWQOIk9cCNMPEas7O2zAR6oqn0tA==" type="application/javascript" data-module-id="./chunk-emoji-picker-element.js" data-src="https://github.githubassets.com/assets/chunk-emoji-picker-element-6a2a8c20.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-qLW31c09tXeAXxFkISV7WTgrXi552Amv8JhqE1RW+1GfK8hAmuU/E24Ao/EcCpuXL5SN2c6LSAYNDAtOUsw53g==" type="application/javascript" data-module-id="./chunk-failbot.js" data-src="https://github.githubassets.com/assets/chunk-failbot-a8b5b7d5.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-KL6m1NSbDmR2ZjIqfK40Ayi9zjPHFzYFCa8r5ijNdaCT9NlbcwaPEnOFsyvPK8eYX7aYkL8f8b8zg6WjFM0dWw==" type="application/javascript" data-module-id="./chunk-feature-callout-element.js" data-src="https://github.githubassets.com/assets/chunk-feature-callout-element-28bea6d4.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-h8LRqLfdvdK2/kSKj8JYy6jyBdlTywxL4lqwV6OVOd3SCPRgUJ4/r3KHFQZPuYw0G7AWWhJY/IoitYLvAWFe5Q==" type="application/javascript" data-module-id="./chunk-filter-input.js" data-src="https://github.githubassets.com/assets/chunk-filter-input-87c2d1a8.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-ZDEs2KxFQg2a+jrEHbGKTNtzB+AQK3msBhv/KXLFiX9sV8vJaa9+9lpIW/kWd9JKtpJ63vTC/wuOJo7QJTbKKg==" type="application/javascript" data-module-id="./chunk-get-repo-element.js" data-src="https://github.githubassets.com/assets/chunk-get-repo-element-64312cd8.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-Z1wcyOFQHzyMSPqp5DLKrobr3DN2Q6Dz31cfPtw4b2vPs9PX0PrxyDXHpTbIlcZ9qT1M1BNAypHKKw8Lp6Yx/Q==" type="application/javascript" data-module-id="./chunk-insights-graph.js" data-src="https://github.githubassets.com/assets/chunk-insights-graph-675c1cc8.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-hDiTAZNldjiUNPk5eNthz6zUVY57FFqFU+n2D7WRYygzCxbDtwO9ODKDsEXxYb8kAMI7gTC8/QR3dXtHVCVgcA==" type="application/javascript" data-module-id="./chunk-insights-query.js" data-src="https://github.githubassets.com/assets/chunk-insights-query-84389301.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-lmosGyye+/xONUQs9SwGN/a9fQvUSiAFk5HrL8eLHjeuOx9DX9TW5ckRKFD+6FM54vutFf/mBmNFW/0R3KJEBw==" type="application/javascript" data-module-id="./chunk-invitations.js" data-src="https://github.githubassets.com/assets/chunk-invitations-966a2c1b.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-4MxGQhsDODvZgLbu5arO6CapfnNvZ5fXMsZ47FiklUKRmHq4B3h8uTokSIWAOAxsvCMRrZr0DVZ0i0gm3RAnsg==" type="application/javascript" data-module-id="./chunk-jump-to.js" data-src="https://github.githubassets.com/assets/chunk-jump-to-e0cc4642.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-VtdawM/OSsu+d6v25ZY6UcQa/GGLAStSESjsqdEwx+ey88GNYGkQ24o+JFFo4lY+7wLMRf7aCrLxkA5SquBoNQ==" type="application/javascript" data-module-id="./chunk-launch-code-element.js" data-src="https://github.githubassets.com/assets/chunk-launch-code-element-56d75ac0.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-RR5Uk+KE9M/CsqLcmgReChS7ZDjm8gxcOnDYWWkMdeTsrpW/xDlJHQEgUfuEC6HJXfyPNcW+oBTHqMnucNYGTQ==" type="application/javascript" data-module-id="./chunk-line-chart.js" data-src="https://github.githubassets.com/assets/chunk-line-chart-451e5493.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-RduaLAviB2ygvRK/eX5iwzYO43ie7svrJ0rYJs06x7XqpRl/IK8PPBscBWM9Moo5Z86DK2iRLE2+aR7TJ5Uc2Q==" type="application/javascript" data-module-id="./chunk-metric-selection-element.js" data-src="https://github.githubassets.com/assets/chunk-metric-selection-element-45db9a2c.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-7hZ031ngiF36wGsfcoyyCWTqwYxjX+qeTLtCV7CJ+IO+wzkzCm1RoR3WzWczfWmwLNqr+Hu3kQOgkBaGn4ntWQ==" type="application/javascript" data-module-id="./chunk-notification-list-focus.js" data-src="https://github.githubassets.com/assets/chunk-notification-list-focus-ee1674df.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-GntjGfOwMXsNQc5gxmzT306dC63LK08Oq5HrYuzBerIW2O/B/z8qHbjDImFUB4Zzu8kvKV1xU9BmU7CaLLeNeg==" type="application/javascript" data-module-id="./chunk-premium-runners.js" data-src="https://github.githubassets.com/assets/chunk-premium-runners-1a7b6319.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-ma0OOy3nj0c1cqBx0BkcmIFsLqcSZ+MIukQxyEFM/OWTzZpG+QMgOoWPAHZz43M6fyjAUG1jH6c/6LPiiKPCyw==" type="application/javascript" data-module-id="./chunk-profile-pins-element.js" data-src="https://github.githubassets.com/assets/chunk-profile-pins-element-99ad0e3b.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-hgoSKLTlL8I3IWr/TLONCU+N4kdCtdrHCrrud4NKhgRlLrTw0XUPhqBaDdZUiFSzDQRw/nFQ1kw2VeTm0g9+lA==" type="application/javascript" data-module-id="./chunk-profile.js" data-src="https://github.githubassets.com/assets/chunk-profile-860a1228.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-W/CGm7ARGkQrOSmTAUvHx6XJH3sPfyUEY2kRDWT84K5WU9i2fNXvLxdipvaaMTQbR6AjSSxrQOBj6lR1kzgB0Q==" type="application/javascript" data-module-id="./chunk-readme-toc-element.js" data-src="https://github.githubassets.com/assets/chunk-readme-toc-element-5bf0869b.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-XTO0DiMzot44nUuFahx1v5FRkOTNbtHmw57e3Ox7w8r8CGcqMurnI0OqeK1BCqg9stKAiBbAxWYOj67J62cSfw==" type="application/javascript" data-module-id="./chunk-ref-selector.js" data-src="https://github.githubassets.com/assets/chunk-ref-selector-5d33b40e.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-D/MxBjtRPjes6DvnYGi2dEH7AQEnLvSvTODabEkSo+1zP6SSEZpb8oF52kFWERA97t1L19fF/P3bn4pgIsMPuA==" type="application/javascript" data-module-id="./chunk-responsive-underlinenav.js" data-src="https://github.githubassets.com/assets/chunk-responsive-underlinenav-0ff33106.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-SWy36S28Js+/YzsvYgmp+IEdC0qtMcBf6sYhXTEcj1aFPCLPOTOnOKqzFiNyH2oNVDd+u5Qi8eqYINSIu28LFQ==" type="application/javascript" data-module-id="./chunk-runner-groups.js" data-src="https://github.githubassets.com/assets/chunk-runner-groups-496cb7e9.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-SVdK0K69PnQ4FChdpl650OR+vplYWXqddxNkEGKhQf6tkehqvKkFEg5LQSZgCVKt2tfc9CnWJlmKCwbTTipEjg==" type="application/javascript" data-module-id="./chunk-series-table.js" data-src="https://github.githubassets.com/assets/chunk-series-table-49574ad0.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-tk76eoSLUqXSVZ8ANzPprrOImFIV1zQ/VBV+WzG8ZjZpVPH8cLkMH/ur5HJB1lxx9/yo+V2wjDF96t4qfUwZLA==" type="application/javascript" data-module-id="./chunk-severity-calculator-element.js" data-src="https://github.githubassets.com/assets/chunk-severity-calculator-element-b64efa7a.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-fIq9Mn7jY/bHQXnsmh+VejpDnaO+d/FDxsp+4CuZtdNLrLuO+dQCjh+m6Yd8GCYD2Cy6DWbCEyM+mH2dkB2H9A==" type="application/javascript" data-module-id="./chunk-sortable-behavior.js" data-src="https://github.githubassets.com/assets/chunk-sortable-behavior-7c8abd32.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-nKa3UdA2O7Ve4Jn24gaB20yUfJvS7wlnd8Q8C+iWD8i2tXLgaKemDWkLeexeQdrs+an98FCl5fOiy0J+izn+tQ==" type="application/javascript" data-module-id="./chunk-three.module.js" data-src="https://github.githubassets.com/assets/chunk-three.module-9ca6b751.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-WK8VXw3lfUQ/VRW0zlgKPhcMUqH0uTnB/KzePUPdZhCm/HpxfXXHKTGvj5C0Oex7+zbIM2ECzULbtTCT4ug3yg==" type="application/javascript" data-module-id="./chunk-toast.js" data-src="https://github.githubassets.com/assets/chunk-toast-58af155f.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-luqZ+mADz+7HRHtCUzlzjR5jCslW6cEOqzoa+avLS9Z1t3vX7T0PI34MJ+r7CVglMUUqLwYMN6rA/VORmmmVvQ==" type="application/javascript" data-module-id="./chunk-tweetsodium.js" data-src="https://github.githubassets.com/assets/chunk-tweetsodium-96ea99fa.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-fvcOOYapCxPkDRQWz2WQzrqL6rRhX88yHWF87fb9Xny2Fq4lri0ONaVFL7XDSTiTyu4OTp+8WoyfMVpgGUaaVg==" type="application/javascript" data-module-id="./chunk-unveil.js" data-src="https://github.githubassets.com/assets/chunk-unveil-7ef70e39.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-UOFNW/xcxynplVfC8Y3fQdFFiasmugYUUHU4N90G8sqBZGL1yR37yjVakxV8/FV5deBALx9OQMBoiba/3OHGDA==" type="application/javascript" data-module-id="./chunk-user-status-submit.js" data-src="https://github.githubassets.com/assets/chunk-user-status-submit-50e14d5b.js"></script>
+    <script crossorigin="anonymous" defer="defer" integrity="sha512-cKu/+X7gT+WVH4sXKt0g3G77bfQfcgwurRObM+dt8XylPm9eEWI+/aWKhVab6VsYuvvuI5BTriKXhXfJwaSXdQ==" type="application/javascript" data-module-id="./chunk-webgl-warp.js" data-src="https://github.githubassets.com/assets/chunk-webgl-warp-70abbff9.js"></script>
+  
+  <script crossorigin="anonymous" defer="defer" integrity="sha512-eqzFYhAlikKaAy+cIF4LA3ai8k6JqSD+y8z7zr+xBwpbh38IKzzFFsCEaSWjrtCFpr1gHrW8KAyzX5lPRBEbjQ==" type="application/javascript" src="https://github.githubassets.com/assets/codespaces-7aacc562.js"></script>
+<script crossorigin="anonymous" defer="defer" integrity="sha512-tGM5ZyQBLw3roSTyVN3SSBK9kZLOHsyDAGx8TNs9Oa6EO19aLy8JJ7ImxtnVlvNPwNJlbaAo0lG0E8jfaGPfLA==" type="application/javascript" src="https://github.githubassets.com/assets/repositories-b4633967.js"></script>
+<script crossorigin="anonymous" defer="defer" integrity="sha512-E8U8knz112xo09iJevWlgrHpfkqgqE3pMeFAgbqGiICeDLM928ko2PBFoJ74sIMHKdOvoeACKCGi/Dimyf1xGg==" type="application/javascript" src="https://github.githubassets.com/assets/topic-suggestions-13c53c92.js"></script>
+<script crossorigin="anonymous" defer="defer" integrity="sha512-1BSCl46ZgJajOCY2vE7GRBLMSTgWT/v+5O7Dx0vWXGgHo1X30l8EVkbjHpuSjhmaw0hGIEFRc8z7x4t5D1Eyhw==" type="application/javascript" src="https://github.githubassets.com/assets/code-menu-d4148297.js"></script>
+
+  <meta name="viewport" content="width=device-width">
+  
+  <title>Ycituss/suijisetu/readme</title>
+    <meta name="description" content="一个基于Mirai 2.7-M2的机器人插件，用以发送随机色图. Contribute to Ycituss/suijisetu development by creating an account on GitHub.">
+    <link rel="search" type="application/opensearchdescription+xml" href="/opensearch.xml" title="GitHub">
+  <link rel="fluid-icon" href="https://github.com/fluidicon.png" title="GitHub">
+  <meta property="fb:app_id" content="1401488693436528">
+  <meta name="apple-itunes-app" content="app-id=1477376905" />
+    <meta name="twitter:image:src" content="https://opengraph.githubassets.com/f1ae1c6eb5b4751dcfdb0d81d155a31ede7bf58c621ba72c361bd0f443818018/Ycituss/suijisetu" /><meta name="twitter:site" content="@github" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content="Ycituss/suijisetu: 一个基于Mirai 2.7-M2的机器人插件，用以发送随机色图" /><meta name="twitter:description" content="一个基于Mirai 2.7-M2的机器人插件，用以发送随机色图. Contribute to Ycituss/suijisetu development by creating an account on GitHub." />
+    <meta property="og:image" content="https://opengraph.githubassets.com/f1ae1c6eb5b4751dcfdb0d81d155a31ede7bf58c621ba72c361bd0f443818018/Ycituss/suijisetu" /><meta property="og:image:alt" content="一个基于Mirai 2.7-M2的机器人插件，用以发送随机色图. Contribute to Ycituss/suijisetu development by creating an account on GitHub." /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="600" /><meta property="og:site_name" content="GitHub" /><meta property="og:type" content="object" /><meta property="og:title" content="Ycituss/suijisetu: 一个基于Mirai 2.7-M2的机器人插件，用以发送随机色图" /><meta property="og:url" content="https://github.com/Ycituss/suijisetu" /><meta property="og:description" content="一个基于Mirai 2.7-M2的机器人插件，用以发送随机色图. Contribute to Ycituss/suijisetu development by creating an account on GitHub." />
+
+
+
+    
+
+  <link rel="assets" href="https://github.githubassets.com/">
+    <link rel="shared-web-socket" href="wss://alive.github.com/_sockets/u/34626499/ws?session=eyJ2IjoiVjMiLCJ1IjozNDYyNjQ5OSwicyI6NzM1MjA5MTc1LCJjIjo2NDY5Nzc3MDEsInQiOjE2Mjg2NDQzMTB9--ec3113f4199b3c4ee5316000b36d1e5a5d78fe95b3a0e258bdc6f60f30a35d2e" data-refresh-url="/_alive" data-session-id="8e8b581bdef8fb486d9b7dcab789c1301983808b3e9379d5d5005060caf9563b">
+    <link rel="shared-web-socket-src" href="/socket-worker-3f088aa2.js">
+  <link rel="sudo-modal" href="/sessions/sudo_modal">
+
+  <meta name="request-id" content="4EB6:4CFC:848A5:B7FF7:611323D3" data-pjax-transient="true" /><meta name="html-safe-nonce" content="4efda33551af37590ec8a38b727ebc0ec1f51fc786d006b77013bd5325ec549e" data-pjax-transient="true" /><meta name="visitor-payload" content="eyJyZWZlcnJlciI6Imh0dHBzOi8vZ2l0aHViLmNvbS9ZY2l0dXNzIiwicmVxdWVzdF9pZCI6IjRFQjY6NENGQzo4NDhBNTpCN0ZGNzo2MTEzMjNEMyIsInZpc2l0b3JfaWQiOiI3NjgwOTUzNzk2NzcyMDcyMTUyIiwicmVnaW9uX2VkZ2UiOiJhcC1zb3V0aGVhc3QtMSIsInJlZ2lvbl9yZW5kZXIiOiJpYWQifQ==" data-pjax-transient="true" /><meta name="visitor-hmac" content="740bf777b69d2cf792c2f3740b74b463159182da377adc5f6d0ebc19531f1756" data-pjax-transient="true" />
+
+    <meta name="hovercard-subject-tag" content="repository:390915970" data-pjax-transient>
+
+
+  <meta name="github-keyboard-shortcuts" content="repository" data-pjax-transient="true" />
+
+  
+
+  <meta name="selected-link" value="repo_source" data-pjax-transient>
+
+    <meta name="google-site-verification" content="c1kuD-K2HIVF635lypcsWPoD4kilo5-jA_wBFyT4uMY">
+  <meta name="google-site-verification" content="KT5gs8h0wvaagLKAVWq8bbeNwnZZK1r1XQysX3xurLU">
+  <meta name="google-site-verification" content="ZzhVyEFwb7w3e0-uOTltm8Jsck2F5StVihD0exw2fsA">
+  <meta name="google-site-verification" content="GXs5KoUUkNCoaAZn7wPN-t01Pywp9M3sEjnt_3_ZWPc">
+
+  <meta name="octolytics-host" content="collector.githubapp.com" /><meta name="octolytics-app-id" content="github" /><meta name="octolytics-event-url" content="https://collector.githubapp.com/github-external/browser_event" /><meta name="octolytics-actor-id" content="34626499" /><meta name="octolytics-actor-login" content="Ycituss" /><meta name="octolytics-actor-hash" content="ab78dd3fa02aff2c004b687f19294cc3a445987d0642562f7672c936ee7cc0dd" />
+
+  <meta name="analytics-location" content="/&lt;user-name&gt;/&lt;repo-name&gt;" data-pjax-transient="true" />
+
+  
+
+
+
+  <meta name="optimizely-datafile" content="{&quot;version&quot;: &quot;4&quot;, &quot;rollouts&quot;: [], &quot;typedAudiences&quot;: [], &quot;anonymizeIP&quot;: true, &quot;projectId&quot;: &quot;16737760170&quot;, &quot;variables&quot;: [], &quot;featureFlags&quot;: [], &quot;experiments&quot;: [{&quot;status&quot;: &quot;Running&quot;, &quot;audienceIds&quot;: [], &quot;variations&quot;: [{&quot;variables&quot;: [], &quot;id&quot;: &quot;20432530142&quot;, &quot;key&quot;: &quot;control&quot;}, {&quot;variables&quot;: [], &quot;id&quot;: &quot;20418424478&quot;, &quot;key&quot;: &quot;treatment&quot;}], &quot;id&quot;: &quot;20437502121&quot;, &quot;key&quot;: &quot;recommended_plan_and_benefits_in_signup&quot;, &quot;layerId&quot;: &quot;20428035169&quot;, &quot;trafficAllocation&quot;: [{&quot;entityId&quot;: &quot;20418424478&quot;, &quot;endOfRange&quot;: 5000}, {&quot;entityId&quot;: &quot;20432530142&quot;, &quot;endOfRange&quot;: 10000}], &quot;forcedVariations&quot;: {}}, {&quot;status&quot;: &quot;Running&quot;, &quot;audienceIds&quot;: [], &quot;variations&quot;: [{&quot;variables&quot;: [], &quot;id&quot;: &quot;20489782769&quot;, &quot;key&quot;: &quot;control&quot;}, {&quot;variables&quot;: [], &quot;id&quot;: &quot;20464890159&quot;, &quot;key&quot;: &quot;calculator&quot;}], &quot;id&quot;: &quot;20470139194&quot;, &quot;key&quot;: &quot;pricing_calculator&quot;, &quot;layerId&quot;: &quot;20484939336&quot;, &quot;trafficAllocation&quot;: [{&quot;entityId&quot;: &quot;20464890159&quot;, &quot;endOfRange&quot;: 2500}, {&quot;entityId&quot;: &quot;&quot;, &quot;endOfRange&quot;: 5000}, {&quot;entityId&quot;: &quot;20489782769&quot;, &quot;endOfRange&quot;: 7500}, {&quot;entityId&quot;: &quot;&quot;, &quot;endOfRange&quot;: 10000}], &quot;forcedVariations&quot;: {&quot;1268183565.1620830370&quot;: &quot;calculator&quot;}}, {&quot;status&quot;: &quot;Running&quot;, &quot;audienceIds&quot;: [], &quot;variations&quot;: [{&quot;variables&quot;: [], &quot;id&quot;: &quot;20438636352&quot;, &quot;key&quot;: &quot;control&quot;}, {&quot;variables&quot;: [], &quot;id&quot;: &quot;20484957397&quot;, &quot;key&quot;: &quot;treatment&quot;}], &quot;id&quot;: &quot;20479227424&quot;, &quot;key&quot;: &quot;growth_ghec_onboarding_experience&quot;, &quot;layerId&quot;: &quot;20467848595&quot;, &quot;trafficAllocation&quot;: [{&quot;entityId&quot;: &quot;20484957397&quot;, &quot;endOfRange&quot;: 1000}, {&quot;entityId&quot;: &quot;20438636352&quot;, &quot;endOfRange&quot;: 5000}, {&quot;entityId&quot;: &quot;20438636352&quot;, &quot;endOfRange&quot;: 10000}], &quot;forcedVariations&quot;: {}}], &quot;audiences&quot;: [{&quot;conditions&quot;: &quot;[\&quot;or\&quot;, {\&quot;match\&quot;: \&quot;exact\&quot;, \&quot;name\&quot;: \&quot;$opt_dummy_attribute\&quot;, \&quot;type\&quot;: \&quot;custom_attribute\&quot;, \&quot;value\&quot;: \&quot;$opt_dummy_value\&quot;}]&quot;, &quot;id&quot;: &quot;$opt_dummy_audience&quot;, &quot;name&quot;: &quot;Optimizely-Generated Audience for Backwards Compatibility&quot;}], &quot;groups&quot;: [], &quot;attributes&quot;: [{&quot;id&quot;: &quot;16822470375&quot;, &quot;key&quot;: &quot;user_id&quot;}, {&quot;id&quot;: &quot;17143601254&quot;, &quot;key&quot;: &quot;spammy&quot;}, {&quot;id&quot;: &quot;18175660309&quot;, &quot;key&quot;: &quot;organization_plan&quot;}, {&quot;id&quot;: &quot;18813001570&quot;, &quot;key&quot;: &quot;is_logged_in&quot;}, {&quot;id&quot;: &quot;19073851829&quot;, &quot;key&quot;: &quot;geo&quot;}, {&quot;id&quot;: &quot;20175462351&quot;, &quot;key&quot;: &quot;requestedCurrency&quot;}], &quot;botFiltering&quot;: false, &quot;accountId&quot;: &quot;16737760170&quot;, &quot;events&quot;: [{&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;17911811441&quot;, &quot;key&quot;: &quot;hydro_click.dashboard.teacher_toolbox_cta&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18124116703&quot;, &quot;key&quot;: &quot;submit.organizations.complete_sign_up&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18145892387&quot;, &quot;key&quot;: &quot;no_metric.tracked_outside_of_optimizely&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18178755568&quot;, &quot;key&quot;: &quot;click.org_onboarding_checklist.add_repo&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18180553241&quot;, &quot;key&quot;: &quot;submit.repository_imports.create&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18186103728&quot;, &quot;key&quot;: &quot;click.help.learn_more_about_repository_creation&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18188530140&quot;, &quot;key&quot;: &quot;test_event.do_not_use_in_production&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18191963644&quot;, &quot;key&quot;: &quot;click.empty_org_repo_cta.transfer_repository&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18195612788&quot;, &quot;key&quot;: &quot;click.empty_org_repo_cta.import_repository&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18210945499&quot;, &quot;key&quot;: &quot;click.org_onboarding_checklist.invite_members&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18211063248&quot;, &quot;key&quot;: &quot;click.empty_org_repo_cta.create_repository&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18215721889&quot;, &quot;key&quot;: &quot;click.org_onboarding_checklist.update_profile&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18224360785&quot;, &quot;key&quot;: &quot;click.org_onboarding_checklist.dismiss&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18234832286&quot;, &quot;key&quot;: &quot;submit.organization_activation.complete&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18252392383&quot;, &quot;key&quot;: &quot;submit.org_repository.create&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18257551537&quot;, &quot;key&quot;: &quot;submit.org_member_invitation.create&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18259522260&quot;, &quot;key&quot;: &quot;submit.organization_profile.update&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18564603625&quot;, &quot;key&quot;: &quot;view.classroom_select_organization&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18568612016&quot;, &quot;key&quot;: &quot;click.classroom_sign_in_click&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18572592540&quot;, &quot;key&quot;: &quot;view.classroom_name&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18574203855&quot;, &quot;key&quot;: &quot;click.classroom_create_organization&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18582053415&quot;, &quot;key&quot;: &quot;click.classroom_select_organization&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18589463420&quot;, &quot;key&quot;: &quot;click.classroom_create_classroom&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18591323364&quot;, &quot;key&quot;: &quot;click.classroom_create_first_classroom&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18591652321&quot;, &quot;key&quot;: &quot;click.classroom_grant_access&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;18607131425&quot;, &quot;key&quot;: &quot;view.classroom_creation&quot;}, {&quot;experimentIds&quot;: [&quot;20437502121&quot;, &quot;20479227424&quot;], &quot;id&quot;: &quot;18831680583&quot;, &quot;key&quot;: &quot;upgrade_account_plan&quot;}, {&quot;experimentIds&quot;: [&quot;20470139194&quot;], &quot;id&quot;: &quot;19064064515&quot;, &quot;key&quot;: &quot;click.signup&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;19075373687&quot;, &quot;key&quot;: &quot;click.view_account_billing_page&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;19077355841&quot;, &quot;key&quot;: &quot;click.dismiss_signup_prompt&quot;}, {&quot;experimentIds&quot;: [&quot;20470139194&quot;], &quot;id&quot;: &quot;19079713938&quot;, &quot;key&quot;: &quot;click.contact_sales&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;19120963070&quot;, &quot;key&quot;: &quot;click.compare_account_plans&quot;}, {&quot;experimentIds&quot;: [&quot;20470139194&quot;], &quot;id&quot;: &quot;19151690317&quot;, &quot;key&quot;: &quot;click.upgrade_account_cta&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;19424193129&quot;, &quot;key&quot;: &quot;click.open_account_switcher&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;19520330825&quot;, &quot;key&quot;: &quot;click.visit_account_profile&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;19540970635&quot;, &quot;key&quot;: &quot;click.switch_account_context&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;19730198868&quot;, &quot;key&quot;: &quot;submit.homepage_signup&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;19820830627&quot;, &quot;key&quot;: &quot;click.homepage_signup&quot;}, {&quot;experimentIds&quot;: [&quot;20470139194&quot;], &quot;id&quot;: &quot;19988571001&quot;, &quot;key&quot;: &quot;click.create_enterprise_trial&quot;}, {&quot;experimentIds&quot;: [&quot;20470139194&quot;], &quot;id&quot;: &quot;20036538294&quot;, &quot;key&quot;: &quot;click.create_organization_team&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;20040653299&quot;, &quot;key&quot;: &quot;click.input_enterprise_trial_form&quot;}, {&quot;experimentIds&quot;: [&quot;20470139194&quot;], &quot;id&quot;: &quot;20062030003&quot;, &quot;key&quot;: &quot;click.continue_with_team&quot;}, {&quot;experimentIds&quot;: [&quot;20470139194&quot;], &quot;id&quot;: &quot;20068947153&quot;, &quot;key&quot;: &quot;click.create_organization_free&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;20086636658&quot;, &quot;key&quot;: &quot;click.signup_continue.username&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;20091648988&quot;, &quot;key&quot;: &quot;click.signup_continue.create_account&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;20103637615&quot;, &quot;key&quot;: &quot;click.signup_continue.email&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;20111574253&quot;, &quot;key&quot;: &quot;click.signup_continue.password&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;20120044111&quot;, &quot;key&quot;: &quot;view.pricing_page&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;20152062109&quot;, &quot;key&quot;: &quot;submit.create_account&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;20165800992&quot;, &quot;key&quot;: &quot;submit.upgrade_payment_form&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;20171520319&quot;, &quot;key&quot;: &quot;submit.create_organization&quot;}, {&quot;experimentIds&quot;: [&quot;20437502121&quot;], &quot;id&quot;: &quot;20222645674&quot;, &quot;key&quot;: &quot;click.recommended_plan_in_signup.discuss_your_needs&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;20227443657&quot;, &quot;key&quot;: &quot;submit.verify_primary_user_email&quot;}, {&quot;experimentIds&quot;: [&quot;20437502121&quot;], &quot;id&quot;: &quot;20234607160&quot;, &quot;key&quot;: &quot;click.recommended_plan_in_signup.try_enterprise&quot;}, {&quot;experimentIds&quot;: [&quot;20437502121&quot;], &quot;id&quot;: &quot;20238175784&quot;, &quot;key&quot;: &quot;click.recommended_plan_in_signup.team&quot;}, {&quot;experimentIds&quot;: [&quot;20437502121&quot;], &quot;id&quot;: &quot;20239847212&quot;, &quot;key&quot;: &quot;click.recommended_plan_in_signup.continue_free&quot;}, {&quot;experimentIds&quot;: [&quot;20437502121&quot;], &quot;id&quot;: &quot;20251097193&quot;, &quot;key&quot;: &quot;recommended_plan&quot;}, {&quot;experimentIds&quot;: [&quot;20470139194&quot;], &quot;id&quot;: &quot;20438619534&quot;, &quot;key&quot;: &quot;click.pricing_calculator.1_member&quot;}, {&quot;experimentIds&quot;: [&quot;20470139194&quot;], &quot;id&quot;: &quot;20456699683&quot;, &quot;key&quot;: &quot;click.pricing_calculator.15_members&quot;}, {&quot;experimentIds&quot;: [&quot;20470139194&quot;], &quot;id&quot;: &quot;20467868331&quot;, &quot;key&quot;: &quot;click.pricing_calculator.10_members&quot;}, {&quot;experimentIds&quot;: [], &quot;id&quot;: &quot;20476267432&quot;, &quot;key&quot;: &quot;click.trial_days_remaining&quot;}, {&quot;experimentIds&quot;: [&quot;20479227424&quot;], &quot;id&quot;: &quot;20476357660&quot;, &quot;key&quot;: &quot;click.discover_feature&quot;}, {&quot;experimentIds&quot;: [&quot;20470139194&quot;], &quot;id&quot;: &quot;20479287901&quot;, &quot;key&quot;: &quot;click.pricing_calculator.custom_members&quot;}, {&quot;experimentIds&quot;: [&quot;20437502121&quot;], &quot;id&quot;: &quot;20481107083&quot;, &quot;key&quot;: &quot;click.recommended_plan_in_signup.apply_teacher_benefits&quot;}, {&quot;experimentIds&quot;: [&quot;20470139194&quot;], &quot;id&quot;: &quot;20483089392&quot;, &quot;key&quot;: &quot;click.pricing_calculator.5_members&quot;}, {&quot;experimentIds&quot;: [&quot;20479227424&quot;], &quot;id&quot;: &quot;20484283944&quot;, &quot;key&quot;: &quot;click.onboarding_task&quot;}, {&quot;experimentIds&quot;: [&quot;20437502121&quot;], &quot;id&quot;: &quot;20484996281&quot;, &quot;key&quot;: &quot;click.recommended_plan_in_signup.apply_student_benefits&quot;}, {&quot;experimentIds&quot;: [&quot;20479227424&quot;], &quot;id&quot;: &quot;20486713726&quot;, &quot;key&quot;: &quot;click.onboarding_task_breadcrumb&quot;}, {&quot;experimentIds&quot;: [&quot;20479227424&quot;], &quot;id&quot;: &quot;20490791319&quot;, &quot;key&quot;: &quot;click.upgrade_to_enterprise&quot;}, {&quot;experimentIds&quot;: [&quot;20479227424&quot;], &quot;id&quot;: &quot;20491786766&quot;, &quot;key&quot;: &quot;click.talk_to_us&quot;}, {&quot;experimentIds&quot;: [&quot;20479227424&quot;], &quot;id&quot;: &quot;20494144087&quot;, &quot;key&quot;: &quot;click.dismiss_enterprise_trial&quot;}, {&quot;experimentIds&quot;: [&quot;20479227424&quot;], &quot;id&quot;: &quot;20499722759&quot;, &quot;key&quot;: &quot;completed_all_tasks&quot;}, {&quot;experimentIds&quot;: [&quot;20479227424&quot;], &quot;id&quot;: &quot;20500710104&quot;, &quot;key&quot;: &quot;completed_onboarding_tasks&quot;}, {&quot;experimentIds&quot;: [&quot;20479227424&quot;], &quot;id&quot;: &quot;20513160672&quot;, &quot;key&quot;: &quot;click.read_doc&quot;}, {&quot;experimentIds&quot;: [&quot;20479227424&quot;], &quot;id&quot;: &quot;20518980986&quot;, &quot;key&quot;: &quot;click.dismiss_trial_banner&quot;}], &quot;revision&quot;: &quot;791&quot;}" />
+  <!-- To prevent page flashing, the optimizely JS needs to be loaded in the
+    <head> tag before the DOM renders -->
+  <script crossorigin="anonymous" defer="defer" integrity="sha512-+jU501Se8pk+19AWlNhSR/uznFeWGI9ndTB52CGeN8Fze/Srm+6H0FN6FCnvSdvVMtHwsV1NGq1sX5RvBwEGAg==" type="application/javascript" src="https://github.githubassets.com/assets/optimizely-fa3539d3.js"></script>
+
+
+
+  
+
+      <meta name="hostname" content="github.com">
+    <meta name="user-login" content="Ycituss">
+
+
+      <meta name="expected-hostname" content="github.com">
+
+      <meta name="js-proxy-site-detection-payload" content="NmVhN2M1MjIyYzU2MzdjOWQ0YzYxMjVlZTE2MGFkYjVmMTkyYTAxY2E0YmVhOTQ0ZTFhNjhhNTFlM2FiZGI5Ynx7InJlbW90ZV9hZGRyZXNzIjoiMTE0LjI0Ni4yMDEuNzIiLCJyZXF1ZXN0X2lkIjoiNEVCNjo0Q0ZDOjg0OEE1OkI3RkY3OjYxMTMyM0QzIiwidGltZXN0YW1wIjoxNjI4NjQ0MzEwLCJob3N0IjoiZ2l0aHViLmNvbSJ9">
+
+    <meta name="enabled-features" content="MARKETPLACE_PENDING_INSTALLATIONS,GITHUB_TOKEN_PERMISSION">
+
+  <meta http-equiv="x-pjax-version" content="a9ebdd33f1f48daa47ada6b912fc96d51cdf3432d8453f4aea774bc4ec96c2eb">
+  
+
+    
+  <meta name="go-import" content="github.com/Ycituss/suijisetu git https://github.com/Ycituss/suijisetu.git">
+
+  <meta name="octolytics-dimension-user_id" content="34626499" /><meta name="octolytics-dimension-user_login" content="Ycituss" /><meta name="octolytics-dimension-repository_id" content="390915970" /><meta name="octolytics-dimension-repository_nwo" content="Ycituss/suijisetu" /><meta name="octolytics-dimension-repository_public" content="true" /><meta name="octolytics-dimension-repository_is_fork" content="false" /><meta name="octolytics-dimension-repository_network_root_id" content="390915970" /><meta name="octolytics-dimension-repository_network_root_nwo" content="Ycituss/suijisetu" />
+
+
+
+    <link rel="canonical" href="https://github.com/Ycituss/suijisetu" data-pjax-transient>
+
+
+  <meta name="browser-stats-url" content="https://api.github.com/_private/browser/stats">
+
+  <meta name="browser-errors-url" content="https://api.github.com/_private/browser/errors">
+
+  <meta name="browser-optimizely-client-errors-url" content="https://api.github.com/_private/browser/optimizely_client/errors">
+
+  <link rel="mask-icon" href="https://github.githubassets.com/pinned-octocat.svg" color="#000000">
+  <link rel="alternate icon" class="js-site-favicon" type="image/png" href="https://github.githubassets.com/favicons/favicon.png">
+  <link rel="icon" class="js-site-favicon" type="image/svg+xml" href="https://github.githubassets.com/favicons/favicon.svg">
+
+<meta name="theme-color" content="#1e2327">
+<meta name="color-scheme" content="light dark" />
+
+  <meta name="msapplication-TileImage" content="/windows-tile.png">
+  <meta name="msapplication-TileColor" content="#ffffff">
+
+  <link rel="manifest" href="/manifest.json" crossOrigin="use-credentials">
+
+<meta name="enabled-homepage-translation-languages" content="">
+
+  </head>
+
+  <body class="logged-in env-production page-responsive" style="word-wrap: break-word;">
+    
+
+
+
+  <div id="start-of-content" class="show-on-focus"></div>
+
+
+
+
+
+
+    <div data-pjax-replace id="js-flash-container">
+
+
+  <template class="js-flash-template">
+    <div class="flash flash-full  {{ className }}">
+  <div class=" px-2" >
+    <button class="flash-close js-flash-close" type="button" aria-label="Dismiss this message">
+      <svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-x">
+    <path fill-rule="evenodd" d="M3.72 3.72a.75.75 0 011.06 0L8 6.94l3.22-3.22a.75.75 0 111.06 1.06L9.06 8l3.22 3.22a.75.75 0 11-1.06 1.06L8 9.06l-3.22 3.22a.75.75 0 01-1.06-1.06L6.94 8 3.72 4.78a.75.75 0 010-1.06z"></path>
+</svg>
+    </button>
+    
+      <div>{{ message }}</div>
+
+  </div>
+</div>
+  </template>
+</div>
+
+
+    
+
+  <include-fragment class="js-notification-shelf-include-fragment" data-base-src="https://github.com/notifications/beta/shelf"></include-fragment>
+
+
+
+
+  <div
+    class="application-main "
+    data-commit-hovercards-enabled
+    data-discussion-hovercards-enabled
+    data-issue-and-pr-hovercards-enabled
+  >
+        <div itemscope itemtype="http://schema.org/SoftwareSourceCode" class="">
+    <main id="js-repo-pjax-container" data-pjax-container >
+      
+
+      
+
+
+<div class="container-xl clearfix new-discussion-timeline px-3 px-md-4 px-lg-5">
+  <div id="repo-content-pjax-container" class="repository-content " >
+   
+    <div>
+  <div class="d-none d-lg-block mt-6 mr-3 Popover top-0 right-0 color-shadow-medium col-3">
+    
+  </div>
+
+  <div data-view-component="true" class="gutter-condensed gutter-lg flex-column flex-md-row d-flex">
+
+  <div data-view-component="true" class="flex-shrink-0 col-12 col-md-9 mb-4 mb-md-0">      
+        <include-fragment src="/Ycituss/suijisetu/show_partial?partial=tree%2Frecently_touched_branches_list"></include-fragment>
+      
+      
+
+    <readme-toc style="left: 50%;"> 
+
+    <div  id="readme" class="Box md js-code-block-container Box--responsive">
+
+      <div class="d-flex  js-sticky js-position-sticky top-0 border-top-0 border-bottom p-2 flex-items-center flex-justify-between color-bg-primary rounded-top-2"  style="position: sticky; z-index: 90;" >
+        <div class="d-flex flex-items-center">
+            <details
+  data-target="readme-toc.trigger"
+  data-menu-hydro-click="{&quot;event_type&quot;:&quot;repository_toc_menu.click&quot;,&quot;payload&quot;:{&quot;target&quot;:&quot;trigger&quot;,&quot;repository_id&quot;:390915970,&quot;originating_url&quot;:&quot;https://github.com/Ycituss/suijisetu&quot;,&quot;user_id&quot;:34626499}}"
+  data-menu-hydro-click-hmac="1d050365a028bf155fea53ebea4888c58d12f58be7b3a48cd6fa11a1273656f3"
+  class="dropdown details-reset details-overlay"
+>
+  <summary
+    class="btn btn-octicon m-0 mr-2 p-2"
+    aria-haspopup="true"
+    aria-label="Table of Contents">
+    <svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-list-unordered">
+    <path fill-rule="evenodd" d="M2 4a1 1 0 100-2 1 1 0 000 2zm3.75-1.5a.75.75 0 000 1.5h8.5a.75.75 0 000-1.5h-8.5zm0 5a.75.75 0 000 1.5h8.5a.75.75 0 000-1.5h-8.5zm0 5a.75.75 0 000 1.5h8.5a.75.75 0 000-1.5h-8.5zM3 8a1 1 0 11-2 0 1 1 0 012 0zm-1 6a1 1 0 100-2 1 1 0 000 2z"></path>
+</svg>
+  </summary>
+
+
+  <details-menu class="SelectMenu" role="menu">
+    <div class="SelectMenu-modal rounded-3 mt-1" style="max-height:340px;">
+
+
+      <div class="SelectMenu-list SelectMenu-list--borderless p-2" style="overscroll-behavior: contain;">
+          <a role="menuitem" class="filter-item SelectMenu-item py-1 text-emphasized" style="padding-left: 12px;" data-action="click:readme-toc#blur" data-targets="readme-toc.entries" data-hydro-click="{&quot;event_type&quot;:&quot;repository_toc_menu.click&quot;,&quot;payload&quot;:{&quot;target&quot;:&quot;entry&quot;,&quot;repository_id&quot;:390915970,&quot;originating_url&quot;:&quot;https://github.com/Ycituss/suijisetu&quot;,&quot;user_id&quot;:34626499}}" data-hydro-click-hmac="9262cfb1a10c153afe1c85c567ca28da6ec09378ea3199489a6cebb246c50541" href="#随机色图插件suijisetu">随机色图插件(suijisetu)</a>
+          <a role="menuitem" class="filter-item SelectMenu-item py-1 " style="padding-left: 24px;" data-action="click:readme-toc#blur" data-targets="readme-toc.entries" data-hydro-click="{&quot;event_type&quot;:&quot;repository_toc_menu.click&quot;,&quot;payload&quot;:{&quot;target&quot;:&quot;entry&quot;,&quot;repository_id&quot;:390915970,&quot;originating_url&quot;:&quot;https://github.com/Ycituss/suijisetu&quot;,&quot;user_id&quot;:34626499}}" data-hydro-click-hmac="9262cfb1a10c153afe1c85c567ca28da6ec09378ea3199489a6cebb246c50541" href="#使用说明">使用说明</a>
+          <a role="menuitem" class="filter-item SelectMenu-item py-1 " style="padding-left: 24px;" data-action="click:readme-toc#blur" data-targets="readme-toc.entries" data-hydro-click="{&quot;event_type&quot;:&quot;repository_toc_menu.click&quot;,&quot;payload&quot;:{&quot;target&quot;:&quot;entry&quot;,&quot;repository_id&quot;:390915970,&quot;originating_url&quot;:&quot;https://github.com/Ycituss/suijisetu&quot;,&quot;user_id&quot;:34626499}}" data-hydro-click-hmac="9262cfb1a10c153afe1c85c567ca28da6ec09378ea3199489a6cebb246c50541" href="#指令说明">指令说明</a>
+          <a role="menuitem" class="filter-item SelectMenu-item py-1 " style="padding-left: 36px;" data-action="click:readme-toc#blur" data-targets="readme-toc.entries" data-hydro-click="{&quot;event_type&quot;:&quot;repository_toc_menu.click&quot;,&quot;payload&quot;:{&quot;target&quot;:&quot;entry&quot;,&quot;repository_id&quot;:390915970,&quot;originating_url&quot;:&quot;https://github.com/Ycituss/suijisetu&quot;,&quot;user_id&quot;:34626499}}" data-hydro-click-hmac="9262cfb1a10c153afe1c85c567ca28da6ec09378ea3199489a6cebb246c50541" href="#权限管理">权限管理</a>
+          <a role="menuitem" class="filter-item SelectMenu-item py-1 " style="padding-left: 36px;" data-action="click:readme-toc#blur" data-targets="readme-toc.entries" data-hydro-click="{&quot;event_type&quot;:&quot;repository_toc_menu.click&quot;,&quot;payload&quot;:{&quot;target&quot;:&quot;entry&quot;,&quot;repository_id&quot;:390915970,&quot;originating_url&quot;:&quot;https://github.com/Ycituss/suijisetu&quot;,&quot;user_id&quot;:34626499}}" data-hydro-click-hmac="9262cfb1a10c153afe1c85c567ca28da6ec09378ea3199489a6cebb246c50541" href="#随机图片指令">随机图片指令</a>
+          <a role="menuitem" class="filter-item SelectMenu-item py-1 " style="padding-left: 36px;" data-action="click:readme-toc#blur" data-targets="readme-toc.entries" data-hydro-click="{&quot;event_type&quot;:&quot;repository_toc_menu.click&quot;,&quot;payload&quot;:{&quot;target&quot;:&quot;entry&quot;,&quot;repository_id&quot;:390915970,&quot;originating_url&quot;:&quot;https://github.com/Ycituss/suijisetu&quot;,&quot;user_id&quot;:34626499}}" data-hydro-click-hmac="9262cfb1a10c153afe1c85c567ca28da6ec09378ea3199489a6cebb246c50541" href="#跨群发送消息">跨群发送消息</a>
+          <a role="menuitem" class="filter-item SelectMenu-item py-1 " style="padding-left: 36px;" data-action="click:readme-toc#blur" data-targets="readme-toc.entries" data-hydro-click="{&quot;event_type&quot;:&quot;repository_toc_menu.click&quot;,&quot;payload&quot;:{&quot;target&quot;:&quot;entry&quot;,&quot;repository_id&quot;:390915970,&quot;originating_url&quot;:&quot;https://github.com/Ycituss/suijisetu&quot;,&quot;user_id&quot;:34626499}}" data-hydro-click-hmac="9262cfb1a10c153afe1c85c567ca28da6ec09378ea3199489a6cebb246c50541" href="#查看群列表">查看群列表</a>
       </div>
     </div>
-    <a class="back" href="../index.html">← 返回首页</a>
-  </header>
+  </details-menu>
+</details>
 
-  <div class="sec-title"><span class="dot"></span>页面导航</div>
-  <div class="grid">
-
-    <a class="card feature-star" href="xbgd/xh/">
-      <div class="card-head">
-        <div class="icon">🌌</div>
-        <span class="badge">NEW</span>
+          <h2 class="Box-title">
+            <a href="#readme" data-view-component="true" class="Link--primary">README.md</a>
+          </h2>
+        </div>
+        
       </div>
-      <h2>星布谷地 · 星海资源图鉴</h2>
-      <p>各星域岛屿资源一览，支持地图与列表双视图、关键词检索与快速定位。</p>
-      <div class="card-foot"><span class="path">/other/xbgd/xh/</span><span class="arrow">→</span></div>
-    </a>
 
-    <a class="card featured" href="memtk/">
-      <div class="card-head">
-        <div class="icon">🌳</div>
-        <span class="badge ver">v1.31.0</span>
-      </div>
-      <h2>大肥鱼 · 功能树图</h2>
-      <p>功能结构树图，持续同步更新，方便整体查看模块与功能分布。</p>
-      <div class="card-foot"><span class="path">/other/memtk/</span><span class="arrow">→</span></div>
-    </a>
-
-    <a class="card" href="mcversion.html">
-      <div class="card-head">
-        <div class="icon">⛏️</div>
-      </div>
-      <h2>Minecraft 版本更新</h2>
-      <p>快速跳转官方 Snapshot / Release 更新日志与变更说明。</p>
-      <div class="card-foot"><span class="path">/other/mcversion.html</span><span class="arrow">→</span></div>
-    </a>
-
-    <a class="card" href="verify.html">
-      <div class="card-head">
-        <div class="icon">✅</div>
-      </div>
-      <h2>验证页</h2>
-      <p>用于站点部署与解析校验的简易页面。</p>
-      <div class="card-foot"><span class="path">/other/verify.html</span><span class="arrow">→</span></div>
-    </a>
-
+          <div class="Popover anim-scale-in js-tagsearch-popover"
+     hidden
+     data-tagsearch-url="/Ycituss/suijisetu/find-definition"
+     data-tagsearch-ref="main"
+     data-tagsearch-path="README.md"
+     data-tagsearch-lang="Markdown"
+     data-hydro-click="{&quot;event_type&quot;:&quot;code_navigation.click_on_symbol&quot;,&quot;payload&quot;:{&quot;action&quot;:&quot;click_on_symbol&quot;,&quot;repository_id&quot;:390915970,&quot;ref&quot;:&quot;main&quot;,&quot;language&quot;:&quot;Markdown&quot;,&quot;originating_url&quot;:&quot;https://github.com/Ycituss/suijisetu&quot;,&quot;user_id&quot;:34626499}}"
+     data-hydro-click-hmac="42747a4e217cafd326d9e7db5d40aaf58da546e410a65e544777b2b300d1cf2c">
+  <div class="Popover-message Popover-message--large Popover-message--top-left TagsearchPopover mt-1 mb-4 mx-auto Box color-shadow-large">
+    <div class="TagsearchPopover-content js-tagsearch-popover-content overflow-auto" style="will-change:transform;">
+    </div>
   </div>
+</div>
 
-  <div class="sec-title"><span class="dot"></span>站点其他栏目</div>
-  <div class="grid site-grid">
-    <a class="card site-card" href="../index.html"><div class="icon">🏠</div><h2>首页</h2><span class="arrow">→</span></a>
-    <a class="card site-card" href="../api/index.html"><div class="icon">⚙️</div><h2>API</h2><span class="arrow">→</span></a>
-    <a class="card site-card" href="../file/myapp.html"><div class="icon">📦</div><h2>文件下载</h2><span class="arrow">→</span></a>
-    <a class="card site-card" href="../wuhan/"><div class="icon">📍</div><h2>武汉</h2><span class="arrow">→</span></a>
-  </div>
+<div data-target="readme-toc.content" class="Box-body px-5 pb-5">
+  <article class="markdown-body entry-content container-lg" itemprop="text"><h1><a id="user-content-随机色图插件suijisetu" class="anchor" aria-hidden="true" href="#随机色图插件suijisetu"><svg class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" d="M7.775 3.275a.75.75 0 001.06 1.06l1.25-1.25a2 2 0 112.83 2.83l-2.5 2.5a2 2 0 01-2.83 0 .75.75 0 00-1.06 1.06 3.5 3.5 0 004.95 0l2.5-2.5a3.5 3.5 0 00-4.95-4.95l-1.25 1.25zm-4.69 9.64a2 2 0 010-2.83l2.5-2.5a2 2 0 012.83 0 .75.75 0 001.06-1.06 3.5 3.5 0 00-4.95 0l-2.5 2.5a3.5 3.5 0 004.95 4.95l1.25-1.25a.75.75 0 00-1.06-1.06l-1.25 1.25a2 2 0 01-2.83 0z"></path></svg></a>随机色图插件(suijisetu)</h1>
+<p><em><strong>一个基于Mirai 2.7-M2的机器人插件，用以发送随机图片</strong></em></p>
 
-  <footer>
-    <a href="https://www.ycitus.cn">www.ycitus.cn</a> · 兴趣向的小工具与页面归档
-  </footer>
+<h2><a id="user-content-指令说明" class="anchor" aria-hidden="true" href="#指令说明"><svg class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" d="M7.775 3.275a.75.75 0 001.06 1.06l1.25-1.25a2 2 0 112.83 2.83l-2.5 2.5a2 2 0 01-2.83 0 .75.75 0 00-1.06 1.06 3.5 3.5 0 004.95 0l2.5-2.5a3.5 3.5 0 00-4.95-4.95l-1.25 1.25zm-4.69 9.64a2 2 0 010-2.83l2.5-2.5a2 2 0 012.83 0 .75.75 0 001.06-1.06 3.5 3.5 0 00-4.95 0l-2.5 2.5a3.5 3.5 0 004.95 4.95l1.25-1.25a.75.75 0 00-1.06-1.06l-1.25 1.25a2 2 0 01-2.83 0z"></path></svg></a>指令说明</h2>
+<p><strong>现在可以在配置文件中更改不同命令的指令头，更改后使用<code>seturebot</code>生效</strong></p>
+<ul>
+<li>
+<h3><a id="user-content-权限管理" class="anchor" aria-hidden="true" href="#权限管理"><svg class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" d="M7.775 3.275a.75.75 0 001.06 1.06l1.25-1.25a2 2 0 112.83 2.83l-2.5 2.5a2 2 0 01-2.83 0 .75.75 0 00-1.06 1.06 3.5 3.5 0 004.95 0l2.5-2.5a3.5 3.5 0 00-4.95-4.95l-1.25 1.25zm-4.69 9.64a2 2 0 010-2.83l2.5-2.5a2 2 0 012.83 0 .75.75 0 001.06-1.06 3.5 3.5 0 00-4.95 0l-2.5 2.5a3.5 3.5 0 004.95 4.95l1.25-1.25a.75.75 0 00-1.06-1.06l-1.25 1.25a2 2 0 01-2.83 0z"></path></svg></a><strong>权限管理</strong></h3>
+</li>
+</ul>
+<blockquote>
+<table>
+<thead>
+<tr>
+<th>说明</th>
+<th>指令</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>查看当前拥有权限的成员</td>
+<td>super list</td>
+<td></td>
+</tr>
+<tr>
+<td>给成员添加权限</td>
+<td>super add QQ号</td>
+<td></td>
+</tr>
+<tr>
+<td>删除成员权限</td>
+<td>super del QQ号</td>
+<td></td>
+</tr>
+<tr>
+<td>打开/关闭色图自动撤回</td>
+<td>super open/close recall</td>
+<td>此功能默认关闭</td>
+</tr>
+<tr>
+<td>设置撤回延时</td>
+<td>super set recallDelay 5000</td>
+<td>延时单位为ms，默认设置为5000ms，可设置最大值为150000ms(2分半)</td>
+</tr>
+<tr>
+<td>设置默认色图画质</td>
+<td>super set imageQuality 2</td>
+<td>可选参数有0,1,2,3,4;初始设置为2</td>
+</tr>
+<tr>
+<td>设置默认发送图片类型(即直接输入gkd得到的图片类型)</td>
+<td>super set defaultImage 2</td>
+<td>可选参数有0,1,2,3,4,对应图片类型参见<a href="#图片类型">下表</a></td>
+</tr>
+<tr>
+<td>打开本群随机图片发送</td>
+<td>super open (all)</td>
+<td>(all)为可选参数，表示全局开启或关闭，使用时请不要带括号</td>
+</tr>
+<tr>
+<td>关闭本群随机图片发送</td>
+<td>super close (all)</td>
+<td></td>
+</tr>
+<tr>
+<td>打开本群随机色图</td>
+<td>super open setu (all)</td>
+<td></td>
+</tr>
+<tr>
+<td>关闭本群随机色图</td>
+<td>super close setu (all)</td>
+<td></td>
+</tr>
+<tr>
+<td>打开本群随机色图r18功能</td>
+<td>super open r18 (all)</td>
+<td></td>
+</tr>
+<tr>
+<td>关闭本群随机色图r18功能</td>
+<td>super close r18 (all)</td>
+<td></td>
+</tr>
+<tr>
+  <td>开启图片转发功能</td>
+  <td>super open relay</td>
+  <td></td>
+  </tr>
+  <tr>
+  <td>关闭图片转发功能</td>
+  <td>super close relay</td>
+  <td></td>
+  </tr>
+</tbody>
+</table>
+<h4 id="user-content-图片类型"><a id="user-content-图片类型" class="anchor" aria-hidden="true" href="#图片类型"><svg class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" d="M7.775 3.275a.75.75 0 001.06 1.06l1.25-1.25a2 2 0 112.83 2.83l-2.5 2.5a2 2 0 01-2.83 0 .75.75 0 00-1.06 1.06 3.5 3.5 0 004.95 0l2.5-2.5a3.5 3.5 0 00-4.95-4.95l-1.25 1.25zm-4.69 9.64a2 2 0 010-2.83l2.5-2.5a2 2 0 012.83 0 .75.75 0 001.06-1.06 3.5 3.5 0 00-4.95 0l-2.5 2.5a3.5 3.5 0 004.95 4.95l1.25-1.25a.75.75 0 00-1.06-1.06l-1.25 1.25a2 2 0 01-2.83 0z"></path></svg></a>图片类型</h4>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>图片类型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>setu</td>
+</tr>
+<tr>
+<td>1</td>
+<td>风景图</td>
+</tr>
+<tr>
+<td>2</td>
+<td>电脑分辨率美图</td>
+</tr>
+<tr>
+<td>3</td>
+<td>手机分辨率美图</td>
+</tr>
+<tr>
+<td>4</td>
+<td>英雄联盟图片</td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+<ul>
+<li>
+<h3><a id="user-content-随机图片指令" class="anchor" aria-hidden="true" href="#随机图片指令"><svg class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" d="M7.775 3.275a.75.75 0 001.06 1.06l1.25-1.25a2 2 0 112.83 2.83l-2.5 2.5a2 2 0 01-2.83 0 .75.75 0 00-1.06 1.06 3.5 3.5 0 004.95 0l2.5-2.5a3.5 3.5 0 00-4.95-4.95l-1.25 1.25zm-4.69 9.64a2 2 0 010-2.83l2.5-2.5a2 2 0 012.83 0 .75.75 0 001.06-1.06 3.5 3.5 0 00-4.95 0l-2.5 2.5a3.5 3.5 0 004.95 4.95l1.25-1.25a.75.75 0 00-1.06-1.06l-1.25 1.25a2 2 0 01-2.83 0z"></path></svg></a><strong>随机图片指令</strong></h3>
+</li>
+</ul>
+<blockquote>
+<table>
+<thead>
+<tr>
+<th><em>指令头</em></th>
+<th><em>gkd/来张图</em></th>
+</tr>
+</thead>
+</table>
+<p>新增指令头自定义,可通过
+super  command  add/del  [自定义指令头]
+更改指令头</p>
+<p>使用
+super  command  list
+查看当前指令头</p>
+<table>
+<thead>
+<tr>
+<th>说明</th>
+<th>指令</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>发送随机风景图</td>
+<td>风景/风景图</td>
+<td>gkd 风景</td>
+</tr>
+<tr>
+<td>发送随机英雄联盟图片</td>
+<td>lol/英雄联盟</td>
+<td>gkd lol</td>
+</tr>
+<tr>
+<td>发送随机手机分辨率美图</td>
+<td>真人/三次元</td>
+<td>来张图 三次元</td>
+</tr>
+<tr>
+<td>发送随机电脑分辨率美图</td>
+<td>无</td>
+<td>gkd</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><em>随机发送二次元色图指令</em></th>
+<th><em>[指令头] setu/色图 (图片规格) (内容偏好)</em></th>
+</tr>
+</thead>
+</table>
+<p>()内为可选参数</p>
+<table>
+<thead>
+<tr>
+<th>参数说明</th>
+<th>可选参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>图片规格</td>
+<td>0,1,2,3,4</td>
+</tr>
+<tr>
+<td>内容偏好</td>
+<td>r18,R18</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>示例</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>gkd setu 2</td>
+<td>发送大小为2的随机图片</td>
+</tr>
+<tr>
+<td>gkd setu 3 r18</td>
+<td>发送大小为3的r18图片</td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+<ul>
+<li>
+<h3><a id="user-content-跨群发送消息" class="anchor" aria-hidden="true" href="#跨群发送消息"><svg class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" d="M7.775 3.275a.75.75 0 001.06 1.06l1.25-1.25a2 2 0 112.83 2.83l-2.5 2.5a2 2 0 01-2.83 0 .75.75 0 00-1.06 1.06 3.5 3.5 0 004.95 0l2.5-2.5a3.5 3.5 0 00-4.95-4.95l-1.25 1.25zm-4.69 9.64a2 2 0 010-2.83l2.5-2.5a2 2 0 012.83 0 .75.75 0 001.06-1.06 3.5 3.5 0 00-4.95 0l-2.5 2.5a3.5 3.5 0 004.95 4.95l1.25-1.25a.75.75 0 00-1.06-1.06l-1.25 1.25a2 2 0 01-2.83 0z"></path></svg></a><strong>跨群发送消息</strong></h3>
+</li>
+</ul>
+<blockquote>
+<table>
+<thead>
+<tr>
+<th>指令格式</th>
+<th>指令头 群编号 要发送的消息</th>
+</tr>
+</thead>
+</table>
+<table>
+<thead>
+<tr>
+<th>指令头</th>
+<th>stg,sendtogroup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>群编号</td>
+<td>通过群列表指令查看</td>
+</tr>
+<tr>
+<td>示例</td>
+<td>stg 0 test message</td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+<ul>
+<li>
+<h3><a id="user-content-查看群列表" class="anchor" aria-hidden="true" href="#查看群列表"><svg class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" d="M7.775 3.275a.75.75 0 001.06 1.06l1.25-1.25a2 2 0 112.83 2.83l-2.5 2.5a2 2 0 01-2.83 0 .75.75 0 00-1.06 1.06 3.5 3.5 0 004.95 0l2.5-2.5a3.5 3.5 0 00-4.95-4.95l-1.25 1.25zm-4.69 9.64a2 2 0 010-2.83l2.5-2.5a2 2 0 012.83 0 .75.75 0 001.06-1.06 3.5 3.5 0 00-4.95 0l-2.5 2.5a3.5 3.5 0 004.95 4.95l1.25-1.25a.75.75 0 00-1.06-1.06l-1.25 1.25a2 2 0 01-2.83 0z"></path></svg></a><strong>查看群列表</strong></h3>
+</li>
+</ul>
+<blockquote>
+<table>
+<thead>
+<tr>
+<th>说明</th>
+<th>指令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>列出当前机器人添加的所有群</td>
+<td>gl,GL,grouplist,GroupList,群列表</td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+</article>
+</div>
+</div>
+
+</readme-toc>
+
+
 
 </div>
-</body>
+
+
+</div></div>
+
+
+
+  </div>
+</div>
+
+    </main>
+  </div>
+
+  </div>
+
+          
+
+
+
+
+  <div id="ajax-error-message" class="ajax-error-message flash flash-error" hidden>
+    <svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-alert">
+    <path fill-rule="evenodd" d="M8.22 1.754a.25.25 0 00-.44 0L1.698 13.132a.25.25 0 00.22.368h12.164a.25.25 0 00.22-.368L8.22 1.754zm-1.763-.707c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0114.082 15H1.918a1.75 1.75 0 01-1.543-2.575L6.457 1.047zM9 11a1 1 0 11-2 0 1 1 0 012 0zm-.25-5.25a.75.75 0 00-1.5 0v2.5a.75.75 0 001.5 0v-2.5z"></path>
+</svg>
+    <button type="button" class="flash-close js-ajax-error-dismiss" aria-label="Dismiss error">
+      <svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-x">
+    <path fill-rule="evenodd" d="M3.72 3.72a.75.75 0 011.06 0L8 6.94l3.22-3.22a.75.75 0 111.06 1.06L9.06 8l3.22 3.22a.75.75 0 11-1.06 1.06L8 9.06l-3.22 3.22a.75.75 0 01-1.06-1.06L6.94 8 3.72 4.78a.75.75 0 010-1.06z"></path>
+</svg>
+    </button>
+    You can’t perform that action at this time.
+  </div>
+
+  <div class="js-stale-session-flash flash flash-warn flash-banner" hidden
+    >
+    <svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-alert">
+    <path fill-rule="evenodd" d="M8.22 1.754a.25.25 0 00-.44 0L1.698 13.132a.25.25 0 00.22.368h12.164a.25.25 0 00.22-.368L8.22 1.754zm-1.763-.707c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0114.082 15H1.918a1.75 1.75 0 01-1.543-2.575L6.457 1.047zM9 11a1 1 0 11-2 0 1 1 0 012 0zm-.25-5.25a.75.75 0 00-1.5 0v2.5a.75.75 0 001.5 0v-2.5z"></path>
+</svg>
+    <span class="js-stale-session-flash-signed-in" hidden>You signed in with another tab or window. <a href="">Reload</a> to refresh your session.</span>
+    <span class="js-stale-session-flash-signed-out" hidden>You signed out in another tab or window. <a href="">Reload</a> to refresh your session.</span>
+  </div>
+    <template id="site-details-dialog">
+  <details class="details-reset details-overlay details-overlay-dark lh-default color-text-primary hx_rsm" open>
+    <summary role="button" aria-label="Close dialog"></summary>
+    <details-dialog class="Box Box--overlay d-flex flex-column anim-fade-in fast hx_rsm-dialog hx_rsm-modal">
+      <button class="Box-btn-octicon m-0 btn-octicon position-absolute right-0 top-0" type="button" aria-label="Close dialog" data-close-dialog>
+        <svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-x">
+    <path fill-rule="evenodd" d="M3.72 3.72a.75.75 0 011.06 0L8 6.94l3.22-3.22a.75.75 0 111.06 1.06L9.06 8l3.22 3.22a.75.75 0 11-1.06 1.06L8 9.06l-3.22 3.22a.75.75 0 01-1.06-1.06L6.94 8 3.72 4.78a.75.75 0 010-1.06z"></path>
+</svg>
+      </button>
+      <div class="octocat-spinner my-6 js-details-dialog-spinner"></div>
+    </details-dialog>
+  </details>
+</template>
+
+    <div class="Popover js-hovercard-content position-absolute" style="display: none; outline: none;" tabindex="0">
+  <div class="Popover-message Popover-message--bottom-left Popover-message--large Box color-shadow-large" style="width:360px;">
+  </div>
+</div>
+
+    <template id="snippet-clipboard-copy-button">
+  <div class="zeroclipboard-container position-absolute right-0 top-0">
+    <clipboard-copy aria-label="Copy" class="ClipboardButton btn js-clipboard-copy m-2 p-0 tooltipped-no-delay" data-copy-feedback="Copied!" data-tooltip-direction="w">
+      <svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-paste js-clipboard-clippy-icon m-2">
+    <path fill-rule="evenodd" d="M5.75 1a.75.75 0 00-.75.75v3c0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75v-3a.75.75 0 00-.75-.75h-4.5zm.75 3V2.5h3V4h-3zm-2.874-.467a.75.75 0 00-.752-1.298A1.75 1.75 0 002 3.75v9.5c0 .966.784 1.75 1.75 1.75h8.5A1.75 1.75 0 0014 13.25v-9.5a1.75 1.75 0 00-.874-1.515.75.75 0 10-.752 1.298.25.25 0 01.126.217v9.5a.25.25 0 01-.25.25h-8.5a.25.25 0 01-.25-.25v-9.5a.25.25 0 01.126-.217z"></path>
+</svg>
+      <svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-check js-clipboard-check-icon color-text-success d-none m-2">
+    <path fill-rule="evenodd" d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z"></path>
+</svg>
+    </clipboard-copy>
+  </div>
+</template>
+
+
+
+  
+
+  </body>
 </html>
+
