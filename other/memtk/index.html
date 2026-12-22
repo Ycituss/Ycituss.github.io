@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>大肥鱼 · 功能树图（memtk 1.30.0）</title>
+<title>大肥鱼 · 功能树图（memtk 1.31.0）</title>
 <style>
 :root{
   --bg:#F7F7F6; --panel:#FFFFFF; --ink:#18181B; --ink2:#3F3F46;
@@ -174,10 +174,10 @@ footer{max-width:1180px;margin:0 auto;padding:22px 40px 60px;border-top:1px soli
     </div>
   </div>
   <div class="meta">
-    <span class="chip hi">v1.30.0</span>
+    <span class="chip hi">v1.31.0</span>
     <span class="chip">配置 v30</span>
     <span class="chip">9 张功能树 + 迭代记录</span>
-    <span class="chip dim">每次发版同步 · 2026-12-16</span>
+    <span class="chip dim">每次发版同步 · 2026-12-22</span>
   </div>
 </header>
 
@@ -201,11 +201,11 @@ footer{max-width:1180px;margin:0 auto;padding:22px 40px 60px;border-top:1px soli
 const ALL = {
   lede: "整机全景：接入 → 处理 → 记忆 / 状态 → 八条发言路径 → 输出。方框标签里 <em>花模型</em> 表示这一步发一次模型请求，<em>零模型</em> 表示纯本地。",
   tree: [
-    {t:"大肥鱼 QQ 群机器人", d:"memtk 1.30.0 · 单进程 · 单工作线程 · SQLite 本地记忆", c:[
+    {t:"大肥鱼 QQ 群机器人", d:"memtk 1.31.0 · 单进程 · 单工作线程 · SQLite 本地记忆", c:[
 
       {t:"① 接入与调度", d:"NapCat 推事件 → 队列 → 一个线程干所有活", c:[
         {t:"NapCat（OneBot v11）", d:"HTTP POST / → Bot.submit() → 队列", b:["零模型"]},
-        {t:"群消息 webhook（1.20 / 1.21 URL / 1.22 文案 / 1.23 标题+定时 / 1.25 @人+表情包）", d:"POST /webhook/<token> → 鉴权 → 文字/图片/@ 入队 → 发到指定群；每群一把 token、默认关", b:["零模型","旁路"], c:[
+        {t:"群消息 webhook（1.20 / 1.21 URL / 1.22 文案 / 1.23 标题+定时 / 1.25 @人+表情包 / 1.31 掉线缓存+日志）", d:"POST /webhook/<token> → 鉴权 → 文字/图片/@ 入队 → 发到指定群；每群一把 token、默认关", b:["零模型","旁路"], c:[
           {t:"不走群聊链", d:"不记忆库、不认命令、不触发模型、不扣白饭；只发文字/图片/@，走同一 work 线程"},
           {t:"图文可同时发", d:"body 里 content 和 images 一起给，文字段+图片段塞进同一个 segs，一次 send_segments 发成一条图文消息；content 兼容旧名 text，二者至少一个"},
           {t:"标题（1.23）", d:"title 可选，放开头与正文之间空一行；不传或为空则不空行；单独只有标题也不加空行"},
@@ -214,13 +214,17 @@ const ALL = {
           {t:"表情包（1.25）", d:"images 里 [#编号] 如 [#3114]，走 fetch_meme 本地缓存转 base64 发 image 段，可和公网图混排；取不到跳过不影响其他"},
           {t:"图片来源（1.28 说清口径）", d:"外部 POST 只认公网 URL 和 data URL（data:image/png;base64,... / data:image/jpeg;base64,...）；裸 base64: 前缀不认（投递端只把 data:...;base64, 转成内部 base64:// 再解码）。下载失败跳过不连累文字"},
           {t:"完整 URL（1.21）", d:"#设置 webhook地址 https://域名 配好后，#webhook 生成 直接给可复制的完整 URL；没配仍给相对路径"},
-          {t:"格式指令（1.28）", d:"#webhook 格式（别名 说明/用法/format/help）独立讲发送格式：POST+JSON、content/images/title/targetTime 四字段、图片 base64 只认 data:image/png;base64,...、[#编号]表情包、[@qq号]@人、字数图片上限和可复制例子；群里私聊都能看、不含 token 明文。修掉原来 #webhook 生成提示里的裸 base64:...（照填会被静默丢弃），改为引导看格式指令"}
+          {t:"格式指令（1.28）", d:"#webhook 格式（别名 说明/用法/format/help）独立讲发送格式：POST+JSON、content/images/title/targetTime 四字段、图片 base64 只认 data:image/png;base64,...、[#编号]表情包、[@qq号]@人、字数图片上限和可复制例子；群里私聊都能看、不含 token 明文。修掉原来 #webhook 生成提示里的裸 base64:...（照填会被静默丢弃），改为引导看格式指令"},
+          {t:"掉线缓存 + 补发（1.31）", d:"机器人掉线、send_segments 失败的消息才落盘 /data/webhook_outbox.json（原子写、重启不丢），内容空/开关关这类重试无用的不入队；pre_steps 每轮检查 NapCat 恢复后一次只补一条、间隔 2 秒不刷屏，补发走同一条 deliver_webhook(replay=True)、失败只累计重试不生副本；最多重试 100 次、保留 24 小时、队列上限 200 条兜底。私聊 #webhook 待发 看待发条数、#webhook 清缓存 清空"},
+          {t:"请求日志（1.31）", d:"每条 POST 一行写 /data/webhook.log： arrival 时间｜来源 IP（优先 X-Forwarded-For/CF-Connecting-IP，兼容 Cloudflare Tunnel，否则只记 127.0.0.1）｜群号｜状态｜标题｜正文｜图片摘要；base64 只记长度不写全文、超 2MB 轮转，写日志失败不影响投递；开关 webhook.log_enabled、上限 webhook.log_max_kb"}
         ]},
         {t:"单工作线程", d:"所有 DB / 模型调用都在这个线程；线程死 = 进程活着但不说话", b:["关键"]},
-        {t:"每轮开头四步", d:"热更新 → 记忆整理 → 补发连发 → 白饭自愈，各步单独兜异常", c:[
+        {t:"每轮开头六步", d:"更新回报 → 热更新 → 记忆整理 → 补发连发 → webhook补发 → 白饭自愈，各步单独兜异常", c:[
+          {t:"更新回报", d:"report_update_result：更新桥接回报发起号"},
           {t:"maybe_reload", d:"配置文件 mtime 变了就重读"},
           {t:"maybe_consolidate", d:"每 24h 衰减清理一次"},
           {t:"_flush_pending", d:"连发槽到点就派发"},
+          {t:"flush_webhook_outbox（1.31）", d:"NapCat 恢复后按先后逐条补发掉线缓存，每轮一条、间隔 2 秒"},
           {t:"maybe_snack", d:"偷吃播报（白饭自愈的那一句）"}
         ]},
         {t:"定时检查", d:"冒泡 maybe_idle（1 分钟一次）· 会话窗口超时 · 偷吃时机"},
@@ -415,7 +419,7 @@ const CMD = {
         {t:"#重载", d:"立刻重读配置文件（平时改文件自动生效，这个用于马上核对）"},
         {t:"#版本", d:"当前版本号 + 最近 5 次版本的新功能简介（读随包 release_notes.json）+ 实际部署成败时间（读 update_history.json），只读不触发"},
         {t:"#更新", d:"手动兜底触发（平时打包已自动触发）：写 /data 信箱 → cron 执行 update.sh → 重启后私信管理号"},
-        {t:"#webhook", d:"群消息推送：格式（发什么 JSON，图片 base64 只认 data:image/png;base64,...）/列表 / 生成 群号（只私聊，明文 token 只显示一次）/ 删除 群号 / 开 / 关；外部 POST /webhook/<token> 发 content+images（可同发），可带 title 标题、targetTime 定时；正文 [@qq号] @人、images [#编号] 发表情包"},
+        {t:"#webhook", d:"群消息推送：格式（发什么 JSON，图片 base64 只认 data:image/png;base64,...）/列表 / 生成 群号（只私聊，明文 token 只显示一次）/ 删除 群号 / 开 / 关 / 待发（看待发缓存条数、最早等待秒数）/ 清缓存（清空掉线待发）；外部 POST /webhook/<token> 发 content+images（可同发），可带 title 标题、targetTime 定时；正文 [@qq号] @人、images [#编号] 发表情包；掉线缓存恢复后自动逐条补发、每条 POST 记 IP/时间/内容到 webhook.log"},
         {t:"#设置 webhook地址", d:"配公网前缀（https://域名），配好后 #webhook 生成 给完整 URL；留空则只给相对路径（本机/内网用）"}
       ]},
 
@@ -842,8 +846,16 @@ const OPS = {
 };
 
 const LOG = {
-  lede: "95 次提交 · 1.0.10 基线 → 1.30.0（2026-11-27 ~ 12-21）。最新在最上面：先按功能阶段分段，段内按版本倒序，点版本看当次改了什么。",
-  tree: [{t:"版本迭代记录", d:"95 次提交 · 当前 1.30.0", c:[
+  lede: "97 次提交 · 1.0.10 基线 → 1.31.0（2026-11-27 ~ 12-22）。最新在最上面：先按功能阶段分段，段内按版本倒序，点版本看当次改了什么。",
+  tree: [{t:"版本迭代记录", d:"97 次提交 · 当前 1.31.0", c:[
+    {t:"1.31　webhook 掉线不丢消息，每条请求都留痕", d:"1 次提交 · 1.31.0 · 12-22", c:[
+      {t:"1.31.0", d:"12-22", c:[
+        {t:"为什么加", d:"用户被官方踢下线重新扫码期间，外部脚本 POST 进来的 webhook 因为 NapCat 不在、send_segments 失败就当场丢了；且出问题无法追溯是谁、什么时间、发了什么"},
+        {t:"掉线缓存 + 补发", d:"send_segments 失败才入队（内容空/开关关这类重试无用的不入队），落盘 /data/webhook_outbox.json 原子写、重启不丢；pre_steps 每轮检查，恢复后一次补一条、间隔 2 秒不刷屏，走同一条 deliver_webhook(replay=True)、失败只累计重试不生副本；100 次/24h/200 条上限兜底"},
+        {t:"请求日志", d:"每条 POST 一行写 webhook.log：时间｜来源 IP（优先 X-Forwarded-For/CF-Connecting-IP，兼容 Cloudflare Tunnel）｜群号｜状态｜标题｜正文｜图片摘要；base64 只记长度不写全文、超 2MB 轮转，写日志失败不影响投递"},
+        {t:"命令与配置", d:"私聊 #webhook 待发 看待发条数、#webhook 清缓存 清空；新增 7 项可调（缓存/补发/日志开关与上限，默认全开），同步 example、中文别名和校验规则；test_webhook 加缓存/FIFO/落盘重读/上限/日志/反代 IP/轮转/命令用例，配置版本保持 v30"}
+      ]}
+    ]},
     {t:"1.30　功能树图上线个人站，发版自动同步", d:"1 次提交 · 1.30.0 · 12-21 · 纯文档改动", c:[
       {t:"1.30.0", d:"12-21", c:[
         {t:"做了什么", d:"功能树图同步到个人站仓库 other/memtk/index.html，线上 https://www.ycitus.cn/other/memtk/；memtk README 新增「功能树图」小节（在线地址+版本），坏掉的本地相对链接改为在线网址"},
