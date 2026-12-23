@@ -23,7 +23,7 @@
 window.SITE_CONFIG = {
   title: "我的导航",
   subtitle: "常用入口与自娱自乐的小页面",
-  theme: "dark", // auto | light | dark
+  theme: "light", // auto | light | dark
 
   sites: [
     {
