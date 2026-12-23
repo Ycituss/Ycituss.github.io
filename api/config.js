@@ -38,6 +38,13 @@ window.SITE_CONFIG = {
       ],
     },
     {
+      group: "远程与共享",
+      items: [
+        { name: "文件共享", url: "https://share.ycitus.top", desc: "电脑共享文件 · 需要动态密码" },
+        { name: "MaaPetit 远程控制", url: "https://maa.ycitus.top", desc: "远程控制页面 · 需要动态密码" },
+      ],
+    },
+    {
       group: "内网",
       items: [
         { name: "产品管理登录（内网）", url: "http://product.ycitus.cn/login", desc: "产品管理登录页" },
