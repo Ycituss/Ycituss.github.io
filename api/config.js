@@ -32,7 +32,6 @@ window.SITE_CONFIG = {
         { name: "星布谷地 · 星海资源图鉴", url: "https://www.ycitus.cn/other/xbgd/xh/", desc: "星域岛屿资源一览，地图与列表双视图" },
         { name: "大肥鱼 · 功能树图", url: "https://www.ycitus.cn/other/memtk/", desc: "功能结构树图，持续同步更新" },
         { name: "Minecraft 版本更新", url: "https://www.ycitus.cn/other/mcversion.html", desc: "Snapshot / Release 更新日志" },
-        { name: "武汉", url: "https://www.ycitus.cn/wuhan/", desc: "武汉相关页面" },
         { name: "站点首页", url: "https://www.ycitus.cn/", desc: "个人站首页" },
         { name: "文件下载", url: "https://www.ycitus.cn/file/myapp.html", desc: "文件与应用下载" },
       ],
