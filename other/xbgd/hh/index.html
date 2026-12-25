@@ -1418,11 +1418,17 @@ function countPairs(grid, budSet){
   return m.match.size/2;
 }
 let currentPlan=null;
-function generatePlan(p,q,maxChunks,objective,openBorder,keepChildren,parentCaps,reps){
+function generatePlan(p,q,maxChunks,objective,openBorder,keepChildren,parentCaps,reps,ignoreField){
   ensureMapCellCount();
-  const used=fieldUsed(), eff=effectiveInv(used);
-  const avail={};
-  for(const [k,v] of Object.entries(eff)) avail[k]= v===Infinity?Infinity:Math.max(0,v-(used[k]||0));
+  // 完全重排要按全库存重新分配（田里已摆的花本来就在库存里）；最少改动才扣除田里已用
+  let avail;
+  if(ignoreField){
+    avail=nonBudInv();
+  } else {
+    const used=fieldUsed(), eff=effectiveInv(used);
+    avail={};
+    for(const [k,v] of Object.entries(eff)) avail[k]= v===Infinity?Infinity:Math.max(0,v-(used[k]||0));
+  }
   const {requests}=allocatePairs(p,q,objective==='gold'?'goldFirst':'balanced',avail,null);
   const caps=Array.isArray(parentCaps)?parentCaps.slice(0,maxChunks):Array.from({length:maxChunks},(_,i)=>chunkParentCap(i));
   const masks=Array.from({length:maxChunks},(_,i)=>chunkMask(i));
@@ -1742,7 +1748,7 @@ function minimalUpdate(){
   const chunks=summarizeChunks(work,ev,budSets);
   const d=diffAgainst(base,work);
   // 完全重排对照：需要改动多少格
-  const fresh=generatePlan(p,q,N,objective,openBorder,keepChildren,caps,300);
+  const fresh=generatePlan(p,q,N,objective,openBorder,keepChildren,caps,300,true);
   d.freshChangedCount=diffAgainst(base,fresh.chunks.map(c=>c.grid)).changedCount;
   d.unmet=unmet;
   diffInfo=d;
@@ -1770,11 +1776,9 @@ function freshReplan(){
   const openBorder=document.getElementById('openBorder').checked;
   const keepChildren=document.getElementById('keepChildren').checked;
   const oldBaseline=baseline;
-  // 完全重排 = 按当前全部非花苞库存重新排布（闲置区默认花苞口径只在「最少改动更新」里生效）
+  // 完全重排 = 按当前全部非花苞库存重新排布（不扣田里已摆；闲置区默认花苞口径只在「最少改动更新」里生效）
   idleEnabled={};
-  const full=nonBudInv();
-  for(const [k,v] of Object.entries(full)) if(v>0) idleEnabled[k]=v;
-  currentPlan=generatePlan(p,q,N,objective,openBorder,keepChildren,caps,700);
+  currentPlan=generatePlan(p,q,N,objective,openBorder,keepChildren,caps,700,true);
   currentPlan.keepChildren=keepChildren;
   currentPlan.mode='fresh';
   diffInfo=null;
@@ -1798,7 +1802,7 @@ function snapshotState(){
     mapCells:deepCopy(mapCells), brushMode, editPartialIdx, manualReserveVal,
     params:{preset:val('preset'),p:val('pVal'),q:val('qVal'),chunks:val('chunks'),objective:val('objective'),
       openBorder:chk('openBorder'),keepChildren:chk('keepChildren'),reserveAuto:chk('reserveAuto'),
-      hasPartial:chk('hasPartial'),manualReserve:val('reserve')},
+      hasPartial:chk('hasPartial'),manualReserve:chk('reserveAuto')?String(manualReserveVal):val('reserve')},
     foldState:deepCopy(foldState)
   };
 }
@@ -1823,7 +1827,8 @@ function restoreState(obj){
   if(Array.isArray(s.mapCells)&&s.mapCells.length) mapCells=s.mapCells.map(normalizeMapCell);
   if(s.brushMode==='partial'||s.brushMode==='full') brushMode=s.brushMode;
   if(Number.isInteger(s.editPartialIdx)&&s.editPartialIdx>=0) editPartialIdx=s.editPartialIdx;
-  if(Number.isFinite(Number(s.manualReserveVal))) manualReserveVal=Math.min(80,Math.max(0,Math.floor(Number(s.manualReserveVal))));
+  if(s.manualReserveVal!==undefined&&Number.isFinite(Number(s.manualReserveVal)))
+    manualReserveVal=Math.min(80,Math.max(0,Math.floor(Number(s.manualReserveVal))));
   const P=s.params||{};
   const setVal=(id,v,def)=>{const e=document.getElementById(id);if(e&&v!==undefined&&v!==null)e.value=String(v);else if(e&&def!==undefined)e.value=String(def);};
   const setChk=(id,v,def)=>{const e=document.getElementById(id);if(e)e.checked=typeof v==='boolean'?v:!!(def&&v===undefined);};
@@ -1831,7 +1836,8 @@ function restoreState(obj){
   setVal('chunks',P.chunks,2); setVal('objective',P.objective,'gold');
   setChk('openBorder',P.openBorder,true); setChk('keepChildren',P.keepChildren,true);
   setChk('reserveAuto',P.reserveAuto,true); setChk('hasPartial',P.hasPartial,false);
-  if(P.manualReserve!==undefined&&P.manualReserve!==null) manualReserveVal=Math.min(80,Math.max(0,Math.floor(Number(P.manualReserve)||0)));
+  if(s.manualReserveVal===undefined&&P.manualReserve!==undefined&&P.manualReserve!==null)
+    manualReserveVal=Math.min(80,Math.max(0,Math.floor(Number(P.manualReserve)||0)));
   document.getElementById('reserve').value=String(manualReserveVal);
   if(s.foldState&&typeof s.foldState==='object'){ foldState=deepCopy(s.foldState); try{localStorage.setItem(FOLD_KEY,JSON.stringify(foldState));}catch(e){} }
   syncMapCells(); updateBrushButtons(); updateReserveHint();
