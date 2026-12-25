@@ -373,7 +373,7 @@ input[type=file]{display:none}
       <button class="btn" id="freshReplan">完全重排（不保留旧摆放）</button>
       <button class="btn" id="saveBaseline">保存当前摆放为基准</button>
       <button class="btn" id="clearToday">清空当日新花</button>
-      <button class="btn sm" id="importJson">导入方案 JSON 为基准</button>
+      <button class="btn sm" id="importJson" title="导入完整数据 JSON（含库存、当日新花、手动调整、退化登记、采摘状态、地图与参数）">完整导入数据 JSON</button>
       <input type="file" id="importFile" accept=".json,application/json">
       <span class="sub" id="baselineInfo"></span>
     </div>
@@ -467,7 +467,7 @@ input[type=file]{display:none}
     </div>
     <div class="row" style="margin-top:14px">
       <button class="btn sm" id="copyGrid">复制网格文本</button>
-      <button class="btn sm" id="exportJson">下载方案 JSON</button>
+      <button class="btn sm" id="exportJson" title="导出全部状态：库存、当日新花、手动调整、退化登记、采摘/花苞状态、地图与参数">完整导出数据 JSON</button>
       <button class="btn sm" id="printPlan">打印 / 存 PDF</button>
     </div>
     <details style="margin-top:12px"><summary>网格文本预览（可直接抄到游戏里）</summary>
@@ -488,7 +488,7 @@ input[type=file]{display:none}
       <p>模拟规则：每天随机打乱原有亲本 → 从八邻域符合配方且未锁定的邻花中等概率选配偶 → 立即锁双亲（无产出也不解除）→ 按 p 判生花、按 q 判新色 → 落点优先发起者上下左右空地，无正交空位才看斜角，新苗立即占格、次日才参与配对。新色上限按账号与品质合并（蓝 10 / 紫 8 / 金 6），复制不占新色名额。<b>新花计入区块负载：</b>每区块「亲本 + 新花」合计 ≤ 133 朵（9975/10000 负载），满载后不再出苗。</p>
       <p>摆放约束：独立组之间横竖各隔 1 格，防止非目标配方抢锁；双排 ABBA 用于双方都不能自交的 A+B，2×2 同色块用于自交 A+A，1+1 独立组用于至少一方能自交的 A+B。默认区块外围一圈为空地；若多个区块紧邻摆放，请取消勾选「区块外围是空地」或留出空行。</p>
       <p>采摘与退化：蓝品质累计采摘 7 次、紫 6 次、金 5 次后退化为同品种白品质花（仍占格、仍可当亲本）；摘后变花苞，次日不参与杂交判定、再次日恢复花朵。花苞仍占格并计入 75 负载，模拟中从「可参与配对的亲本」中排除。</p>
-      <p>每日新色上限与概率均为玩家观测推算，非官方确认机制；预测只作规划参考。基准摆放与采摘状态保存在本机浏览器 localStorage，也可通过方案 JSON 跨设备承接。</p>
+      <p>每日新色上限与概率均为玩家观测推算，非官方确认机制；预测只作规划参考。<b>数据持久化：</b>所有数据（初始库存与锁定状态、手动调整、当日新花、退化登记、每格采摘/花苞状态、区块相对位置与不完整区块设置、全部参数与预留模式）在每次更新后自动保存在本机浏览器 localStorage，刷新或更新页面不会清空；「完整导出数据 JSON」可把全部状态打包带走，「完整导入数据 JSON」可原样还原（也兼容旧版方案 JSON）。</p>
     </div>
   </section>
 </div>
@@ -584,6 +584,9 @@ let cellState = {};      // 'ci:r:c' -> {picks, bud, pickedToday, degraded}
 let invPick = {};        // 'sp:color' -> {picks, buds, pickedToday, degraded}（库存/待摆花材的采摘状态）
 const PICK_LIMIT = {1:7, 2:6, 3:5};
 const STORE_KEY = 'petit_planet_flower_layout_baseline_v3';
+const FOLD_KEY = 'petit_planet_flower_fold_v1';
+const SCHEMA_VERSION = 4;
+let foldState = {};
 function stateKey(ci,r,c){ return ci+':'+r+':'+c; }
 function getState(ci,r,c){
   return cellState[stateKey(ci,r,c)] || {picks:0,bud:false,pickedToday:false,degraded:false};
@@ -1759,11 +1762,79 @@ function freshReplan(){
   saveBaseline();
   renderAll();
 }
+const deepCopy = o => JSON.parse(JSON.stringify(o));
+function snapshotState(){
+  const val=id=>{const e=document.getElementById(id);return e?e.value:undefined;};
+  const chk=id=>{const e=document.getElementById(id);return e?!!e.checked:undefined;};
+  return {
+    version:SCHEMA_VERSION, savedAt:new Date().toISOString(),
+    inv:cloneInv(inv), baseInv:baseInv?cloneInv(baseInv):null, invLocked:!!invLocked,
+    todayEntries:deepCopy(todayEntries), manualEntries:deepCopy(manualEntries), degenEntries:deepCopy(degenEntries),
+    idleEnabled:deepCopy(idleEnabled), idleAlertsGlobal:deepCopy(idleAlertsGlobal),
+    cellState:deepCopy(cellState), invPick:deepCopy(invPick),
+    mapCells:deepCopy(mapCells), brushMode, editPartialIdx, manualReserveVal,
+    params:{preset:val('preset'),p:val('pVal'),q:val('qVal'),chunks:val('chunks'),objective:val('objective'),
+      openBorder:chk('openBorder'),keepChildren:chk('keepChildren'),reserveAuto:chk('reserveAuto'),
+      hasPartial:chk('hasPartial'),manualReserve:val('reserve')},
+    foldState:deepCopy(foldState)
+  };
+}
+function restoreState(obj){
+  if(!obj||typeof obj!=='object') return false;
+  const s=(obj.state&&typeof obj.state==='object')?obj.state:obj;
+  if(s.inv&&typeof s.inv==='object') inv=cloneInv(s.inv);
+  if(s.baseInv&&typeof s.baseInv==='object') baseInv=cloneInv(s.baseInv); else baseInv=null;
+  invLocked=!!s.invLocked;
+  if(Array.isArray(s.todayEntries)) todayEntries=deepCopy(s.todayEntries);
+  if(Array.isArray(s.manualEntries)) manualEntries=deepCopy(s.manualEntries);
+  if(Array.isArray(s.degenEntries)) degenEntries=deepCopy(s.degenEntries);
+  if(s.idleEnabled&&typeof s.idleEnabled==='object') idleEnabled=deepCopy(s.idleEnabled);
+  if(Array.isArray(s.idleAlertsGlobal)) idleAlertsGlobal=deepCopy(s.idleAlertsGlobal);
+  if(s.cellState&&typeof s.cellState==='object') cellState=deepCopy(s.cellState);
+  if(s.invPick&&typeof s.invPick==='object') invPick=deepCopy(s.invPick);
+  if(Array.isArray(s.mapCells)&&s.mapCells.length) mapCells=s.mapCells.map(normalizeMapCell);
+  if(s.brushMode==='partial'||s.brushMode==='full') brushMode=s.brushMode;
+  if(Number.isInteger(s.editPartialIdx)&&s.editPartialIdx>=0) editPartialIdx=s.editPartialIdx;
+  if(Number.isFinite(Number(s.manualReserveVal))) manualReserveVal=Math.min(80,Math.max(0,Math.floor(Number(s.manualReserveVal))));
+  const P=s.params||{};
+  const setVal=(id,v,def)=>{const e=document.getElementById(id);if(e&&v!==undefined&&v!==null)e.value=String(v);else if(e&&def!==undefined)e.value=String(def);};
+  const setChk=(id,v,def)=>{const e=document.getElementById(id);if(e)e.checked=typeof v==='boolean'?v:!!(def&&v===undefined);};
+  setVal('preset',P.preset,'zero'); setVal('pVal',P.p,0.5272); setVal('qVal',P.q,0.5556);
+  setVal('chunks',P.chunks,2); setVal('objective',P.objective,'gold');
+  setChk('openBorder',P.openBorder,true); setChk('keepChildren',P.keepChildren,true);
+  setChk('reserveAuto',P.reserveAuto,true); setChk('hasPartial',P.hasPartial,false);
+  if(P.manualReserve!==undefined&&P.manualReserve!==null) manualReserveVal=Math.min(80,Math.max(0,Math.floor(Number(P.manualReserve)||0)));
+  document.getElementById('reserve').value=String(manualReserveVal);
+  if(s.foldState&&typeof s.foldState==='object'){ foldState=deepCopy(s.foldState); try{localStorage.setItem(FOLD_KEY,JSON.stringify(foldState));}catch(e){} }
+  syncMapCells(); updateBrushButtons(); updateReserveHint();
+  return true;
+}
+// 按已保存的摆放原样重建展示方案（刷新/导入时不重排、不重映射采摘状态）
+function restorePlanFromBaseline(grids){
+  const N=chunkCount();
+  const p=Math.min(1,Math.max(0.01,Number(document.getElementById('pVal').value)||0.5272));
+  const q=Math.min(1,Math.max(0.01,Number(document.getElementById('qVal').value)||0.28));
+  const objective=document.getElementById('objective').value;
+  const openBorder=document.getElementById('openBorder').checked;
+  const keepChildren=document.getElementById('keepChildren').checked;
+  const work=cloneGrids(grids.slice(0,N));
+  while(work.length<N) work.push(Array.from({length:16},()=>Array(16).fill('.')));
+  const masks=Array.from({length:N},(_,i)=>chunkMask(i));
+  work.forEach((g,ci)=>{for(let r=0;r<16;r++)for(let c=0;c<16;c++) if(!masks[ci][r*16+c]) g[r][c]='.';});
+  const budSets=budSetsOf(work);
+  const speciesList=work.map(g=>[...new Set(g.flat().filter(t=>t!=='.').map(cellSp))]);
+  const sim=buildCombinedSim(work,openBorder,budSets,masks,keepChildren);
+  const ev=simulateCombined(sim,p,q,700);
+  const caps=parentCaps();
+  currentPlan={chunks:summarizeChunks(work,ev,budSets),speciesList,ev,score:planScore(ev,objective),
+    requests:[],reps:700,parentCap:caps[0],parentCaps:caps,keepChildren,mode:'restored',diff:null,idleAlerts:idleAlertsGlobal};
+  baseline=cloneGrids(work);
+  cleanCellState(work);
+  saveBaseline();
+  renderAll();
+}
 function saveBaseline(){
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify({savedAt:new Date().toISOString(),
-    grids:baseline,cellState,invPick,invLocked,baseInv,manualEntries,todayEntries,degenEntries,idleEnabled,idleAlertsGlobal,
-    mapCells,hasPartial:document.getElementById('hasPartial').checked,brushMode,
-    reserveAuto:document.getElementById('reserveAuto').checked,manualReserveVal})); }catch(e){}
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify({...snapshotState(),grids:baseline})); }catch(e){}
 }
 function loadBaseline(){
   try{
@@ -1771,21 +1842,7 @@ function loadBaseline(){
     if(!raw) return null;
     const obj=JSON.parse(raw);
     if(!obj||!Array.isArray(obj.grids)||!obj.grids.length) return null;
-    if(obj.cellState && typeof obj.cellState==='object') cellState=obj.cellState;
-    if(obj.invPick && typeof obj.invPick==='object') invPick=obj.invPick;
-    if(obj.baseInv && typeof obj.baseInv==='object') baseInv=obj.baseInv;
-    invLocked=!!obj.invLocked;
-    if(Array.isArray(obj.manualEntries)) manualEntries=obj.manualEntries;
-    if(Array.isArray(obj.todayEntries)) todayEntries=obj.todayEntries;
-    if(Array.isArray(obj.degenEntries)) degenEntries=obj.degenEntries;
-    if(obj.idleEnabled && typeof obj.idleEnabled==='object') idleEnabled=obj.idleEnabled;
-    if(Array.isArray(obj.idleAlertsGlobal)) idleAlertsGlobal=obj.idleAlertsGlobal;
-    if(Array.isArray(obj.mapCells) && obj.mapCells.length) mapCells=obj.mapCells.map(normalizeMapCell);
-    document.getElementById('hasPartial').checked=!!obj.hasPartial;
-    if(obj.brushMode==='partial'||obj.brushMode==='full') brushMode=obj.brushMode;
-    if(typeof obj.reserveAuto==='boolean') document.getElementById('reserveAuto').checked=obj.reserveAuto;
-    if(Number.isFinite(Number(obj.manualReserveVal))) manualReserveVal=Math.min(80,Math.max(0,Math.floor(Number(obj.manualReserveVal))));
-    if(!document.getElementById('reserveAuto').checked) document.getElementById('reserve').value=String(manualReserveVal);
+    restoreState(obj);
     return obj.grids.filter(g=>Array.isArray(g)&&g.length===16&&g.every(r=>Array.isArray(r)&&r.length===16));
   }catch(e){ return null; }
 }
@@ -1996,7 +2053,7 @@ function onMapClick(mr,mc){
   renderMap(); recalc();
 }
 function initMapEvents(){
-  document.getElementById('brushFull').addEventListener('click',()=>{brushMode='full';updateBrushButtons();renderMap();});
+  document.getElementById('brushFull').addEventListener('click',()=>{brushMode='full';updateBrushButtons();renderMap();saveBaseline();});
   document.getElementById('brushPartial').addEventListener('click',()=>{
     document.getElementById('hasPartial').checked=true;
     brushMode='partial'; updateBrushButtons();
@@ -2004,7 +2061,7 @@ function initMapEvents(){
       const last=mapCells.length-1; mapCells[last].type='partial'; editPartialIdx=last;
       recalc();
     }
-    renderMap();
+    renderMap(); saveBaseline();
   });
   document.getElementById('hasPartial').addEventListener('change',e=>{
     if(e.target.checked){
@@ -2026,7 +2083,7 @@ function initMapEvents(){
     const el=e.target.closest('.map-cell'); if(!el) return;
     onMapClick(Number(el.dataset.mr),Number(el.dataset.mc));
   });
-  document.getElementById('partialSel').addEventListener('change',e=>{editPartialIdx=Number(e.target.value);renderMap();});
+  document.getElementById('partialSel').addEventListener('change',e=>{editPartialIdx=Number(e.target.value);renderMap();saveBaseline();});
   document.getElementById('partialLoad').addEventListener('change',e=>{
     const c=mapCells[editPartialIdx]; if(!c) return;
     c.loadCap=Math.max(0,Math.min(LOAD_CAP,Math.floor(Number(e.target.value)||0)));
@@ -2565,10 +2622,14 @@ function renderAll(){
 function recalc(){ freshReplan(); }
 
 /* ---------- 模块折叠 ---------- */
-const FOLD_KEY='petit_planet_flower_fold_v1';
-let foldState={};
+function applyFoldState(){
+  document.querySelectorAll('section.card').forEach((sec,i)=>{
+    const key=sec.dataset.foldKey||(sec.id||('sec'+i));
+    sec.classList.toggle('collapsed',!!foldState[key]);
+  });
+}
 function initFolds(){
-  try{ foldState=JSON.parse(localStorage.getItem(FOLD_KEY)||'{}')||{}; }catch(e){ foldState={}; }
+  if(!Object.keys(foldState).length){ try{ foldState=JSON.parse(localStorage.getItem(FOLD_KEY)||'{}')||{}; }catch(e){ foldState={}; } }
   document.querySelectorAll('section.card').forEach((sec,i)=>{
     const key=sec.id||('sec'+i);
     sec.dataset.foldKey=key;
@@ -2694,39 +2755,51 @@ document.getElementById('importFile').addEventListener('change',e=>{
   rd.onload=()=>{
     try{
       const obj=JSON.parse(rd.result);
-      if(!obj.chunks||!Array.isArray(obj.chunks)) throw new Error('缺少 chunks');
-      const grids=obj.chunks.map(c=>{
-        if(Array.isArray(c.grid)&&c.grid.every(r=>typeof r==='string')){
-          return c.grid.map(line=>line.trim().split(/\s+/));
-        }
+      if(!obj||typeof obj!=='object') throw new Error('JSON 内容无效');
+      let grids=null;
+      if(Array.isArray(obj.grids)&&obj.grids.length) grids=obj.grids;
+      else if(Array.isArray(obj.chunks)&&obj.chunks.length) grids=obj.chunks.map(c=>{
+        if(Array.isArray(c.grid)&&c.grid.every(r=>typeof r==='string')) return c.grid.map(line=>line.trim().split(/\s+/));
         return c.grid;
       });
-      if(!grids.length || !grids.every(g=>g.length===16&&g.every(r=>Array.isArray(r)&&r.length===16))) throw new Error('网格尺寸不对');
-      baseline=grids;
-      cellState = (obj.cellState && typeof obj.cellState==='object') ? obj.cellState : {};
-      invPick = (obj.invPick && typeof obj.invPick==='object') ? obj.invPick : {};
-      invLocked=!!obj.inventoryLocked;
-      baseInv = (obj.initialInventory && typeof obj.initialInventory==='object') ? obj.initialInventory : null;
-      if(Array.isArray(obj.manualAdjustments)) manualEntries=obj.manualAdjustments;
-      if(Array.isArray(obj.todayNewFlowers)) todayEntries=obj.todayNewFlowers;
-      idleEnabled = (obj.idleEnabled && typeof obj.idleEnabled==='object') ? obj.idleEnabled : {};
-      idleAlertsGlobal = Array.isArray(obj.idleAlerts) ? obj.idleAlerts : [];
-      document.getElementById('chunks').value=String(Math.min(8,grids.length));
-      if(Array.isArray(obj.chunkLayout) && obj.chunkLayout.length){
-        mapCells=obj.chunkLayout.map(x=>{
-          const mr=(Number(x.mapRow)||1)-1, mc=(Number(x.mapCol)||1)-1;
-          const c=makeMapCell(mr,mc,x.type==='partial'?'partial':'full');
-          if(x.type==='partial'){
-            c.loadCap=Math.max(0,Math.min(LOAD_CAP,Math.floor(Number(x.loadCap)||0)));
-            if(typeof x.mask==='string' && x.mask.length===256) c.mask=x.mask.split('').map(ch=>ch==='1'?1:0);
-          }
-          return c;
-        });
-        document.getElementById('hasPartial').checked=mapCells.some(c=>c.type==='partial');
+      if(!grids||!grids.length||!grids.every(g=>g.length===16&&g.every(r=>Array.isArray(r)&&r.length===16)))
+        throw new Error('缺少有效的 16×16 网格（grids / chunks）');
+      // 兼容旧版方案 JSON 的字段名
+      const legacy={...obj};
+      if(!obj.state){
+        if(obj.invLocked===undefined&&obj.inventoryLocked!==undefined) legacy.invLocked=obj.inventoryLocked;
+        if(obj.baseInv===undefined&&obj.initialInventory&&typeof obj.initialInventory==='object') legacy.baseInv=obj.initialInventory;
+        if(obj.manualEntries===undefined&&Array.isArray(obj.manualAdjustments)) legacy.manualEntries=obj.manualAdjustments;
+        if(obj.todayEntries===undefined&&Array.isArray(obj.todayNewFlowers)) legacy.todayEntries=obj.todayNewFlowers;
+        if(Array.isArray(obj.degenEntries)) legacy.degenEntries=obj.degenEntries;
+        if(obj.idleAlertsGlobal===undefined&&Array.isArray(obj.idleAlerts)) legacy.idleAlertsGlobal=obj.idleAlerts;
+        const P={...(obj.params||{})};
+        if(obj.meta){
+          if(P.p===undefined&&obj.meta.p!==undefined) P.p=obj.meta.p;
+          if(P.q===undefined&&obj.meta.q!==undefined) P.q=obj.meta.q;
+          if(P.reserveAuto===undefined&&obj.meta.reserveAuto!==undefined) P.reserveAuto=obj.meta.reserveAuto;
+        }
+        if(!obj.mapCells&&Array.isArray(obj.chunkLayout)&&obj.chunkLayout.length){
+          legacy.mapCells=obj.chunkLayout.map(x=>{
+            const mr=(Number(x.mapRow)||1)-1, mc=(Number(x.mapCol)||1)-1;
+            const c=makeMapCell(mr,mc,x.type==='partial'?'partial':'full');
+            if(x.type==='partial'){
+              c.loadCap=Math.max(0,Math.min(LOAD_CAP,Math.floor(Number(x.loadCap)||0)));
+              if(typeof x.mask==='string'&&x.mask.length===256) c.mask=x.mask.split('').map(ch=>ch==='1'?1:0);
+            }
+            return c;
+          });
+          if(P.hasPartial===undefined) P.hasPartial=legacy.mapCells.some(c=>c.type==='partial');
+        }
+        legacy.params=P;
       }
-      syncMapCells(); renderMap(); updateBrushButtons();
+      restoreState(legacy);
+      baseline=deepCopy(grids);
+      document.getElementById('chunks').value=String(Math.min(8,grids.length));
+      syncMapCells(); renderMap(); applyFoldState();
       diffInfo=null; buildInvTable(); renderTodayEntries(); renderAdjustEntries(); renderDegEntries();
-      saveBaseline(); minimalUpdate();
+      restorePlanFromBaseline(grids);
+      alert(`导入成功：已原样还原 ${grids.length} 块摆放、库存、录入条目、采摘状态、地图与参数`);
     }catch(err){ alert('导入失败：'+err.message); }
     e.target.value='';
   };
@@ -2738,7 +2811,10 @@ document.getElementById('copyGrid').addEventListener('click',async()=>{
 });
 document.getElementById('exportJson').addEventListener('click',()=>{
   if(!currentPlan)return;
-  const out={meta:{loadPerFlower:LOAD_PER_FLOWER,loadCap:LOAD_CAP,maxFlowersPerChunk:MAX_FLOWERS,
+  const out={format:'星布谷地花田完整数据',schemaVersion:SCHEMA_VERSION,exportedAt:new Date().toISOString(),
+    ...snapshotState(),
+    grids:baseline,
+    meta:{loadPerFlower:LOAD_PER_FLOWER,loadCap:LOAD_CAP,maxFlowersPerChunk:MAX_FLOWERS,
       caps:{blue:10,purple:8,gold:6},p:Number(document.getElementById('pVal').value),
       q:Number(document.getElementById('qVal').value),parentCap:currentPlan.parentCap,parentCaps:currentPlan.parentCaps,
       reserveAuto:document.getElementById('reserveAuto').checked,
@@ -2765,7 +2841,9 @@ document.getElementById('exportJson').addEventListener('click',()=>{
       grid:c.grid.map(r=>r.join(' '))}))};
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));
-  a.download='星布谷地花田摆放方案.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  const d=new Date(), pad=n=>String(n).padStart(2,'0');
+  a.download=`星布谷地花田完整数据_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 });
 document.getElementById('printPlan').addEventListener('click',()=>window.print());
 
@@ -2773,16 +2851,17 @@ inv=defaultInv();
 fillNewSp();
 fillAdjSp();
 fillDegSp();
+const restoredGrids=loadBaseline();   // 先恢复完整状态（含库存、参数、地图、条目、折叠态）
+initFolds();
+initMapEvents();
 buildInvTable();
 renderTodayEntries();
 renderAdjustEntries();
 renderDegEntries();
-initFolds();
-initMapEvents();
 updateReserveHint();
-baseline=loadBaseline();
 syncMapCells(); updateBrushButtons(); renderMap();
-recalc();
+if(restoredGrids&&restoredGrids.length) restorePlanFromBaseline(restoredGrids);
+else recalc();
 </script>
 </body>
 </html>
