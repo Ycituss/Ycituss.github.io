@@ -593,6 +593,29 @@ function getState(ci,r,c){
 }
 function getInvPick(k){ return invPick[k] || {picks:0,buds:0,pickedToday:0,degraded:0}; }
 function cloneInv(o){ const r={}; for(const [k,v] of Object.entries(o||{})) r[k]=v; return r; }
+// JSON 不支持 Infinity：导出时编码为字符串，读回时还原；旧文件里被序列化成 null 的常驻白花也一并修复
+const INF_MARK='__INFINITY__';
+function encodeInv(o){
+  const r={};
+  for(const [k,v] of Object.entries(o||{})){
+    if(v===Infinity||v===INF_MARK||v==='Infinity') r[k]=INF_MARK;
+    else { const n=Number(v); r[k]=Number.isFinite(n)?Math.max(0,Math.floor(n)):0; }
+  }
+  return r;
+}
+function decodeInv(o,withDefault){
+  const def=withDefault?defaultInv():{};
+  const r={...def};
+  for(const [k,v] of Object.entries(o||{})){
+    if(v===INF_MARK||v==='Infinity'||v===Infinity){ r[k]=Infinity; continue; }
+    if(v===null||v===undefined||v===''){ r[k]=(def[k]===Infinity)?Infinity:0; continue; }
+    const n=Number(v);
+    r[k]=Number.isFinite(n)?Math.max(0,Math.floor(n)):0;
+  }
+  return r;
+}
+function invTotal(o){ return Object.values(o||{}).reduce((a,v)=>a+(v===Infinity?0:(Number(v)||0)),0); }
+let lastRestoreNote='';
 function invBuds(k){
   const qty=inv[k]===Infinity?999:Math.max(0,inv[k]||0);
   return Math.min(qty, Math.max(0,getInvPick(k).buds||0));
@@ -1768,7 +1791,7 @@ function snapshotState(){
   const chk=id=>{const e=document.getElementById(id);return e?!!e.checked:undefined;};
   return {
     version:SCHEMA_VERSION, savedAt:new Date().toISOString(),
-    inv:cloneInv(inv), baseInv:baseInv?cloneInv(baseInv):null, invLocked:!!invLocked,
+    inv:encodeInv(inv), baseInv:baseInv?encodeInv(baseInv):null, invLocked:!!invLocked,
     todayEntries:deepCopy(todayEntries), manualEntries:deepCopy(manualEntries), degenEntries:deepCopy(degenEntries),
     idleEnabled:deepCopy(idleEnabled), idleAlertsGlobal:deepCopy(idleAlertsGlobal),
     cellState:deepCopy(cellState), invPick:deepCopy(invPick),
@@ -1782,9 +1805,14 @@ function snapshotState(){
 function restoreState(obj){
   if(!obj||typeof obj!=='object') return false;
   const s=(obj.state&&typeof obj.state==='object')?obj.state:obj;
-  if(s.inv&&typeof s.inv==='object') inv=cloneInv(s.inv);
-  if(s.baseInv&&typeof s.baseInv==='object') baseInv=cloneInv(s.baseInv); else baseInv=null;
+  lastRestoreNote='';
+  if(s.inv&&typeof s.inv==='object') inv=decodeInv(s.inv,true);
+  if(s.baseInv&&typeof s.baseInv==='object') baseInv=decodeInv(s.baseInv,true); else baseInv=null;
   invLocked=!!s.invLocked;
+  if(invTotal(inv)===0 && baseInv && invTotal(baseInv)>0){
+    inv=decodeInv(baseInv,true);
+    lastRestoreNote='当前库存为空，已自动从锁定初始库存恢复';
+  }
   if(Array.isArray(s.todayEntries)) todayEntries=deepCopy(s.todayEntries);
   if(Array.isArray(s.manualEntries)) manualEntries=deepCopy(s.manualEntries);
   if(Array.isArray(s.degenEntries)) degenEntries=deepCopy(s.degenEntries);
@@ -2795,11 +2823,18 @@ document.getElementById('importFile').addEventListener('change',e=>{
       }
       restoreState(legacy);
       baseline=deepCopy(grids);
+      if(invTotal(inv)===0){
+        const fromGrid=usedInGrids(grids);
+        if(invTotal(fromGrid)>0){
+          inv=decodeInv({...defaultInv(),...fromGrid},true);
+          lastRestoreNote=(lastRestoreNote?lastRestoreNote+'；':'')+'已从摆放网格反推库存';
+        }
+      }
       document.getElementById('chunks').value=String(Math.min(8,grids.length));
       syncMapCells(); renderMap(); applyFoldState();
       diffInfo=null; buildInvTable(); renderTodayEntries(); renderAdjustEntries(); renderDegEntries();
       restorePlanFromBaseline(grids);
-      alert(`导入成功：已原样还原 ${grids.length} 块摆放、库存、录入条目、采摘状态、地图与参数`);
+      alert(`导入成功：已原样还原 ${grids.length} 块摆放、库存、录入条目、采摘状态、地图与参数`+(lastRestoreNote?`\n注意：${lastRestoreNote}`:''));
     }catch(err){ alert('导入失败：'+err.message); }
     e.target.value='';
   };
@@ -2825,7 +2860,7 @@ document.getElementById('exportJson').addEventListener('click',()=>{
     expected:currentPlan.ev,
     cellState:cellState,
     invPick:invPick,
-    initialInventory:baseInv,inventoryLocked:invLocked,
+    initialInventory:baseInv?encodeInv(baseInv):null,inventoryLocked:invLocked,
     manualAdjustments:manualEntries,todayNewFlowers:todayEntries,
     idleEnabled:idleEnabled,idleAlerts:idleAlertsGlobal,
     chunkLayout:Array.from({length:chunkCount()},(_,i)=>{const c=mapCellOf(i);return {chunk:i+1,mapRow:c.mr+1,mapCol:c.mc+1,type:c.type,
