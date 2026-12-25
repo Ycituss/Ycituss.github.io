@@ -220,8 +220,11 @@ input[type=file]{display:none}
         <span class="sub" id="chunksHint">在下方「区块相对位置」模块点格子确定位置</span>
       </label>
       <label class="field">每区块给新花预留负载（朵）
-        <input type="number" id="reserve" min="0" max="80" step="1" value="24">
-        <span class="sub" id="reserveHint">亲本上限 133 − 24 = 109 朵/块</span>
+        <span class="row" style="gap:6px;align-items:center;font-weight:500">
+          <input type="checkbox" id="reserveAuto" checked style="width:auto"><span>自动（随花朵数 / 区块数 / 概率变化）</span>
+        </span>
+        <input type="number" id="reserve" min="0" max="80" step="1" value="24" readonly>
+        <span class="sub" id="reserveHint"></span>
       </label>
       <label class="field">优化目标
         <select id="objective">
@@ -244,7 +247,8 @@ input[type=file]{display:none}
     </div>
     <div class="note">
       <b>关于 0 次好友浇水：</b>仓库中 0 次浇水只有 3 条地块品质记录、共 9 株子代（5 株新色，q≈55.6%），样本很小，没有独立的生花率 p 估计。这里 p 沿用满浇模型的 52.72%，q 默认用 0 浇水观测值；建议用「保守下限」对照看最坏情况。<br>
-      <b>关于负载：</b>区块里<b>亲本 + 当日新长出的花</b>每朵都算 75 负载，合计不得超过 10000（即 133 朵）。模拟时每块按「133 − 亲本数」限制新花落点；若你当天会把新花移走/采收，可取消「新花留田」。
+      <b>关于负载：</b>区块里<b>亲本 + 当日新长出的花</b>每朵都算 75 负载，合计不得超过 10000（即 133 朵）。模拟时每块按「133 − 亲本数」限制新花落点；若你当天会把新花移走/采收，可取消「新花留田」。<br>
+      <b>关于预留负载：</b>默认「自动」会按当前有效花朵数、区块容量、生花率 p / 新色率 q 估算当日新花（受蓝10+紫8+金6=24 朵上限截断），留约 1.25 倍余量后按各块容量比例分摊；花朵数、区块数、概率或不完整区块负载变化时会实时重算。取消勾选「自动」即可手动固定每块预留量。
     </div>
   </section>
 
@@ -1394,7 +1398,7 @@ function generatePlan(p,q,maxChunks,objective,openBorder,keepChildren,parentCaps
   const avail={};
   for(const [k,v] of Object.entries(eff)) avail[k]= v===Infinity?Infinity:Math.max(0,v-(used[k]||0));
   const {requests}=allocatePairs(p,q,objective==='gold'?'goldFirst':'balanced',avail,null);
-  const caps=Array.isArray(parentCaps)?parentCaps.slice(0,maxChunks):Array(maxChunks).fill(parentCaps??(MAX_FLOWERS-Math.max(0,Number(document.getElementById('reserve').value)||0)));
+  const caps=Array.isArray(parentCaps)?parentCaps.slice(0,maxChunks):Array.from({length:maxChunks},(_,i)=>chunkParentCap(i));
   const masks=Array.from({length:maxChunks},(_,i)=>chunkMask(i));
   let best=null;
   for(const airy of [false,true]){
@@ -1405,7 +1409,7 @@ function generatePlan(p,q,maxChunks,objective,openBorder,keepChildren,parentCaps
     const sim=buildCombinedSim(grids,openBorder,budSets,masks,keepChildren);
     const ev=simulateCombined(sim,p,q,reps);
     const score=planScore(ev,objective);
-    const cand={chunks:summarizeChunks(grids,ev,budSets),speciesList,ev,score,airy,requests,reps,parentCap:caps[0]};
+    const cand={chunks:summarizeChunks(grids,ev,budSets),speciesList,ev,score,airy,requests,reps,parentCap:caps[0],parentCaps:caps};
     if(!best||score>best.score) best=cand;
   }
   return best;
@@ -1758,7 +1762,8 @@ function freshReplan(){
 function saveBaseline(){
   try{ localStorage.setItem(STORE_KEY, JSON.stringify({savedAt:new Date().toISOString(),
     grids:baseline,cellState,invPick,invLocked,baseInv,manualEntries,todayEntries,degenEntries,idleEnabled,idleAlertsGlobal,
-    mapCells,hasPartial:document.getElementById('hasPartial').checked,brushMode})); }catch(e){}
+    mapCells,hasPartial:document.getElementById('hasPartial').checked,brushMode,
+    reserveAuto:document.getElementById('reserveAuto').checked,manualReserveVal})); }catch(e){}
 }
 function loadBaseline(){
   try{
@@ -1778,6 +1783,9 @@ function loadBaseline(){
     if(Array.isArray(obj.mapCells) && obj.mapCells.length) mapCells=obj.mapCells.map(normalizeMapCell);
     document.getElementById('hasPartial').checked=!!obj.hasPartial;
     if(obj.brushMode==='partial'||obj.brushMode==='full') brushMode=obj.brushMode;
+    if(typeof obj.reserveAuto==='boolean') document.getElementById('reserveAuto').checked=obj.reserveAuto;
+    if(Number.isFinite(Number(obj.manualReserveVal))) manualReserveVal=Math.min(80,Math.max(0,Math.floor(Number(obj.manualReserveVal))));
+    if(!document.getElementById('reserveAuto').checked) document.getElementById('reserve').value=String(manualReserveVal);
     return obj.grids.filter(g=>Array.isArray(g)&&g.length===16&&g.every(r=>Array.isArray(r)&&r.length===16));
   }catch(e){ return null; }
 }
@@ -1845,7 +1853,41 @@ function chunkUsableCells(ci){
 function chunkFlowerCap(ci){
   return Math.max(0,Math.min(MAX_FLOWERS, Math.floor(chunkLoadCap(ci)/LOAD_PER_FLOWER), chunkUsableCells(ci)));
 }
+let manualReserveVal=24;
+function totalNonBudFlowers(){
+  let s=0;
+  for(const v of Object.values(nonBudInv())){
+    if(v===Infinity) return Infinity;
+    s+=v;
+  }
+  return s;
+}
+// 自动预留：按有效花朵数、区块容量与 p/q 估算当日新花，再按各块容量比例分摊
+function autoReserveTargets(){
+  const N=chunkCount();
+  const caps=Array.from({length:N},(_,i)=>chunkFlowerCap(i));
+  const sumF=caps.reduce((a,b)=>a+b,0);
+  const p=Math.min(1,Math.max(0.01,Number(document.getElementById('pVal').value)||0.5272));
+  const q=Math.min(1,Math.max(0.01,Number(document.getElementById('qVal').value)||0.28));
+  const keep=document.getElementById('keepChildren').checked;
+  if(!keep || sumF<=0) return {targets:Array(N).fill(0),E:0,total:0,caps};
+  const P=totalNonBudFlowers();
+  const pairs=Math.min(Math.floor(P/2),Math.floor(sumF/2));
+  const E=Math.min(24,pairs*p*q);   // 蓝10+紫8+金6 = 每日 24 朵新色上限
+  const total=Math.max(0,Math.min(sumF-2*N,Math.ceil(E*1.25)));
+  const targets=caps.map(f=>{
+    if(f<=2) return 0;
+    const raw=Math.round(total*f/sumF);
+    return Math.max(Math.min(2,f-2),Math.min(80,f-2,raw));
+  });
+  return {targets,E,total,caps};
+}
 function chunkReserve(ci){
+  const autoEl=document.getElementById('reserveAuto');
+  if(autoEl && autoEl.checked){
+    const {targets}=autoReserveTargets();
+    return targets[ci] ?? targets[0] ?? 0;
+  }
   const r=Math.min(80,Math.max(0,Math.floor(Number(document.getElementById('reserve').value)||0)));
   return Math.min(r, Math.max(0, chunkFlowerCap(ci)-2));
 }
@@ -2510,6 +2552,7 @@ function renderIdle(){
 }
 function renderAll(){
   if(!currentPlan) return;
+  updateReserveHint();
   renderMap();
   renderDiff();
   renderKPI(currentPlan,Number(document.getElementById('pVal').value),Number(document.getElementById('qVal').value));
@@ -2563,10 +2606,33 @@ document.getElementById('preset').addEventListener('change',e=>{
     recalc();
   });
 });
-document.getElementById('reserve').addEventListener('change',()=>{updateReserveHint();recalc();});
+document.getElementById('reserveAuto').addEventListener('change',e=>{
+  const input=document.getElementById('reserve');
+  input.value=String(e.target.checked?(autoReserveTargets().targets[0]||0):manualReserveVal);
+  updateReserveHint(); saveBaseline(); recalc();
+});
+document.getElementById('reserve').addEventListener('change',()=>{
+  manualReserveVal=Math.min(80,Math.max(0,Math.floor(Number(document.getElementById('reserve').value)||0)));
+  updateReserveHint(); saveBaseline(); recalc();
+});
 function updateReserveHint(){
-  const r=Math.min(80,Math.max(0,Math.floor(Number(document.getElementById('reserve').value)||0)));
-  document.getElementById('reserveHint').textContent=`亲本上限 ${MAX_FLOWERS} − ${r} = ${Math.max(2,MAX_FLOWERS-r)} 朵/块`;
+  const autoEl=document.getElementById('reserveAuto');
+  const input=document.getElementById('reserve');
+  const hint=document.getElementById('reserveHint');
+  if(autoEl.checked){
+    const {targets,E,total,caps}=autoReserveTargets();
+    const r0=targets[0]||0;
+    input.value=String(r0);
+    input.readOnly=true;
+    const P=totalNonBudFlowers();
+    const pStr=P===Infinity?'常驻白花充足':`有效花朵 ${P} 朵`;
+    hint.innerHTML=`自动 · ${pStr} / ${caps.length} 块 → 预计新花 ${E.toFixed(1)} 朵，共预留 ${total} 朵`+
+      (targets.length>1?`（各块 ${targets.join('/')}）`:'')+`；完整块亲本上限 ${caps[0]}−${r0}=${Math.max(0,caps[0]-r0)}`;
+  } else {
+    input.readOnly=false;
+    const r=Math.min(80,Math.max(0,Math.floor(Number(input.value)||0)));
+    hint.textContent=`手动 · 亲本上限 ${MAX_FLOWERS} − ${r} = ${Math.max(2,MAX_FLOWERS-r)} 朵/块（不完整区块按自身容量折算）`;
+  }
 }
 document.getElementById('calc').addEventListener('click',recalc);
 function resetInventory(v){
@@ -2675,6 +2741,8 @@ document.getElementById('exportJson').addEventListener('click',()=>{
   const out={meta:{loadPerFlower:LOAD_PER_FLOWER,loadCap:LOAD_CAP,maxFlowersPerChunk:MAX_FLOWERS,
       caps:{blue:10,purple:8,gold:6},p:Number(document.getElementById('pVal').value),
       q:Number(document.getElementById('qVal').value),parentCap:currentPlan.parentCap,parentCaps:currentPlan.parentCaps,
+      reserveAuto:document.getElementById('reserveAuto').checked,
+      reservePerChunk:Array.from({length:chunkCount()},(_,i)=>chunkReserve(i)),
       keepChildren:currentPlan.keepChildren,
       pickLimit:{blue:7,purple:6,gold:5},
       cellFormat:'花种:花色代码，空格分隔，. 表示留空'},
