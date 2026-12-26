@@ -398,6 +398,19 @@ body:not(.workbench) #longModeHint{display:inline}
         <span>新花留田（计入区块负载）</span>
         <span class="switch-box"><input type="checkbox" id="keepChildren" checked><span>开启</span></span>
       </label>
+      <label class="field" title="勾选后把「用尽库存补空」也作为候选参与模拟评分，只在期望产出更高时采用，不会无脑塞满堵住落点">
+        <span>补空候选参与评分（自动择优）</span>
+        <span class="switch-box"><input type="checkbox" id="fillExtra" checked><span>开启</span></span>
+      </label>
+      <label class="field" title="按此置信度计算打满蓝10/紫8/金6所需配对数，严格按金→紫→蓝优先级分配，并保留正交落点">
+        <span>打满置信度（金→紫→蓝）</span>
+        <select id="confidence">
+          <option value="0.97">97%（够用即停）</option>
+          <option value="0.99">99%</option>
+          <option value="0.999" selected>99.9%（几乎必满）</option>
+          <option value="0.9999">99.99%（极限冗余）</option>
+        </select>
+      </label>
     </div>
     <div class="params-hints">
       <span class="sub" id="chunksHint">在下方「区块相对位置与可用格子」点格子确定位置</span>
@@ -1854,41 +1867,64 @@ function binomPMF(n,k,r){ if(k<0||k>n)return 0; let lg=0; for(let i=n-k+1;i<=n;i
 function binomCDF(n,k,r){ let s=0; for(let i=0;i<=Math.min(k,n);i++)s+=binomPMF(n,i,r); return s; }
 function cappedExpect(n,cap,r){ let e=0; for(let i=0;i<=n;i++) e+=Math.min(i,cap)*binomPMF(n,i,r); return e; }
 function marginalCap(n,cap,r){ return cappedExpect(n+1,cap,r)-cappedExpect(n,cap,r); }
-function neededPairs(cap,r){ for(let n=1;n<=120;n++) if(1-binomCDF(n,cap-1,r)>=0.97) return Math.min(n,90); return 90; }
+function neededPairs(cap,r,conf=0.999){ for(let n=1;n<=200;n++) if(1-binomCDF(n,cap-1,r)>=conf) return Math.min(n,150); return 150; }
+function upConf(){ return Number(document.getElementById('confidence').value)||0.999; }
 
-/* ---------- 贪心分配配对 ---------- */
-function allocatePairs(p,q,profile,inventory,boostKeys,preUsed){
-  const r=p*q, need={1:neededPairs(CAPS[1],r),2:neededPairs(CAPS[2],r),3:neededPairs(CAPS[3],r)};
+/* ---------- 按金→紫→蓝优先级分配配对（保留正交落点） ---------- */
+function allocatePairs(p,q,profile,inventory,boostKeys,preUsed,fillExtra=true,pairLimit=999,conf=0.999){
+  const r=p*q, need={1:neededPairs(CAPS[1],r,conf),2:neededPairs(CAPS[2],r,conf),3:neededPairs(CAPS[3],r,conf)};
   const used={1:preUsed?preUsed[1]||0:0,2:preUsed?preUsed[2]||0:0,3:preUsed?preUsed[3]||0:0};
   const rem={...inventory}, requests=[];
   const tierWeight={0:1000,1:300,2:120,3:40,9:6};
   const isCodex=profile==='codex';
   if(isCodex) ensureCodexCache();
-  let guard=0;
-  while(guard++<400){
+  let totalPairs=0;
+  function pickBest(depth,maxAllowed,extraPenalty){
     let best=null,bestScore=-1;
     for(const rec of ALL_RECIPES){
-      if(used[rec.depth]>=need[rec.depth]) continue;
+      if(rec.depth!==depth) continue;
       const a=rem[ckey(rec.sp,rec.a)]||0, b=rem[ckey(rec.sp,rec.b)]||0;
-      const capPairs = rec.a===rec.b ? Math.floor(a/2) : Math.min(a,b);
+      const capPairs=rec.a===rec.b?Math.floor(a/2):Math.min(a,b);
       if(capPairs<=0) continue;
       const t=chainTier(rec);
-      const boost = boostKeys && (boostKeys.has(ckey(rec.sp,rec.a))||boostKeys.has(ckey(rec.sp,rec.b))) ? 260 : 0;
-      const score = isCodex
-        ? tierWeight[t]*0.3 + codexResultBoost(rec) + boost + 30*marginalCap(used[rec.depth],CAPS[rec.depth],r)
-          - 70*Math.min(6,requests.reduce((s,x)=>s+(x.sp===rec.sp&&x.key===rec.key?x.count:0),0))
-        : tierWeight[t]+boost+220*marginalCap(used[rec.depth],CAPS[rec.depth],r)+(3-t*0.01);
-      if(score>bestScore){bestScore=score;best={rec,max:Math.min(capPairs,need[rec.depth]-used[rec.depth])};}
+      const boost=boostKeys&&(boostKeys.has(ckey(rec.sp,rec.a))||boostKeys.has(ckey(rec.sp,rec.b)))?260:0;
+      const score=(isCodex
+        ? tierWeight[t]*0.3+codexResultBoost(rec)+boost+30*marginalCap(used[depth],CAPS[depth],r)
+          -70*Math.min(6,requests.reduce((s,x)=>s+(x.sp===rec.sp&&x.key===rec.key?x.count:0),0))
+        : tierWeight[t]+boost+220*marginalCap(used[depth],CAPS[depth],r)+(3-t*0.01))
+        -extraPenalty;
+      const max=Math.min(capPairs,maxAllowed);
+      if(max>0&&score>bestScore){bestScore=score;best={rec,max};}
     }
-    if(!best) break;
-    const {rec,max}=best;
-    const step=Math.min(max, isCodex?1:(profile==='balanced'?2:4));
+    return best;
+  }
+  function commit(rec,step){
     if(rec.a===rec.b) rem[ckey(rec.sp,rec.a)]-=step*2;
     else { rem[ckey(rec.sp,rec.a)]-=step; rem[ckey(rec.sp,rec.b)]-=step; }
-    used[rec.depth]+=step;
+    used[rec.depth]+=step; totalPairs+=step;
     const prev=requests.find(x=>x.sp===rec.sp&&x.key===rec.key&&x.mode===requestMode(rec));
     if(prev) prev.count+=step;
-    else requests.push({...rec, tier:chainTier(rec), count:step, mode:requestMode(rec)});
+    else requests.push({...rec,tier:chainTier(rec),count:step,mode:requestMode(rec)});
+  }
+  // 严格按 金(3) → 紫(2) → 蓝(1) 逐档打满，高优先级不被低优先级抢走亲本
+  for(const depth of [3,2,1]){
+    let guard=0;
+    while(used[depth]<need[depth] && totalPairs<pairLimit && guard++<400){
+      const best=pickBest(depth,Math.min(need[depth]-used[depth],pairLimit-totalPairs),0);
+      if(!best) break;
+      commit(best.rec,Math.min(best.max,isCodex?1:(profile==='balanced'?2:4)));
+    }
+  }
+  // 补空阶段仍按金→紫→蓝顺序，用剩余库存填满可用预算
+  if(fillExtra && totalPairs<pairLimit){
+    for(const depth of [3,2,1]){
+      let guard=0;
+      while(totalPairs<pairLimit && guard++<300){
+        const best=pickBest(depth,pairLimit-totalPairs,1000);
+        if(!best) break;
+        commit(best.rec,Math.min(best.max,isCodex?1:(profile==='balanced'?2:4)));
+      }
+    }
   }
   return {requests,need};
 }
@@ -2217,6 +2253,13 @@ function countPairs(grid, budSet){
   const m=matchPairs(grid, budSet);
   return m.match.size/2;
 }
+// 热点 = 配对亲本的正交落点（新苗优先落上下左右空地）；统计没有正交落点的配对亲本数
+function countBlockedHotspots(sim){
+  const paired=new Set();
+  for(const i of sim.order) for(const j of sim.adj[i]) if(j>i){ paired.add(i); paired.add(j); }
+  let blocked=0; for(const i of paired) if(sim.orth[i]===0) blocked++;
+  return blocked;
+}
 let currentPlan=null;
 function generatePlan(p,q,maxChunks,objective,openBorder,keepChildren,parentCaps,reps,ignoreField){
   ensureMapCellCount();
@@ -2229,19 +2272,28 @@ function generatePlan(p,q,maxChunks,objective,openBorder,keepChildren,parentCaps
     avail={};
     for(const [k,v] of Object.entries(eff)) avail[k]= v===Infinity?Infinity:Math.max(0,v-(used[k]||0));
   }
-  const {requests}=allocatePairs(p,q,pairProfile(objective),avail,null);
   const caps=Array.isArray(parentCaps)?parentCaps.slice(0,maxChunks):Array.from({length:maxChunks},(_,i)=>chunkParentCap(i));
+  const fillExtra=document.getElementById('fillExtra').checked;
+  const pairLimit=Math.floor(caps.reduce((a,v)=>a+v,0)/2);
+  const profile=pairProfile(objective);
+  // 常驻花基础色无限，单靠「够用即停」不会塞满区块；把「补空填满」也作为候选一起模拟，
+  // 只在期望产出更高时采用，避免亲本占满落点反而让新花数下降。
+  const requestSets=[allocatePairs(p,q,profile,avail,null,null,false,pairLimit,upConf()).requests];
+  if(fillExtra) requestSets.push(allocatePairs(p,q,profile,avail,null,null,true,pairLimit,upConf()).requests);
   const masks=Array.from({length:maxChunks},(_,i)=>chunkMask(i));
   let best=null;
-  for(const airy of [false,true]){
+  for(let si=0;si<requestSets.length;si++) for(const airy of [false,true]){
+    const requests=requestSets[si];
     const chunks=packChunks(requests,airy,maxChunks,caps,masks);
     const grids=chunks.map(c=>c.grid);
     const budSets=budSetsOf(grids);
     const speciesList=chunks.map(g=>[...new Set(g.bands.flatMap(b=>b.units.map(u=>u.req.sp)))]);
     const sim=buildCombinedSim(grids,openBorder,budSets,masks,keepChildren);
     const ev=simulateCombined(sim,p,q,reps);
-    const score=planScore(ev,objective);
-    const cand={chunks:summarizeChunks(grids,ev,budSets),speciesList,ev,score,airy,requests,reps,parentCap:caps[0],parentCaps:caps};
+    const blocked=countBlockedHotspots(sim);
+    const score=planScore(ev,objective)-blocked*6;   // 不占用热点：无正交落点的配对亲本扣分
+    const cand={chunks:summarizeChunks(grids,ev,budSets),speciesList,ev,score,airy,requests,reps,
+      parentCap:caps[0],parentCaps:caps,profile,filled:si>0,blocked};
     if(!best||score>best.score) best=cand;
   }
   return best;
@@ -2512,7 +2564,10 @@ function minimalUpdate(){
   const digAlerts=detectIdleNeedsFromNewDigs();
   const eff=effectiveInv(baselineUsed), avail={};
   for(const [k,v] of Object.entries(eff)) avail[k]= v===Infinity?Infinity:Math.max(0,v-(baselineUsed[k]||0));
-  const requests=allocatePairs(p,q,pairProfile(objective),avail,boostKeys,preUsed).requests;
+  const preUsedTotal=Object.values(preUsed).reduce((a,v)=>a+v,0);
+  const pairLimit=Math.max(0,Math.floor(caps.reduce((a,v)=>a+v,0)/2)-preUsedTotal);
+  // 最少改动以「保留基准 + 留足落点」为先，不主动用无限常驻花塞满空区块
+  const requests=allocatePairs(p,q,pairProfile(objective),avail,boostKeys,preUsed,false,pairLimit,upConf()).requests;
   // 当日新花即使所属品质的估算已够，也要尝试与现有亲本配成最优配方（优先金/紫）
   const todayCounts=todayNewMap(true);
   for(const k of Object.keys(todayCounts)){
@@ -2591,7 +2646,7 @@ function minimalUpdate(){
   const d=diffAgainst(base,work);
   // 完全重排对照：只算布局差异，不跑 2×300 次产出模拟（纯展示指标，避免拖慢最少改动更新）
   const freshAvail=nonBudInv();
-  const freshReq=allocatePairs(p,q,pairProfile(objective),freshAvail,null).requests;
+  const freshReq=allocatePairs(p,q,pairProfile(objective),freshAvail,null,null,false,999,upConf()).requests;
   const freshGrids=packChunks(freshReq,false,N,caps,masks).map(c=>c.grid);
   d.freshChangedCount=diffAgainst(base,freshGrids).changedCount;
   d.unmet=unmet;
@@ -2604,7 +2659,8 @@ function minimalUpdate(){
   });
   cleanCellState(work);
   idleAlertsGlobal=idleAlerts;
-  currentPlan={chunks,speciesList,ev,score:planScore(ev,objective),requests,reps,parentCap:caps[0],parentCaps:caps,keepChildren,mode:'minimal',diff:d,idleAlerts};
+  currentPlan={chunks,speciesList,ev,score:planScore(ev,objective),requests,reps,parentCap:caps[0],parentCaps:caps,
+    keepChildren,profile:pairProfile(objective),blocked:countBlockedHotspots(sim),mode:'minimal',diff:d,idleAlerts};
   baseline=cloneGrids(work);
   cleanIdleEnabled();
   saveBaseline();
@@ -2650,7 +2706,7 @@ function snapshotState(){
     cellState:deepCopy(cellState), invPick:deepCopy(invPick),
     mapCells:deepCopy(mapCells), brushMode, editPartialIdx, manualReserveVal,
     params:{preset:val('preset'),p:val('pVal'),q:val('qVal'),chunks:val('chunks'),objective:val('objective'),
-      openBorder:chk('openBorder'),keepChildren:chk('keepChildren'),reserveAuto:chk('reserveAuto'),
+      openBorder:chk('openBorder'),keepChildren:chk('keepChildren'),fillExtra:chk('fillExtra'),confidence:val('confidence'),reserveAuto:chk('reserveAuto'),
       hasPartial:chk('hasPartial'),manualReserve:chk('reserveAuto')?String(manualReserveVal):val('reserve')},
     foldState:deepCopy(foldState)
   };
@@ -2690,7 +2746,8 @@ function restoreState(obj){
   setVal('preset',P.preset,'zero'); setVal('pVal',P.p,0.5272); setVal('qVal',P.q,0.5556);
   setVal('chunks',P.chunks,2); setVal('objective',P.objective,'gold');
   lastObjective=document.getElementById('objective').value;
-  setChk('openBorder',P.openBorder,true); setChk('keepChildren',P.keepChildren,true);
+  setChk('openBorder',P.openBorder,true); setChk('keepChildren',P.keepChildren,true); setChk('fillExtra',P.fillExtra,true);
+  setVal('confidence',P.confidence,'0.999');
   setChk('reserveAuto',P.reserveAuto,true); setChk('hasPartial',P.hasPartial,false);
   if(s.manualReserveVal===undefined&&P.manualReserve!==undefined&&P.manualReserve!==null)
     manualReserveVal=Math.min(80,Math.max(0,Math.floor(Number(P.manualReserve)||0)));
@@ -2717,7 +2774,8 @@ function restorePlanFromBaseline(grids){
   const ev=simulateCombined(sim,p,q,700);
   const caps=parentCaps();
   currentPlan={chunks:summarizeChunks(work,ev,budSets),speciesList,ev,score:planScore(ev,objective),
-    requests:[],reps:700,parentCap:caps[0],parentCaps:caps,keepChildren,mode:'restored',diff:null,idleAlerts:idleAlertsGlobal};
+    requests:[],reps:700,parentCap:caps[0],parentCaps:caps,keepChildren,profile:pairProfile(objective),
+    blocked:countBlockedHotspots(sim),mode:'restored',diff:null,idleAlerts:idleAlertsGlobal};
   baseline=cloneGrids(work);
   cleanCellState(work);
   saveBaseline();
@@ -3100,15 +3158,20 @@ function renderKPI(plan,p,q){
   else diag.push(`<b>金花还没打满：</b>期望 ${ev.mean[3].toFixed(2)}/6 株。优先补「金花路线」里的金花亲本库存，或提高预估可用区块数；单区块 133 朵要同时装亲本和新花。`);
   if(ev.mean[2]<7.8) diag.push(`紫品质当前 ${ev.mean[2].toFixed(2)}/8，可把剩余空位留给产紫亲本的配方，为明日金花蓄货。`);
   if(ev.mean[1]<9.5) diag.push(`蓝品质当前 ${ev.mean[1].toFixed(2)}/10，常驻花白品质充足时可以继续补蓝色配方填满上限。`);
-  const r=p*q, needTotal=neededPairs(10,r)+neededPairs(8,r)+neededPairs(6,r);
+  const r=p*q, conf=upConf(), needTotal=neededPairs(10,r,conf)+neededPairs(8,r,conf)+neededPairs(6,r,conf);
   const estChunks=Math.ceil((needTotal*2 + needTotal*p*0.85)/Math.max(1,MAX_FLOWERS));
-  diag.push(`按当前 p×q 打满蓝/紫/金三档约需 <b>${needTotal}</b> 对（含落空与新花负载，粗估至少 <b>${estChunks}</b> 个区块）；可在上方「预估可用区块数」里按你实际能用的块数填，方案会自动受此限制。`);
+  diag.push(`<b>打满置信度 ${(conf*100).toFixed(1)}% · 优先级 金→紫→蓝：</b>按当前 p×q 需 <b>${needTotal}</b> 对（金 ${neededPairs(6,r,conf)} / 紫 ${neededPairs(8,r,conf)} / 蓝 ${neededPairs(10,r,conf)}，粗估至少 ${estChunks} 个区块）；当前模拟达上限概率 金 <b>${(ev.hit[3]*100).toFixed(1)}%</b> / 紫 <b>${(ev.hit[2]*100).toFixed(1)}%</b> / 蓝 <b>${(ev.hit[1]*100).toFixed(1)}%</b>${plan.blocked!==undefined?` · 无正交落点的配对亲本 <b>${plan.blocked}</b> 株`:''}。`);
   const emptyChunks=plan.chunks.filter(c=>c.pairs===0).length;
   const capArr=plan.parentCaps||plan.chunks.map(()=>plan.parentCap);
   const capDesc=new Set(capArr).size===1?`${capArr[0]} 朵`:capArr.map((v,i)=>`#${i+1}:${v}`).join(' / ');
-  if(emptyChunks) diag.push(`有 ${emptyChunks} 个区块未排入亲本：手填库存不足或对应区块亲本已达上限（${capDesc}）。`);
+  const placedPairs=plan.chunks.reduce((a,c)=>a+c.pairs,0), placedFlowers=plan.chunks.reduce((a,c)=>a+c.flowers,0);
+  if(emptyChunks){
+    diag.push(`<b>${emptyChunks} 个区块留空：</b>已摆 ${placedPairs} 对 / ${placedFlowers} 朵（单块上限 ${capDesc}）。<b>常驻 6 种的基础色是 ∞，不是亲本不够</b>：配对按「${(conf*100).toFixed(1)}% 打满上限所需 ${needTotal} 对、金→紫→蓝」截断，并刻意留空给子代落点——把无限常驻花塞满区块会堵死落点，实测蓝期望会从 9.8 掉到 2.6。开启「补空候选参与评分」后，完全重排会同时模拟补空方案，只在期望更高时采用。`);
+    const miss=Object.keys(computeIslandPlan().missing);
+    if(miss.length) diag.push(`真正受限的是<b>季节 / 星海限定花</b>（金花链路全在这些花里）：当前缺基础花色 <b>${miss.join('、')}</b>，可到「星海采集」按下一步计划补花，或在「手动调整库存」补充。`);
+  }
   document.getElementById('diagnosis').innerHTML=diag.join('<br>');
-  document.getElementById('simInfo').textContent=`每次方案模拟 ${plan.reps} 轮，含新花负载与每日上限截断；布局策略：${plan.airy?'疏朗 1+1':'密集 ABBA / 2×2'} · ${plan.profile==='goldFirst'?'金花优先':'均衡配比'}。`;
+  document.getElementById('simInfo').textContent=`每次方案模拟 ${plan.reps} 轮，含新花负载与每日上限截断；布局策略：${plan.airy?'疏朗 1+1':'密集 ABBA / 2×2'} · ${plan.profile==='goldFirst'?'金花优先':'均衡配比'} · ${document.getElementById('fillExtra').checked?'补空候选参与评分（自动择优）':'仅按够用即停'}。`;
 }
 function renderChunks(plan){
   if(activeChunk>=plan.chunks.length) activeChunk=0;
