@@ -40,6 +40,16 @@ h3{margin:0 0 8px;font-size:14px}
 .badge.t{background:var(--teal-soft);color:#115e59;border-color:#99f6e4}
 .badge.season{background:#fff1f2;color:#9f1239;border-color:#fecdd3}
 .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 18px;align-items:end}
+/* 参数与模型口径：固定标题行/控件行高度，所有输入框严格对齐 */
+.params-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 16px;align-items:start}
+.params-grid > .field{display:grid;grid-template-rows:36px 34px;align-content:start;gap:5px;min-width:0}
+.params-grid > .field > :first-child{font-size:12.5px;color:#475467;font-weight:600;line-height:1.4}
+.params-grid .switch-box{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 10px;border:1px solid #d0d5dd;border-radius:8px;background:#fff;font-weight:500;cursor:pointer}
+.params-grid .switch-box input[type=checkbox]{width:auto;margin:0}
+.params-grid .param-reserve input[type=number]{width:72px;padding:5px 7px}
+.params-hints{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;padding:8px 11px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--muted)}
+@media(max-width:980px){.params-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.params-grid{grid-template-columns:1fr}}
 label.field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:#475467;font-weight:600}
 input[type=number],select{width:100%;padding:7px 9px;border:1px solid #d0d5dd;border-radius:8px;font:inherit;color:var(--ink);background:#fff}
 input[type=number]:focus,select:focus{outline:2px solid #bfdbfe;border-color:var(--accent)}
@@ -144,6 +154,9 @@ input[type=file]{display:none}
 @media(max-width:760px){.wrap{padding:14px}.board{grid-template-columns:repeat(16,18px);gap:1px}.cell{width:18px;height:18px}.cell .chip{width:17px;height:17px}}
 .idle-table td.num,.idle-table th.num{text-align:right}
 .idle-row-zero{opacity:.45}
+.keep-row{background:var(--purple-soft)}
+.keep-row:hover{background:#ede9fe}
+.diff-pill.keep{background:var(--purple-soft);color:#5b21b6}
 /* 区块相对位置地图 & 不完整区块可用格 */
 .map-layout{display:grid;grid-template-columns:max-content minmax(260px,1fr);gap:20px;align-items:start}
 @media(max-width:900px){.map-layout{grid-template-columns:1fr}}
@@ -170,7 +183,73 @@ input[type=file]{display:none}
 .pcell:hover{outline:2px solid var(--accent);outline-offset:-1px}
 .cell.blocked{background:#f1f5f9;background-image:repeating-linear-gradient(45deg,transparent,transparent 4px,#e2e8f0 4px,#e2e8f0 7px);box-shadow:inset 0 0 0 1px #cbd5e1}
 .cell.blocked::after{content:"×";color:#94a3b8;font-size:12px}
-@media print{header .badges,.controls,.btn,.tabs,.fold-btns,.map-grid,.partial-grid{display:none!important}.card{break-inside:avoid;box-shadow:none}.card.collapsed > :not(h2){display:revert!important}}
+/* ---------- 工作台布局（固定侧栏 + 顶部快捷栏 + 工作流分页） ---------- */
+body.workbench{display:grid;grid-template-columns:196px minmax(0,1fr);min-height:100vh}
+body.workbench.nav-collapsed{grid-template-columns:52px minmax(0,1fr)}
+body.workbench header{grid-column:1/-1;position:sticky;top:0;z-index:50;padding:9px 18px;border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(16,24,40,.05)}
+body.workbench header .wrap{padding:0;max-width:none;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+body.workbench header h1{font-size:17px;margin:0;white-space:nowrap}
+body.workbench header .sub,body.workbench header .badges,body.workbench header .fold-btns{display:none}
+.topbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-left:auto}
+.topbar .btn{padding:6px 10px;font-size:12.5px}
+.topbar .sep{width:1px;height:20px;background:var(--line);margin:0 3px}
+.topbar .view-name{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+.sidenav{display:none;position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;background:#fff;border-right:1px solid var(--line);padding:12px 8px;z-index:30}
+body.workbench .sidenav{display:block}
+.nav-group{font-size:10.5px;letter-spacing:.6px;color:#98a2b3;font-weight:700;padding:10px 10px 5px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:9px;width:100%;padding:9px 11px;border:0;border-radius:8px;background:transparent;color:#475467;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left;margin-bottom:3px}
+.nav-item:hover{background:#f2f4f7}
+.nav-item.active{background:var(--accent-soft);color:#1d4ed8}
+.nav-item .nav-ico{width:18px;flex:none;text-align:center;font-size:13px;opacity:.8}
+.nav-item .nav-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-foot{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
+.nav-foot .btn{width:100%;justify-content:flex-start;font-size:12px;padding:6px 9px}
+body.workbench.nav-collapsed .nav-group,body.workbench.nav-collapsed .nav-txt,body.workbench.nav-collapsed .nav-foot .btn span{display:none}
+body.workbench.nav-collapsed .nav-item{justify-content:center;padding:9px 0}
+body.workbench .wrap{padding:16px 20px 44px;max-width:none}
+body.workbench .wrap > section.card[data-pane]{display:none}
+body.workbench .wrap[data-active-pane="board"] > section.card[data-pane="board"],
+body.workbench .wrap[data-active-pane="data"] > section.card[data-pane="data"],
+body.workbench .wrap[data-active-pane="pick"] > section.card[data-pane="pick"],
+body.workbench .wrap[data-active-pane="zones"] > section.card[data-pane="zones"],
+body.workbench .wrap[data-active-pane="routes"] > section.card[data-pane="routes"]{display:block}
+body:not(.workbench) .topbar{display:none}
+body.workbench .wrap[data-active-pane="board"]{display:flex;flex-direction:column}
+body.workbench .wrap[data-active-pane="board"] > #mapCard{order:3}
+body.workbench .wrap[data-active-pane] > section.card[data-pane]:first-of-type{margin-top:0}
+.map-layout{grid-template-columns:minmax(0,402px) minmax(0,1fr)}
+.map-layout > div{min-width:0}
+.chunk-list{min-width:0}
+@media(max-width:900px){
+  body.workbench{display:block}
+  body.workbench header{position:static}
+  body.workbench .sidenav{position:sticky;top:0;height:auto;display:flex;flex-wrap:nowrap;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px 8px;gap:4px;z-index:40}
+  body.workbench .nav-group,body.workbench .nav-foot,body.workbench.nav-collapsed .nav-group,body.workbench.nav-collapsed .nav-foot{display:none}
+  body.workbench .nav-item{width:auto;flex:none;padding:7px 11px;margin:0}
+  body.workbench.nav-collapsed .nav-item{justify-content:flex-start;padding:7px 11px}
+  body.workbench.nav-collapsed .nav-txt{display:inline}
+  body.workbench .wrap{padding:12px 12px 36px}
+  .topbar{margin-left:0}
+}
+/* 长页面模式下常驻的「切回工作台」入口（topbar 与 sidenav 在长页面模式隐藏） */
+#modeToggleLong,#longModeHint{display:none}
+body:not(.workbench) #modeToggleLong{display:inline-flex}
+body:not(.workbench) #longModeHint{display:inline}
+/* 完全重算：警告弹窗 + 进度条 */
+.modal-mask{position:fixed;inset:0;background:rgba(16,24,40,.48);z-index:200;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal{width:100%;max-width:480px;background:#fff;border-radius:14px;box-shadow:0 20px 50px rgba(16,24,40,.22);border:1px solid var(--line);padding:20px 22px}
+.modal h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
+.modal h3 .warn-ico{color:var(--red)}
+.modal p{margin:0 0 10px;font-size:13px;color:#344054}
+.modal ul{margin:0 0 12px;padding-left:20px;font-size:12.5px;color:#475467;line-height:1.75}
+.modal ul li b{color:#b42318}
+.modal .safe-box{background:var(--green-soft);border:1px solid #a7f3d0;color:#065f46;border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:14px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.prog-label{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:#344054;margin-bottom:8px}
+.prog-track{height:10px;background:#e9edf3;border-radius:999px;overflow:hidden}
+.prog-bar{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#2563eb,#60a5fa);transition:width .18s ease}
+.prog-bar.done{background:linear-gradient(90deg,#059669,#34d399)}
+@media print{header .badges,.controls,.btn,.tabs,.fold-btns,.map-grid,.partial-grid{display:none!important}.card{break-inside:avoid;box-shadow:none}.card.collapsed > :not(h2){display:revert!important}body.workbench{display:block}body.workbench .sidenav{display:none!important}body.workbench .wrap > section.card[data-pane]{display:block!important}}
 </style>
 </head>
 <body>
@@ -192,15 +271,43 @@ input[type=file]{display:none}
     <div class="row fold-btns" style="margin-top:10px">
       <button class="btn sm" id="foldAll">全部折叠</button>
       <button class="btn sm" id="unfoldAll">全部展开</button>
+      <button class="btn sm primary" id="modeToggleLong" title="切回工作台分页模式">↩ 切回工作台</button>
       <span class="sub">点击任意模块标题即可折叠 / 展开，状态自动记在本机</span>
+      <span class="sub" id="longModeHint">当前为长页面（全展开长滚动）模式 · 点「↩ 切回工作台」可随时恢复分页</span>
+    </div>
+    <div class="topbar">
+      <span class="view-name" id="viewName"></span>
+      <button class="btn sm primary" data-act="calc" title="重新生成摆放方案">重新生成</button>
+      <button class="btn sm" data-act="minimalUpdate" title="按最少改动更新摆放">最少改动更新</button>
+      <button class="btn sm" data-act="advanceDay" title="推进到次日">推进次日</button>
+      <span class="sep"></span>
+      <button class="btn sm" data-act="exportJson" title="完整导出数据 JSON">导出</button>
+      <button class="btn sm" data-act="importJson" title="完整导入数据 JSON">导入</button>
+      <span class="sep"></span>
+      <button class="btn sm" id="navToggle" title="收起 / 展开侧栏">⇤</button>
+      <button class="btn sm" id="modeToggle" title="切换工作台模式 / 长页面模式">长页面</button>
     </div>
   </div>
 </header>
 
-<div class="wrap">
-  <section class="card">
+<nav class="sidenav" id="sidenav">
+  <div class="nav-group">日常操作</div>
+  <button class="nav-item active" data-pane="board"><span class="nav-ico">▦</span><span class="nav-txt">今日摆田</span></button>
+  <button class="nav-item" data-pane="data"><span class="nav-ico">▤</span><span class="nav-txt">库存与录入</span></button>
+  <button class="nav-item" data-pane="pick"><span class="nav-ico">✂</span><span class="nav-txt">采摘与退化</span></button>
+  <button class="nav-item" data-pane="zones"><span class="nav-ico">◈</span><span class="nav-txt">分区清单</span></button>
+  <button class="nav-item" data-pane="routes"><span class="nav-ico">◇</span><span class="nav-txt">路线与说明</span></button>
+  <div class="nav-foot">
+    <button class="btn sm" id="navFoldAll"><span>全部折叠</span></button>
+    <button class="btn sm" id="navUnfoldAll"><span>全部展开</span></button>
+    <button class="btn sm" id="navLongMode"><span>长页面模式</span></button>
+  </div>
+</nav>
+
+<div class="wrap" id="workspace">
+  <section class="card pane" data-pane="data">
     <h2>参数与模型口径</h2>
-    <div class="controls">
+    <div class="controls params-grid">
       <label class="field">概率口径（影响配对数量估算）
         <select id="preset">
           <option value="zero">0 次浇水观测（q=55.6%，样本仅 9 子代）</option>
@@ -217,14 +324,6 @@ input[type=file]{display:none}
       </label>
       <label class="field">预估可用区块数（每块 16×16）
         <input type="number" id="chunks" min="1" max="8" step="1" value="2">
-        <span class="sub" id="chunksHint">在下方「区块相对位置」模块点格子确定位置</span>
-      </label>
-      <label class="field">每区块给新花预留负载（朵）
-        <span class="row" style="gap:6px;align-items:center;font-weight:500">
-          <input type="checkbox" id="reserveAuto" checked style="width:auto"><span>自动（随花朵数 / 区块数 / 概率变化）</span>
-        </span>
-        <input type="number" id="reserve" min="0" max="80" step="1" value="24" readonly>
-        <span class="sub" id="reserveHint"></span>
       </label>
       <label class="field">优化目标
         <select id="objective">
@@ -232,12 +331,25 @@ input[type=file]{display:none}
           <option value="balanced">三上限均衡（蓝 / 紫 / 金打满）</option>
         </select>
       </label>
-      <label class="field" style="flex-direction:row;align-items:center;gap:8px;padding-bottom:7px">
-        <input type="checkbox" id="openBorder" checked><span>地图外围是空地（可作落点）</span>
+      <div class="field param-reserve">
+        <span>每区块给新花预留负载（朵）</span>
+        <div class="row switch-box" style="gap:6px;padding:0 8px">
+          <label class="row" style="gap:5px;font-weight:500;cursor:pointer"><input type="checkbox" id="reserveAuto" checked style="width:auto"><span>自动</span></label>
+          <input type="number" id="reserve" min="0" max="80" step="1" value="24" readonly>
+        </div>
+      </div>
+      <label class="field">
+        <span>地图外围是空地（可作落点）</span>
+        <span class="switch-box"><input type="checkbox" id="openBorder" checked><span>开启</span></span>
       </label>
-      <label class="field" style="flex-direction:row;align-items:center;gap:8px;padding-bottom:7px">
-        <input type="checkbox" id="keepChildren" checked><span>新花留田（计入区块负载）</span>
+      <label class="field">
+        <span>新花留田（计入区块负载）</span>
+        <span class="switch-box"><input type="checkbox" id="keepChildren" checked><span>开启</span></span>
       </label>
+    </div>
+    <div class="params-hints">
+      <span class="sub" id="chunksHint">在下方「区块相对位置」模块点格子确定位置</span>
+      <span class="sub" id="reserveHint"></span>
     </div>
     <div class="row" style="margin-top:14px">
       <button class="btn primary" id="calc">重新生成摆放方案</button>
@@ -252,7 +364,7 @@ input[type=file]{display:none}
     </div>
   </section>
 
-  <section class="card" id="mapCard">
+  <section class="card pane" id="mapCard" data-pane="board">
     <h2>区块相对位置与可用格子 <span class="sub" style="font-weight:400">点格子选区块位置 · 可标不完整区块并逐格选可用格、填可用负载</span></h2>
     <div class="row" style="gap:8px">
       <button class="btn sm brush active" id="brushFull">点选：完整区块</button>
@@ -296,7 +408,7 @@ input[type=file]{display:none}
     </div>
   </section>
 
-  <section class="card" id="invCard">
+  <section class="card pane" id="invCard" data-pane="data">
     <h2>初始库存录入 <span class="sub" style="font-weight:400">常驻 6 种白品质默认充足（∞）；填好后请点右侧锁定，之后所有增减走「手动调整库存」</span>
       <button class="btn sm" id="lockInv" style="margin-left:auto">锁定初始库存</button>
     </h2>
@@ -311,9 +423,9 @@ input[type=file]{display:none}
     <div class="tip">「载入示例库存」只用于预览金花方案的效果，不是你的实际库存；正式使用请按自己手上的花填写。锁定后本表只读，星海新挖、新杂交、退化等变动都记在下方模块，不会改动初始基线；需要重填时点「解锁」。</div>
   </section>
 
-  <section class="card" id="adjustCard">
-    <h2>手动调整库存（星海新挖 / 手动增减） <span class="sub" style="font-weight:400">不改初始库存，按条记录可撤销；可选「花朵 / 花苞」状态，花苞不参与杂交</span></h2>
-    <div class="sub">在星海新挖到花、或需要手动补扣库存时用这里：选花种 / 花色 / 增减 / 株数 / 状态。选<b>花苞</b>的会先进入花苞状态，<b>当天不参与杂交判定</b>，点「推进到次日」恢复花朵后才会被摆进方案。</div>
+  <section class="card pane" id="adjustCard" data-pane="data">
+    <h2>手动调整库存（星海新挖 / 手动增减） <span class="sub" style="font-weight:400">不改初始库存，按条记录可撤销；可选「花朵 / 花苞」形态，两者都可参与杂交</span></h2>
+    <div class="sub">在星海新挖到花、或需要手动补扣库存时用这里：选花种 / 花色 / 增减 / 株数 / 形态。<b>花苞与开放花朵都能参与杂交</b>，形态只影响显示与采摘（摘完当场变花苞、次日恢复花朵）；浇水才是杂交的必要条件。</div>
     <div class="new-grid" style="margin-top:12px">
       <label class="field">花种
         <select id="adjSp"></select>
@@ -333,7 +445,7 @@ input[type=file]{display:none}
       <label class="field">状态
         <select id="adjState">
           <option value="flower">花朵（可参与杂交）</option>
-          <option value="bud">花苞（次日才参与杂交）</option>
+          <option value="bud">花苞（同样可参与杂交）</option>
         </select>
       </label>
       <button class="btn gold" id="addAdjustment">＋ 录入调整并更新摆放</button>
@@ -345,9 +457,9 @@ input[type=file]{display:none}
     </div>
   </section>
 
-  <section class="card" id="todayCard">
-    <h2>当日新杂交出的花 → 最少改动更新摆放 <span class="sub" style="font-weight:400">新出的花默认是花苞，次日恢复后才参与杂交</span></h2>
-    <div class="sub">每天结算后把新长出的花填在这里：会自动加入库存，并在<b>保留现有摆放基准</b>的前提下，优先把新花补进空格或与现有落单亲本配对；只有空间/负载不够时才移除价值最低的旧配对。橙色描边 = 本次新增，红色 × = 本次移除。<br><b>新杂交出的花是花苞状态</b>，默认按「花苞」录入，<b>当天不会摆上田参与杂交</b>；点「推进到次日」变成花朵后，再点「按最少改动更新摆放」即可补进方案。</div>
+  <section class="card pane" id="todayCard" data-pane="data">
+    <h2>当日新杂交出的花 → 最少改动更新摆放 <span class="sub" style="font-weight:400">当天新出不参与当天结算，次日起可用（花苞也能参与杂交）</span></h2>
+    <div class="sub">每天结算后把新长出的花填在这里：会自动加入库存，并在<b>保留现有摆放基准</b>的前提下，优先把新花补进空格或与现有落单亲本配对；只有空间/负载不够时才移除价值最低的旧配对。橙色描边 = 本次新增，红色 × = 本次移除。<br><b>花苞与开放花朵都可参与杂交</b>，所以新花从次日起即可用；这里录的是当天结算产物，用于给<b>次日</b>排布，不必等「推进到次日」才摆进方案。</div>
     <div class="new-grid" style="margin-top:12px">
       <label class="field">花种
         <select id="newSp"></select>
@@ -360,8 +472,8 @@ input[type=file]{display:none}
       </label>
       <label class="field">状态
         <select id="newState">
-          <option value="bud" selected>花苞（新杂交出 · 次日才参与）</option>
-          <option value="flower">花朵（已恢复 · 可立即配对）</option>
+          <option value="flower" selected>花朵（次日可用 · 可参与配对）</option>
+          <option value="bud">花苞（同样可参与杂交）</option>
         </select>
       </label>
       <button class="btn gold" id="addNewFlower">＋ 录入并最少改动更新</button>
@@ -373,21 +485,26 @@ input[type=file]{display:none}
       <button class="btn" id="freshReplan">完全重排（不保留旧摆放）</button>
       <button class="btn" id="saveBaseline">保存当前摆放为基准</button>
       <button class="btn" id="clearToday">清空当日新花</button>
-      <button class="btn sm" id="importJson" title="导入完整数据 JSON（含库存、当日新花、手动调整、退化登记、采摘状态、地图与参数）">完整导入数据 JSON</button>
-      <input type="file" id="importFile" accept=".json,application/json">
       <span class="sub" id="baselineInfo"></span>
+    </div>
+    <div class="row" id="dataBackupBar" style="margin-top:12px;padding:10px 12px;border:1px dashed #cbd5e1;border-radius:9px;background:#f8fafc">
+      <b style="font-size:13px">数据备份与恢复</b>
+      <button class="btn sm primary" id="exportJson" title="导出全部状态：库存、当日新花、手动调整、退化登记、采摘/花苞状态、地图与参数">完整导出数据 JSON</button>
+      <button class="btn sm" id="importJson" title="导入完整数据 JSON（含库存、当日新花、手动调整、退化登记、采摘状态、地图与参数）">完整导入数据 JSON</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+      <span class="sub">导出全部状态打包下载；导入可原样还原（也兼容旧版方案 JSON）。完全重算前建议先导出备份。</span>
     </div>
     <div class="note info" id="todayNote"></div>
   </section>
 
-  <section class="card" id="pickCard">
+  <section class="card pane" id="pickCard" data-pane="pick">
     <h2>采摘与退化管理 <span class="sub" style="font-weight:400">按条登记退化（自选退化前 / 后的花色与状态）· 列出可采摘花并登记累计采摘 / 花苞</span></h2>
     <div class="row" style="gap:6px">
       <span class="badge b">蓝品质：累计采摘 7 次后退化</span>
       <span class="badge p">紫品质：累计采摘 6 次后退化</span>
       <span class="badge g">金品质：累计采摘 5 次后退化</span>
       <span class="badge">默认退化成同品种白品质花（实际退化前后状态可在下方自选）</span>
-      <span class="badge t">摘后变花苞：次日不参与杂交判定，再次日恢复花朵</span>
+      <span class="badge t">摘完当场变花苞：花苞仍可参与杂交，次日恢复花朵</span>
     </div>
     <div class="sub" style="margin-top:12px">像「当日新花」一样按条登记：选<b>退化前</b>的花种 / 花色 / 状态与株数，再选<b>退化后</b>的花色 / 状态；录入后自动扣减原花色、增加退化后花色并触发最少改动更新。摆放中的单朵退化也可用下方「按格登记表」的「标记退化」。</div>
     <div class="new-grid" style="margin-top:12px">
@@ -422,10 +539,10 @@ input[type=file]{display:none}
     <div class="note info" id="degNote"></div>
     <div class="diff-box" id="pickSummary"></div>
     <div class="row" style="margin-top:12px">
-      <button class="btn primary sm" id="advanceDay">推进到次日（花苞 ↔ 花朵）</button>
+      <button class="btn primary sm" id="advanceDay">推进到次日（花苞恢复花朵）</button>
       <button class="btn sm" id="clearBuds">全部恢复花朵</button>
       <button class="btn sm danger" id="clearPickState">清空采摘记录</button>
-      <span class="sub">「记录今日采摘」会 +1 次并标为「今日已摘」；点「推进到次日」后它变成花苞、当日不参与杂交，再推进一天恢复花朵。满次采摘会直接退化成白品质花。</span>
+      <span class="sub">「记录今日采摘」会 +1 次，<b>当场变花苞</b>并标为「今日已摘」；点「推进到次日」后花苞恢复为开放花朵（花苞形态也能参与杂交）。满次采摘会直接退化成白品质花。</span>
     </div>
     <div class="pick-scroll" style="margin-top:12px"><table class="pick-table" id="pickTable"></table></div>
     <h3 style="margin-top:16px">库存 / 闲置采集区花材的采摘与退化</h3>
@@ -434,30 +551,46 @@ input[type=file]{display:none}
     <div class="tip" id="pickFoot"></div>
   </section>
 
-  <section class="card" id="idleCard">
-    <h2>闲置花采集清单 <span class="sub" style="font-weight:400">默认花苞状态持续采 · 若需动用闲置花杂交会单独提示「今天别采」</span></h2>
+  <section class="card pane" id="keepCard" data-pane="zones">
+    <h2>链路保留区（金花前置 · 不采防退化） <span class="sub" style="font-weight:400">未摆入田、但位于金花杂交链路中的蓝 / 紫 / 金花</span></h2>
+    <div class="note">
+      <b>口径：</b>「库存 − 本方案田里摆放用量 = 未摆株数」。未摆的蓝 / 紫 / 金花按用途拆成两区：<b>只要能作为亲本通往金花</b>（如紫罗兰·嫣红 → 嫣夜 → 星什 / 雾绒）就放本区，<b>不采、防止退化</b>（蓝 7 / 紫 6 / 金 5 次采满会退化为白品质，一旦退化整条金花链要重育）；<b>不在金花链路中</b>的花放下方「闲置花采集清单」，可随意采、退化无所谓。<br>
+      <b>注意：</b>花苞和开放花朵<b>都能参与杂交</b>，所以防退化靠「不采」，不是靠留花苞。本区请放<b>独立区块</b>，与杂交田隔 1 格以上防止串配方；缺的搭档颜色育出来、或田位腾出后，再点「按最少改动更新摆放」把它调进配对。表格最后一列可手动把花色在「保留 / 闲置」之间切换。
+    </div>
+    <div class="diff-box" id="keepSummary"></div>
+    <div class="inv-scroll" style="margin-top:12px"><table class="idle-table" id="keepTable"></table></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn sm" id="copyKeep">复制保留区清单</button>
+      <span class="sub" id="keepFoot"></span>
+    </div>
+  </section>
+
+  <section class="card pane" id="idleCard" data-pane="zones">
+    <h2>闲置花采集清单 <span class="sub" style="font-weight:400">不在杂交链路中 · 可随意采、退化无所谓</span></h2>
     <div class="note ok">
-      <b>口径：</b>「库存 − 本方案田里摆放用量 = 闲置株数」，<b>闲置花默认按花苞状态持续采摘</b>，当天不参与杂交判定。只有下方「今日暂停采集」列出的花色需要<b>保持花朵状态</b>用于杂交；采满次数后退化成同品种白品质花。采集区请放<b>独立区块</b>，与杂交田隔 1 格以上防止串配方。
+      <b>口径：</b>「库存 − 本方案田里摆放用量 − 链路保留区 = 闲置株数」，这里的花<b>不在金花链路中</b>（不能作为亲本通往任何金花），可放单独采集区<b>随便采</b>，采满退化成同品种白品质花也无所谓。只有下方「今日暂停采集」列出的花色需要<b>今天不采</b>（被新挖 / 新杂交花材调去当搭档）。采集区请放<b>独立区块</b>，与杂交田隔 1 格以上防止串配方。<br>
+      <b>一键标记今日已采：</b>把「照常采」的全部闲置株批量登记（累计采摘 +1、当场变花苞、次日恢复花朵；采满自动退化成白品质花），今日暂停采集与已是花苞的株自动跳过。
     </div>
     <div class="note" id="idleAlert" style="display:none"></div>
     <div class="diff-box" id="idleSummary"></div>
     <div class="inv-scroll" style="margin-top:12px"><table class="idle-table" id="idleTable"></table></div>
     <div class="row" style="margin-top:12px">
       <button class="btn sm" id="copyIdle">复制采集区清单</button>
+      <button class="btn sm primary" id="idleMarkAllPicked" title="把闲置区所有「照常采」的花标记为今日已采：累计采摘 +1、当场变花苞、次日恢复花朵；采满自动退化成白品质花。今日暂停采集的株数会自动跳过">一键标记今日已采</button>
       <span class="sub" id="idleFoot"></span>
     </div>
   </section>
 
-  <section class="card">
-    <h2>每日产出预估 <span class="sub" style="font-weight:400">蒙特卡洛模拟「先锁双亲」机制，含落点占用、花苞跳过、新花负载与每日上限截断</span></h2>
+  <section class="card pane" data-pane="board">
+    <h2>每日产出预估 <span class="sub" style="font-weight:400">蒙特卡洛模拟「先锁双亲」机制，含落点占用、新花负载与每日上限截断</span></h2>
     <div class="kpi-grid" id="kpiGrid"></div>
     <div class="note" id="diagnosis"></div>
   </section>
 
-  <section class="card">
+  <section class="card pane" data-pane="board">
     <h2>16×16 摆放方案 <span class="sub" style="font-weight:400">带圆点的浅灰格 = 留空（既是分组隔离带，也是子代落点）</span></h2>
     <div class="tabs" id="chunkTabs"></div>
-    <div class="tip" style="margin:0 0 10px">照着摆：每个 16×16 网格对应游戏里的一个区块，行号列号一一对应；带圆点的浅灰格<b>必须留空</b>（既是组间隔离带，也是子代落点）。角标 <b>苞</b> = 花苞，今日不参与杂交判定；<b>摘</b> = 今日已摘、明日变花苞；<b>退</b> = 已退化为同品种白品质花。每天只浇自己的水，次日结算后新苗占格并计入负载，次日再参与配对。</div>
+    <div class="tip" style="margin:0 0 10px">照着摆：每个 16×16 网格对应游戏里的一个区块，行号列号一一对应；带圆点的浅灰格<b>必须留空</b>（既是组间隔离带，也是子代落点）。角标 <b>苞</b> = 花苞（仍可参与杂交，次日开花）；<b>摘</b> = 今日已摘、当场变花苞、明日开花；<b>退</b> = 已退化为同品种白品质花。每天只浇自己的水，次日结算后新苗占格并计入负载，次日再参与配对。</div>
     <div class="grid-wrap">
       <div>
         <div class="board" id="board"></div>
@@ -467,30 +600,55 @@ input[type=file]{display:none}
     </div>
     <div class="row" style="margin-top:14px">
       <button class="btn sm" id="copyGrid">复制网格文本</button>
-      <button class="btn sm" id="exportJson" title="导出全部状态：库存、当日新花、手动调整、退化登记、采摘/花苞状态、地图与参数">完整导出数据 JSON</button>
       <button class="btn sm" id="printPlan">打印 / 存 PDF</button>
+      <span class="sub">数据导出 / 导入请见「库存与录入」→「数据备份与恢复」，或顶部快捷栏</span>
     </div>
     <details style="margin-top:12px"><summary>网格文本预览（可直接抄到游戏里）</summary>
       <textarea id="gridText" rows="8" readonly style="margin-top:8px"></textarea>
     </details>
   </section>
 
-  <section class="card">
+  <section class="card pane" data-pane="routes">
     <h2>金花路线与亲本缺口</h2>
     <div class="sub" style="margin-bottom:12px">常驻 6 种没有金品质配方。7 个金配方出自 <b>季节限定 1 种（冰凌花）</b> 与 <b>星海限定 6 种中的 4 种（大花马齿苋 / 风铃草 / 美人蕉 / 紫罗兰）</b>；按「今天可摆 → 需先育亲本 → 缺基础花」排序。</div>
     <div class="route" id="routeList"></div>
   </section>
 
-  <section class="card">
+  <section class="card pane" data-pane="routes">
     <h2>规则来源与假设</h2>
     <div class="foot">
       <p>配方、花色品质与图标来自 <a href="https://github.com/kazari-qwp/petit-planet-flower-breeding" target="_blank">kazari-qwp/petit-planet-flower-breeding</a>（<code>references/rules.md</code>、<code>editor/flower-research-record.html</code>、<code>editor/flowers.png</code>）；机制与概率见其 <a href="https://github.com/kazari-qwp/petit-planet-flower-breeding#%E6%9C%80%E4%BC%98%E5%B8%83%E5%B1%80" target="_blank">最优布局 / 满浇水概率</a> 与 <code>analysis/2026-12-25</code>。花种获取分类（常驻 6 / 沐雪季限定冰凌花 / 星海限定 6）依据游戏内商店与星屿获取途径整理。</p>
       <p>模拟规则：每天随机打乱原有亲本 → 从八邻域符合配方且未锁定的邻花中等概率选配偶 → 立即锁双亲（无产出也不解除）→ 按 p 判生花、按 q 判新色 → 落点优先发起者上下左右空地，无正交空位才看斜角，新苗立即占格、次日才参与配对。新色上限按账号与品质合并（蓝 10 / 紫 8 / 金 6），复制不占新色名额。<b>新花计入区块负载：</b>每区块「亲本 + 新花」合计 ≤ 133 朵（9975/10000 负载），满载后不再出苗。</p>
       <p>摆放约束：独立组之间横竖各隔 1 格，防止非目标配方抢锁；双排 ABBA 用于双方都不能自交的 A+B，2×2 同色块用于自交 A+A，1+1 独立组用于至少一方能自交的 A+B。默认区块外围一圈为空地；若多个区块紧邻摆放，请取消勾选「区块外围是空地」或留出空行。</p>
-      <p>采摘与退化：蓝品质累计采摘 7 次、紫 6 次、金 5 次后退化为同品种白品质花（仍占格、仍可当亲本）；摘后变花苞，次日不参与杂交判定、再次日恢复花朵。花苞仍占格并计入 75 负载，模拟中从「可参与配对的亲本」中排除。</p>
+      <p>花苞与采摘：<b>开放花朵和花苞两种形态都能参与杂交</b>（依据仓库 <code>history/机制/杂交规则.txt</code>「开放和花苞状态都能参与杂交」、<code>references/rules.md</code>「开花和花苞都可繁殖」及社区攻略「只有花苞、花株两种形态可以参与杂交」）。当日新出的花不参与<b>当天</b>已结算的判定，从次日起可用。采摘后当场退回花苞、次日恢复开放花朵；蓝品质累计采摘 7 次、紫 6 次、金 5 次后退化为同品种白品质花（仍占格、仍可当亲本），因此防退化的正确做法是<b>不采</b>而非保持花苞。花苞占格并计入 75 负载，模拟中同样算可参与配对的亲本。</p>
       <p>每日新色上限与概率均为玩家观测推算，非官方确认机制；预测只作规划参考。<b>数据持久化：</b>所有数据（初始库存与锁定状态、手动调整、当日新花、退化登记、每格采摘/花苞状态、区块相对位置与不完整区块设置、全部参数与预留模式）在每次更新后自动保存在本机浏览器 localStorage，刷新或更新页面不会清空；「完整导出数据 JSON」可把全部状态打包带走，「完整导入数据 JSON」可原样还原（也兼容旧版方案 JSON）。</p>
     </div>
   </section>
+</div>
+
+<div class="modal-mask" id="recalcMask" style="display:none" role="dialog" aria-modal="true" aria-labelledby="recalcTitle">
+  <div class="modal">
+    <h3 id="recalcTitle"><span class="warn-ico">⚠</span> 完全重算将覆盖当前摆放</h3>
+    <div id="recalcWarn">
+      <p>此操作会按当前库存与参数<b>从零重新生成全部区块的 16×16 摆放</b>，并非「最少改动」：</p>
+      <ul>
+        <li>当前各区块摆法会被<b>整块覆盖</b>，已保存的摆放基准同步替换；</li>
+        <li>单格采摘 / 花苞 / 退化状态会按位置重映射，可能与原花种不再一一对应；</li>
+        <li>手动指定的「保留 / 闲置」分区会重置（重排后按库存自动重算）。</li>
+      </ul>
+      <div class="safe-box">不会丢失：初始库存与锁定、手动调整、当日新花、退化登记、区块相对位置与不完整区块设置、概率与预留参数。</div>
+      <div class="modal-actions">
+        <button class="btn sm" id="recalcCancel">取消</button>
+        <button class="btn sm" id="recalcBackup">先导出备份</button>
+        <button class="btn sm danger" id="recalcConfirm">确认完全重算</button>
+      </div>
+    </div>
+    <div id="recalcProgress" style="display:none">
+      <div class="prog-label"><span id="recalcStep">准备中…</span><span id="recalcPct">0%</span></div>
+      <div class="prog-track"><div class="prog-bar" id="recalcBar"></div></div>
+      <div class="sub" id="recalcSub" style="margin-top:8px">正在计算，请勿关闭页面…</div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -585,7 +743,7 @@ let invPick = {};        // 'sp:color' -> {picks, buds, pickedToday, degraded}�
 const PICK_LIMIT = {1:7, 2:6, 3:5};
 const STORE_KEY = 'petit_planet_flower_layout_baseline_v3';
 const FOLD_KEY = 'petit_planet_flower_fold_v1';
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 let foldState = {};
 function stateKey(ci,r,c){ return ci+':'+r+':'+c; }
 function getState(ci,r,c){
@@ -638,23 +796,20 @@ function idleEnabledQty(k,used){
 function idleFlowerAvail(k,used){
   const q=inv[k]||0;
   if(q===Infinity) return Infinity;
-  return Math.max(0, idleQty(k,used)-invBuds(k)-idleEnabledQty(k,used));
+  return Math.max(0, idleQty(k,used)-idleEnabledQty(k,used));
 }
-// 可用于杂交判定的库存：只有田里已摆的花 + 显式启用为花朵的闲置花；其余闲置花默认花苞采集
+// 可用于杂交判定的库存：田里已摆 + 显式启用为亲本的闲置花。
+// 花苞与开放花朵都能参与杂交，因此不再按花苞形态排除亲本。
 function effectiveInv(used){
   const u=used||fieldUsed(), o={};
   for(const [k,v] of Object.entries(inv)){
     if(v===Infinity){ o[k]=Infinity; continue; }
-    o[k]=Math.max(0, Math.min(v-invBuds(k), (u[k]||0)+idleEnabledQty(k,u)));
+    o[k]=Math.max(0, Math.min(v, (u[k]||0)+idleEnabledQty(k,u)));
   }
   return o;
 }
-// 非花苞库存（所有花朵状态的花，含田里与闲置区）
-function nonBudInv(){
-  const o={};
-  for(const [k,v] of Object.entries(inv)) o[k]= v===Infinity ? Infinity : Math.max(0,v-invBuds(k));
-  return o;
-}
+// 可参与杂交的全部库存（花苞与开放花朵都可，保留函数名兼容调用点）
+function nonBudInv(){ return cloneInv(inv); }
 // 新挖 / 新杂交的花朵状态花材需要闲置区花色作搭档时，启用对应闲置花并单独提示「今日不采」
 function detectIdleNeedsFromNewDigs(){
   const used=fieldUsed(), eff=effectiveInv(used), newKeys=new Set();
@@ -699,14 +854,8 @@ function degradedToken(sp){
   const c = cols['W'] ? 'W' : Object.keys(cols).find(k=>cols[k][3]===0);
   return sp+':'+c;
 }
-function budSetsOf(grids){
-  return grids.map((g,ci)=>{
-    const s=new Set();
-    for(let r=0;r<16;r++) for(let c=0;c<16;c++)
-      if(g[r][c]!=='.' && getState(ci,r,c).bud) s.add(r*16+c);
-    return s;
-  });
-}
+// 花苞与开放花朵都能参与杂交，不再把花苞从配对/模拟中排除；保留签名兼容调用点
+function budSetsOf(grids){ return grids.map(()=>new Set()); }
 function remapCellState(oldGrids,newGrids){
   // 按花种+花色继承采摘次数（同花色可互换，保守取剩余次数最少的）
   const pool={};
@@ -758,9 +907,10 @@ function sampleInv(){
   for (const [k,v] of Object.entries(fill)) o[k]=v;
   return o;
 }
-function todayNewMap(onlyFlower){
+// 当日新出的花不参与「当天」结算，但录入后是为次日排布，花苞形态同样可参与杂交
+function todayNewMap(){
   const m={};
-  for (const e of todayEntries) if(!onlyFlower || e.state!=='bud') m[ckey(e.sp,e.c)]=(m[ckey(e.sp,e.c)]||0)+e.n;
+  for (const e of todayEntries) m[ckey(e.sp,e.c)]=(m[ckey(e.sp,e.c)]||0)+e.n;
   return m;
 }
 function buildInvTable(){
@@ -782,7 +932,7 @@ function buildInvTable(){
           const k=ckey(sid,c);
           const add=added[k]||0, buds=invBuds(k), cur=inv[k]||0;
           const diff=invLocked&&baseInv ? cur-(baseInv[k]||0) : 0;
-          const tags=`${add?`<span class="added-tag" title="其中当日新出 +${add}">+${add}</span>`:''}${buds?`<span class="bud-tag" title="其中花苞 ${buds} 株，当天不参与杂交">苞${buds}</span>`:''}${diff&&!add?`<span class="cur-tag" title="当前实际库存 ${cur}，初始 ${baseInv[k]||0}">现${cur}</span>`:''}`;
+          const tags=`${add?`<span class="added-tag" title="其中当日新出 +${add}">+${add}</span>`:''}${buds?`<span class="bud-tag" title="其中花苞 ${buds} 株，花苞同样可参与杂交">苞${buds}</span>`:''}${diff&&!add?`<span class="cur-tag" title="当前实际库存 ${cur}，初始 ${baseInv[k]||0}">现${cur}</span>`:''}`;
           return `<span class="inv-cell" title="${sp.name}·${v[0]}${invLocked?'（初始库存已锁定）':''}">${chip(sid,c)}
             ${free?'<span class="inf">∞</span>':`<input type="number" min="0" step="1" value="${shown[k]||0}" data-key="${k}" ${invLocked?'disabled':''} aria-label="${sp.name}${v[0]}">`}
             <span class="sub" style="min-width:26px">${v[0]}</span>${tags}</span>`;
@@ -816,8 +966,8 @@ function updateInvSummary(){
   const tn=todayNewMap();
   const tnKinds=Object.keys(tn).length, tnTotal=Object.values(tn).reduce((a,b)=>a+b,0);
   document.getElementById('invSummary').innerHTML =
-    `当前库存 <b>${kinds}</b> 种花色、共 <b>${manual}</b> 株（其中当日新花 <b>${tnTotal}</b> 株 / ${tnKinds} 种，<b>花苞 ${buds}</b> 株不参与杂交）；6 种常驻花的白品质按 ∞ 计。${invLocked?'初始库存已锁定，后续增减请走「手动调整库存」；':'填好后点「锁定初始库存」固定基线；'}蓝色及以上新色今天只能由已开放花朵的亲本配出。`;
-  if(currentPlan) renderIdle();
+    `当前库存 <b>${kinds}</b> 种花色、共 <b>${manual}</b> 株（其中当日新花 <b>${tnTotal}</b> 株 / ${tnKinds} 种，<b>花苞 ${buds}</b> 株仍可参与杂交）；6 种常驻花的白品质按 ∞ 计。${invLocked?'初始库存已锁定，后续增减请走「手动调整库存」；':'填好后点「锁定初始库存」固定基线；'}花苞与开放花朵都可参与杂交，浇水是必要条件。`;
+  if(currentPlan){ computeZoneRows(); renderKeep(); renderIdle(); }
 }
 
 /* ---------- 当日新花录入 UI ---------- */
@@ -845,7 +995,7 @@ function renderTodayEntries(){
   else {
     box.innerHTML=todayEntries.map((e,i)=>`<span class="entry">${chip(e.sp,e.c,'sm')}
       <b>${FLOWER_BOOK[e.sp].name}·${cname(e.sp,e.c)}</b><span class="depth-tag d${cdepth(e.sp,e.c)}">${DEPTH_NAME[cdepth(e.sp,e.c)]}</span>
-      ×${e.n} <span class="badge ${e.state==='bud'?'p':'ok'}" style="padding:1px 6px;font-size:10px">${e.state==='bud'?'花苞 · 不参与杂交':'花朵'}</span>
+      ×${e.n} <span class="badge ${e.state==='bud'?'p':'ok'}" style="padding:1px 6px;font-size:10px">${e.state==='bud'?'花苞（仍可参与杂交）':'花朵'}</span>
       <button data-i="${i}" title="撤销这条录入">×</button></span>`).join('');
     box.querySelectorAll('button[data-i]').forEach(b=>b.addEventListener('click',()=>{
       const i=Number(b.dataset.i), e=todayEntries[i];
@@ -854,15 +1004,14 @@ function renderTodayEntries(){
       const ip={...getInvPick(k)};
       ip.buds=Math.max(0,Math.min(ip.buds||0,inv[k]===Infinity?999:inv[k]) - (e.state==='bud'?e.n:0));
       invPick[k]=ip;
-      if(e.state==='flower') idleEnabled[k]=Math.max(0,(idleEnabled[k]||0)-e.n);
       todayEntries.splice(i,1);
       buildInvTable(); renderTodayEntries(); renderAdjustEntries(); minimalUpdate();
     }));
   }
   const tn=todayNewMap(), buds=Object.values(tn).reduce((a,b)=>a+b,0)-Object.values(todayNewMap(true)).reduce((a,b)=>a+b,0);
   document.getElementById('todayNote').innerHTML = todayEntries.length
-    ? `本次录入 <b>${Object.values(tn).reduce((a,b)=>a+b,0)}</b> 株新花（其中花苞 <b>${buds}</b> 株<b>当天不参与杂交</b>，点「推进到次日」恢复花朵后再更新摆放即可补进方案）；花朵状态的已计入库存并触发最少改动更新。若因区块不足或负载已满无法全部摆入，会在下方明确提示。`
-    : `结算后把今天新杂交出的花录进来即可（默认花苞状态）。没有新花时，也可以直接点「按最少改动更新摆放」按当前库存微调；或「保存当前摆放为基准」把今天实际摆法存下来，明天继续承接。`;
+    ? `本次录入 <b>${Object.values(tn).reduce((a,b)=>a+b,0)}</b> 株新花（其中花苞 <b>${buds}</b> 株）。当日新花不参与<b>当天</b>结算，从次日起可用（花苞形态也能参与杂交）；已计入库存并触发最少改动更新，若因区块不足或负载已满无法全部摆入会明确提示。`
+    : `结算后把今天新杂交出的花录进来即可（默认按花朵/次日可用录入，也可标花苞）。没有新花时，也可以直接点「按最少改动更新摆放」按当前库存微调；或「保存当前摆放为基准」把今天实际摆法存下来，明天继续承接。`;
 }
 function addTodayEntry(){
   const sp=document.getElementById('newSp').value;
@@ -873,7 +1022,6 @@ function addTodayEntry(){
   const prevInv=inv[k]||0, prevBuds=getInvPick(k).buds||0;
   inv[k]=prevInv+n;
   if(state==='bud') invPick[k]={...getInvPick(k),buds:prevBuds+n};
-  else idleEnabled[k]=(idleEnabled[k]||0)+n;
   todayEntries.push({sp,c,n,state,prevInv,prevBuds});
   buildInvTable(); renderTodayEntries(); renderAdjustEntries(); minimalUpdate();
 }
@@ -959,7 +1107,7 @@ function renderAdjustEntries(){
     }));
   }
   const buds=Object.keys(inv).reduce((s,k)=>s+invBuds(k),0);
-  document.getElementById('adjSummary').innerHTML=`当前库存花苞 <b>${buds}</b> 株（花苞当天不参与杂交判定，点「推进到次日」恢复花朵）；手动调整记录 <b>${manualEntries.length}</b> 条，点 × 可逐条撤销。`;
+  document.getElementById('adjSummary').innerHTML=`当前库存花苞 <b>${buds}</b> 株（花苞同样可参与杂交，点「推进到次日」恢复为开放花朵）；手动调整记录 <b>${manualEntries.length}</b> 条，点 × 可逐条撤销。`;
 }
 function undoAllAdjustments(){
   while(manualEntries.length){ const e=manualEntries.pop(); applyManualEntry(e,-1); }
@@ -1477,8 +1625,9 @@ function matchPairs(grid, budSet){
       for(const u of comp){ if(used.has(u))continue; for(const v of adj[u]) if(!used.has(v)){match.set(u,v);match.set(v,u);used.add(u);used.add(v);break;} }
       continue;
     }
-    let best=new Map();
+    let best=new Map(), steps=0;
     function rec(idx, used, cur){
+      if(++steps>20000) return;   // 极端连通分量防止指数回溯卡死
       if(cur.size>best.size) best=new Map(cur);
       if(idx>=comp.length) return;
       const u=comp[idx];
@@ -1491,7 +1640,12 @@ function matchPairs(grid, budSet){
       }
     }
     rec(0,new Set(),new Map());
-    for(const [k,v] of best) match.set(k,v);
+    if(steps>20000){
+      const used=new Set();
+      for(const u of comp){ if(used.has(u))continue; for(const v of adj[u]) if(!used.has(v)){match.set(u,v);match.set(v,u);used.add(u);used.add(v);break;} }
+    } else {
+      for(const [k,v] of best) match.set(k,v);
+    }
   }
   const pairs=[], paired=new Set();
   for(const [u,v] of match) if(u<v){ pairs.push({u,v,tokU:grid[Math.floor(u/16)][u%16],tokV:grid[Math.floor(v/16)][v%16]}); paired.add(u); paired.add(v); }
@@ -1665,7 +1819,8 @@ function minimalUpdate(){
   const budSets=budSetsOf(base);
   const baselineUsed=usedInGrids(base);
   const preUsed={1:0,2:0,3:0};
-  base.forEach((g,ci)=>{ for(const pr of matchPairs(g,budSets[ci]).pairs){ const rec=pairRec(pr); if(rec) preUsed[rec.depth]++; } });
+  const prePairs=base.map((g,ci)=>matchPairs(g,budSets[ci]).pairs);
+  prePairs.forEach(ps=>{ for(const pr of ps){ const rec=pairRec(pr); if(rec) preUsed[rec.depth]++; } });
   // 新挖 / 新杂交的花朵状态花材若需要闲置区花色作搭档，启用这些闲置花并单独提示「今日不采」
   const digAlerts=detectIdleNeedsFromNewDigs();
   const eff=effectiveInv(baselineUsed), avail={};
@@ -1702,7 +1857,7 @@ function minimalUpdate(){
   let work=cloneGrids(base), fl=chunkFlowers.slice();
   // 先处理基准本身超出新父本上限的情况（如降低了预留或减少了区块数）
   const removableInit=[];
-  work.forEach((g,ci)=>{ for(const pr of matchPairs(g,budSets[ci]).pairs) removableInit.push({ci,...pr,val:pairValue(pr)}); });
+  prePairs.forEach((ps,ci)=>{ for(const pr of ps) removableInit.push({ci,...pr,val:pairValue(pr)}); });
   removableInit.sort((a,b)=>a.val-b.val);
   for(const pr of removableInit){
     if(fl[pr.ci]<=caps[pr.ci]) continue;
@@ -1747,9 +1902,11 @@ function minimalUpdate(){
   const ev=simulateCombined(sim,p,q,reps);
   const chunks=summarizeChunks(work,ev,budSets);
   const d=diffAgainst(base,work);
-  // 完全重排对照：需要改动多少格
-  const fresh=generatePlan(p,q,N,objective,openBorder,keepChildren,caps,300,true);
-  d.freshChangedCount=diffAgainst(base,fresh.chunks.map(c=>c.grid)).changedCount;
+  // 完全重排对照：只算布局差异，不跑 2×300 次产出模拟（纯展示指标，避免拖慢最少改动更新）
+  const freshAvail=nonBudInv();
+  const freshReq=allocatePairs(p,q,objective==='gold'?'goldFirst':'balanced',freshAvail,null).requests;
+  const freshGrids=packChunks(freshReq,false,N,caps,masks).map(c=>c.grid);
+  d.freshChangedCount=diffAgainst(base,freshGrids).changedCount;
   d.unmet=unmet;
   diffInfo=d;
   // 新摆上的花继承库存中该花色的累计采摘次数
@@ -1776,7 +1933,7 @@ function freshReplan(){
   const openBorder=document.getElementById('openBorder').checked;
   const keepChildren=document.getElementById('keepChildren').checked;
   const oldBaseline=baseline;
-  // 完全重排 = 按当前全部非花苞库存重新排布（不扣田里已摆；闲置区默认花苞口径只在「最少改动更新」里生效）
+  // 完全重排 = 按当前全部库存重新排布（花苞也可参与，不扣田里已摆；「最少改动更新」才按已摆/启用口径）
   idleEnabled={};
   currentPlan=generatePlan(p,q,N,objective,openBorder,keepChildren,caps,700,true);
   currentPlan.keepChildren=keepChildren;
@@ -1785,7 +1942,7 @@ function freshReplan(){
   idleAlertsGlobal=[];
   baseline=cloneGrids(currentPlan.chunks.map(c=>c.grid));
   remapCellState(oldBaseline,baseline);
-  idleEnabled={};   // 重排后田里已摆好，剩余闲置花恢复默认花苞采集状态
+  idleEnabled={};   // 重排后田里已摆好，剩余闲置花恢复可采状态
   saveBaseline();
   renderAll();
 }
@@ -1798,6 +1955,7 @@ function snapshotState(){
     inv:encodeInv(inv), baseInv:baseInv?encodeInv(baseInv):null, invLocked:!!invLocked,
     todayEntries:deepCopy(todayEntries), manualEntries:deepCopy(manualEntries), degenEntries:deepCopy(degenEntries),
     idleEnabled:deepCopy(idleEnabled), idleAlertsGlobal:deepCopy(idleAlertsGlobal),
+    keepZoneManual:deepCopy(keepZoneManual),
     cellState:deepCopy(cellState), invPick:deepCopy(invPick),
     mapCells:deepCopy(mapCells), brushMode, editPartialIdx, manualReserveVal,
     params:{preset:val('preset'),p:val('pVal'),q:val('qVal'),chunks:val('chunks'),objective:val('objective'),
@@ -1822,6 +1980,7 @@ function restoreState(obj){
   if(Array.isArray(s.degenEntries)) degenEntries=deepCopy(s.degenEntries);
   if(s.idleEnabled&&typeof s.idleEnabled==='object') idleEnabled=deepCopy(s.idleEnabled);
   if(Array.isArray(s.idleAlertsGlobal)) idleAlertsGlobal=deepCopy(s.idleAlertsGlobal);
+  if(s.keepZoneManual&&typeof s.keepZoneManual==='object') keepZoneManual=deepCopy(s.keepZoneManual);
   if(s.cellState&&typeof s.cellState==='object') cellState=deepCopy(s.cellState);
   if(s.invPick&&typeof s.invPick==='object') invPick=deepCopy(s.invPick);
   if(Array.isArray(s.mapCells)&&s.mapCells.length) mapCells=s.mapCells.map(normalizeMapCell);
@@ -2266,11 +2425,11 @@ function renderChunks(plan){
     const st=getState(activeChunk,r,col);
     let cls=d&&d.changed.has(id)?' changed':'';
     if(tok!=='.'){
-      if(st.bud) cls+=' bud';
-      else if(st.pickedToday) cls+=' picked';
+      if(st.pickedToday) cls+=' picked';
+      else if(st.bud) cls+=' bud';
       else if(st.degraded) cls+=' degraded';
     }
-    const stateTxt=st.bud?' · 花苞（今日不参与杂交）':st.pickedToday?' · 今日已摘（明日花苞）':st.degraded?' · 已退化为白品质':'';
+    const stateTxt=st.pickedToday?' · 今日已摘（现为花苞，明日开花）':st.bud?' · 花苞（明日开花，仍可参与杂交）':st.degraded?' · 已退化为白品质':'';
     const isRem=d&&d.removed.has(id);
     if(isRem){
       html+=`<div class="cell empty removed" title="第${r+1}行 第${col+1}列 · 本次移除"></div>`;
@@ -2341,18 +2500,22 @@ function renderPickTable(){
   const byDepth=[1,2,3].map(d=>pickable.filter(x=>x.depth===d).length);
   const near=pickable.filter(x=>x.st.picks===x.limit-1).length;
   const invKeys=invPickKeys(), used=usedInPlan();
-  let invCanPick=0, invBuds=0, invDeg=0, invNear=0;
+  const keepKeys=new Set(keepRowsCache.map(r=>r.k));
+  let invCanPick=0, invBuds=0, invDeg=0, invNear=0, keepQty=0;
   for(const k of invKeys){
     const [sp,c]=k.split(':'), d=cdepth(sp,c), lim=PICK_LIMIT[d], ip=getInvPick(k), qty=inv[k]||0;
-    const free=Math.max(0,qty-(used[k]||0)-(ip.buds||0));
+    const rest=Math.max(0,qty-(used[k]||0));
+    if(keepKeys.has(k)){ keepQty+=rest; continue; }   // 链路保留区：不采
+    const free=Math.max(0,rest-(ip.buds||0));
     if(free>0 && ip.picks<lim){ invCanPick+=free; byDepth[d-1]+=free; if(ip.picks===lim-1) invNear+=free; }
     invBuds+=ip.buds||0; invDeg+=ip.degraded||0;
   }
   document.getElementById('pickSummary').innerHTML=`
     <span class="diff-pill add">今日可采摘 <b>${pickable.length+invCanPick}</b> 株（摆放中 ${pickable.length} + 闲置采集区 ${invCanPick}；蓝 ${byDepth[0]} / 紫 ${byDepth[1]} / 金 ${byDepth[2]}）</span>
+    ${keepQty?`<span class="diff-pill keep">🔒 链路保留区不采 <b>${keepQty}</b> 株</span>`:''}
     ${near+invNear?`<span class="diff-pill edit">再摘 1 次即退化 <b>${near+invNear}</b> 株</span>`:''}
-    <span class="diff-pill">花苞 <b>${budRows.length+invBuds}</b> 株（今日跳过杂交）</span>
-    <span class="diff-pill">今日已摘 <b>${pickedRows.length}</b> 株（明日花苞）</span>
+    <span class="diff-pill">花苞 <b>${budRows.length+invBuds}</b> 株（含今日已摘，仍可参与杂交）</span>
+    <span class="diff-pill">今日已摘 <b>${pickedRows.length}</b> 株（现已变花苞，明日开花）</span>
     <span class="diff-pill del">已退化 <b>${degraded.length+invDeg}</b> 株</span>`;
   renderInvPickTable();
   const tbl=document.getElementById('pickTable');
@@ -2362,10 +2525,10 @@ function renderPickTable(){
   for(const x of rows){
     const st=x.st, posTxt=`区块${x.ci+1} · ${x.r+1}行${x.c+1}列`;
     const canPick=x.limit>0 && !st.bud && !st.pickedToday && st.picks<x.limit;
-    const stateVal=st.bud?'bud':st.pickedToday?'picked':'flower';
+    const stateVal=st.pickedToday?'picked':st.bud?'bud':'flower';
     const statusTxt=st.degraded?'<span class="badge">已退化白品质</span>'
-      :st.bud?'<span class="badge p">花苞 · 不参与杂交</span>'
-      :st.pickedToday?'<span class="badge t">今日已摘 · 明日花苞</span>'
+      :st.pickedToday?'<span class="badge t">今日已摘 · 现为花苞，明日开花</span>'
+      :st.bud?'<span class="badge p">花苞 · 明日开花（仍可参与杂交）</span>'
       :x.limit===0?'<span class="badge">白品质 · 不可采摘</span>'
       :st.picks>=x.limit?'<span class="badge warn">已达上限（请标记退化）</span>'
       :st.picks===x.limit-1?'<span class="badge g">再摘 1 次即退化</span>'
@@ -2378,8 +2541,8 @@ function renderPickTable(){
       <td>${x.limit?Math.max(0,x.limit-st.picks)+' / '+x.limit:'—'}</td>
       <td><select data-state="${x.ci}:${x.r}:${x.c}">
         <option value="flower" ${stateVal==='flower'?'selected':''}>花朵</option>
-        <option value="bud" ${stateVal==='bud'?'selected':''}>花苞（今日跳过）</option>
-        <option value="picked" ${stateVal==='picked'?'selected':''}>今日已摘（明日花苞）</option>
+        <option value="bud" ${stateVal==='bud'?'selected':''}>花苞（明日开花，仍可参与杂交）</option>
+        <option value="picked" ${stateVal==='picked'?'selected':''}>今日已摘（现为花苞，明日开花）</option>
       </select><br>${statusTxt}</td>
       <td><div class="row" style="gap:4px">
         <button class="btn sm" data-pick="${x.ci}:${x.r}:${x.c}" ${canPick?'':'disabled'}>记录今日采摘</button>
@@ -2398,7 +2561,8 @@ function renderPickTable(){
   tbl.querySelectorAll('select[data-state]').forEach(sel=>sel.addEventListener('change',()=>{
     const [ci,r,c]=sel.dataset.state.split(':').map(Number);
     const st=getState(ci,r,c);
-    st.bud=sel.value==='bud'; st.pickedToday=sel.value==='picked';
+    st.pickedToday=sel.value==='picked';
+    st.bud=sel.value==='bud'||st.pickedToday;   // 摘完当场即花苞
     setState(ci,r,c,st); minimalUpdate();
   }));
   tbl.querySelectorAll('button[data-pick]').forEach(b=>b.addEventListener('click',()=>{
@@ -2413,7 +2577,7 @@ function renderPickTable(){
   }));
   const dgTxt=degraded.length?degraded.map(x=>`${chip(x.sp,x.col,'sm')}${FLOWER_BOOK[x.sp].name}·${cname(x.sp,x.col)}（区块${x.ci+1} ${x.r+1}行${x.c+1}列）`).join('、'):'暂无';
   document.getElementById('pickFoot').innerHTML=`<b>已退化为同品种白品质花：</b>${dgTxt}<br>
-    <b>口径：</b>蓝 7 / 紫 6 / 金 5 次采摘后退化；刚摘完的花变成花苞，<b>次日不参与杂交判定</b>，再次日恢复花朵。花苞仍占格且计入 75 负载。新录入的当日新花默认花苞状态、采摘 0 次；闲置采集区默认花苞状态，需启用杂交花材见「闲置花采集清单」的今日不采提示。采摘记录随方案 JSON 一起导出。`;
+    <b>口径：</b>蓝 7 / 紫 6 / 金 5 次采摘后退化；刚摘完的花<b>当场变花苞，次日恢复开放花朵</b>，花苞仍可参与杂交。花苞占格且计入 75 负载。防退化要靠<b>不采</b>（见「链路保留区」）。采摘记录随方案 JSON 一起导出。`;
 }
 function invPickKeys(){
   const tn=todayNewMap();
@@ -2472,6 +2636,7 @@ function recordInvPick(k){
   } else {
     ip.picks++;
     ip.pickedToday=(ip.pickedToday||0)+1;
+    ip.buds=(ip.buds||0)+1;   // 摘完当场退回花苞，次日恢复开放花朵
   }
   invPick[k]=ip;
   buildInvTable(); renderTodayEntries(); minimalUpdate();
@@ -2486,7 +2651,7 @@ function recordPick(ci,r,c){
     baseline[ci][r][c]=degradedToken(sp);
     setState(ci,r,c,{picks:0,bud:false,pickedToday:false,degraded:true});
   } else {
-    st.pickedToday=true; st.degraded=false;
+    st.pickedToday=true; st.bud=true; st.degraded=false;   // 摘完当场变花苞，次日恢复花朵
     setState(ci,r,c,st);
   }
   minimalUpdate();
@@ -2503,17 +2668,13 @@ function advanceDay(){
   idleAlertsGlobal=[];
   for(const k of Object.keys(cellState)){
     const st=cellState[k];
-    st.bud=!!st.pickedToday;
-    st.pickedToday=false;
-    if(!st.picks&&!st.bud&&!st.degraded) delete cellState[k];
+    st.bud=false; st.pickedToday=false;   // 今日已摘当场变花苞，次日恢复为开放花朵
+    if(!st.picks&&!st.degraded) delete cellState[k];
   }
   for(const k of Object.keys(invPick)){
     const ip=invPick[k];
-    const recovered=Math.max(0,(ip.buds||0)-(ip.pickedToday||0)); // 昨日花苞今日恢复为花朵
-    if(recovered>0) idleEnabled[k]=(idleEnabled[k]||0)+recovered; // 恢复的花朵可用于杂交，不再默认采摘
-    ip.buds=ip.pickedToday||0;
-    ip.pickedToday=0;
-    if(!ip.picks&&!ip.buds&&!ip.degraded) delete invPick[k];
+    ip.buds=0; ip.pickedToday=0;          // 昨日花苞次日恢复为开放花朵
+    if(!ip.picks&&!ip.degraded) delete invPick[k];
   }
   minimalUpdate();
 }
@@ -2528,31 +2689,131 @@ function clearAllBuds(){
   }
   minimalUpdate();
 }
-/* ---------- 闲置花采集清单（默认花苞状态持续采，需用时单独提示不采） ---------- */
+/* ---------- 链路保留区（金花前置 · 不采防退化）与闲置采集区（可随意采） ---------- */
 function usedInPlan(){
   return usedInGrids(currentPlan?currentPlan.chunks.map(c=>c.grid):baseline);
 }
-let idleRowsCache=[];
-function computeIdleRows(){
-  const used=usedInPlan(), rows=[];
+let keepZoneManual = {};   // 'sp:color' -> 'keep' | 'idle' 手动覆盖自动分区
+let keepRowsCache = [], idleRowsCache = [];
+// 该花色作为亲本参与、且产物继续通往金花的配方
+function chainRecipesOf(sp,c){
+  return ALL_RECIPES.filter(r=>r.sp===sp && (r.a===c||r.b===c) && CHAIN_DIST.has(ckey(sp,r.result)));
+}
+// 该花色沿配方还能育出的金花目标
+function goldTargetsOf(sp,c){
+  const seen=new Set([ckey(sp,c)]), gold=new Set();
+  let frontier=[c];
+  for(let step=0;step<4 && frontier.length;step++){
+    const next=[];
+    for(const r of ALL_RECIPES){
+      if(r.sp!==sp || (!frontier.includes(r.a) && !frontier.includes(r.b))) continue;
+      if(r.depth===3) gold.add(cname(sp,r.result));
+      const rc=ckey(sp,r.result);
+      if(!seen.has(rc)){ seen.add(rc); next.push(r.result); }
+    }
+    frontier=next;
+  }
+  return [...gold];
+}
+function computeZoneRows(){
+  // 「缺配对颜色」指手头根本没有该搭档花色，而不是没摆上田（未摆的搭档可随时启用）
+  const used=usedInPlan(), avail=inv, keep=[], idle=[];
   for(const sp of SPECIES_ORDER){
     for(const [c,v] of Object.entries(FLOWER_BOOK[sp].colors)){
       const k=ckey(sp,c), qty=inv[k]||0;
       if(qty===Infinity || qty<=0) continue;
-      const inField=used[k]||0, idle=Math.max(0,qty-inField);
-      if(idle<=0) continue;
+      const inField=used[k]||0, unplaced=Math.max(0,qty-inField);
+      if(unplaced<=0) continue;
       const d=v[3], lim=PICK_LIMIT[d]||0, ip=getInvPick(k);
       const leftPer=Math.max(0,lim-(ip.picks||0));
       const enabled=idleEnabledQty(k,used), buds=invBuds(k);
-      const harvest=Math.max(0,idle-enabled);       // 照常采集（默认花苞）的株数
-      const budDefault=Math.max(0,harvest-buds);
-      rows.push({sp,c,k,label:v[0],d,qty,inField,idle,enabled,buds,budDefault,harvest,
-        lim,ip,leftPer,totalPicks:lim?harvest*leftPer:0,white:lim?harvest:0});
+      const base={sp,c,k,label:v[0],d,qty,inField,idle:unplaced,enabled,buds,
+        lim,ip,leftPer,harvest:Math.max(0,unplaced-enabled),
+        totalPicks:lim?Math.max(0,unplaced-enabled)*leftPer:0,white:lim?Math.max(0,unplaced-enabled):0};
+      const recs=d>0?chainRecipesOf(sp,c):[];
+      const missing=[];
+      for(const r of recs){
+        if(r.a===r.b){
+          if((avail[k]||0)<2) missing.push({other:c,need:2-(avail[k]||0),result:r.result});
+        } else {
+          const other=r.a===c?r.b:r.a;
+          if((avail[ckey(sp,other)]||0)<=0) missing.push({other,need:1,result:r.result});
+        }
+      }
+      const ready=recs.length>0 && missing.length===0;
+      const manual=keepZoneManual[k];
+      // 只要在金花链路中（作为亲本能通往金花）且未摆入田，就进保留区不采防退化；
+      // 「缺配对」与「配对已齐备用」只作为保留原因展示，不作为进保留区的门槛。
+      const goKeep = manual==='keep' || (manual!=='idle' && recs.length>0);
+      const gapText=missing.length
+        ? missing.map(m=>`缺 ${cname(sp,m.other)} → ${cname(sp,m.result)}`).join('；')
+        : recs.length ? '配对已齐 · 田位/负载不足，留作备用防退化' : '';
+      const row={...base,recs,missing,ready,manual,
+        targets:goldTargetsOf(sp,c),gapText};
+      if(goKeep && lim>0) keep.push(row); else idle.push(row);
     }
   }
-  rows.sort((a,b)=>(b.d-a.d)||(b.idle-a.idle)||a.sp.localeCompare(b.sp));
-  idleRowsCache=rows;
-  return rows;
+  const cmp=(a,b)=>(b.d-a.d)||(b.idle-a.idle)||a.sp.localeCompare(b.sp);
+  keep.sort(cmp); idle.sort(cmp);
+  keepRowsCache=keep; idleRowsCache=idle;
+  return {keep,idle};
+}
+function computeIdleRows(){ return computeZoneRows().idle; }
+function keepText(){
+  const rows=keepRowsCache;
+  const total=rows.reduce((s,r)=>s+r.idle,0);
+  const byDepth=[1,2,3].map(d=>rows.filter(r=>r.d===d).reduce((s,r)=>s+r.idle,0));
+  const blocks=Math.ceil(total/MAX_FLOWERS);
+  const lines=[`【星布谷地 · 链路保留区（金花前置 · 不采防退化）】`,
+    `保留合计 ${total} 株（蓝 ${byDepth[0]} / 紫 ${byDepth[1]} / 金 ${byDepth[2]}）· 负载 ${total*LOAD_PER_FLOWER} · 需 ${blocks} 块独立区块（单块 ≤${MAX_FLOWERS} 朵）`,
+    `这些花能作为亲本通往金花，虽未摆入田也<b>不要采摘</b>（花苞也能杂交，防退化只能靠不采）。缺配对的育出搭档、或田位腾出后，重新生成/最少改动更新即可调回杂交田。`];
+  for(const r of rows){
+    const dg=degradedToken(r.sp), dgName=FLOWER_BOOK[dg.split(':')[0]].name+'·'+cname(dg.split(':')[0],dg.split(':')[1]);
+    lines.push(`${FLOWER_BOOK[r.sp].name}·${r.label}（${DEPTH_NAME[r.d]}）保留 ${r.idle} 株｜库存 ${r.qty}｜田里 ${r.inField}｜金花目标 ${r.targets.join('、')||'—'}｜${r.gapText||'手动保留'}｜可采 ${r.lim} 次/株（已采 ${r.ip.picks||0}，剩 ${r.leftPer}）｜采满退化得 ${dgName}`);
+  }
+  return lines.join('\n');
+}
+function renderKeep(){
+  const rows=keepRowsCache;
+  const total=rows.reduce((s,r)=>s+r.idle,0);
+  const byDepth=[1,2,3].map(d=>rows.filter(r=>r.d===d).reduce((s,r)=>s+r.idle,0));
+  const blocks=Math.ceil(total/MAX_FLOWERS);
+  document.getElementById('keepSummary').innerHTML=`
+    <span class="diff-pill keep">🔒 链路保留 · 不采防退化 <b>${total}</b> 株（蓝 ${byDepth[0]} / 紫 ${byDepth[1]} / 金 ${byDepth[2]}）</span>
+    <span class="diff-pill">${total*LOAD_PER_FLOWER} 负载 · 需 <b>${blocks}</b> 块独立区块（每块 ≤${MAX_FLOWERS} 朵）</span>
+    <span class="diff-pill edit">采满即退化：蓝 7 / 紫 6 / 金 5 次 → 同品种白品质，金花链需重育</span>`;
+  const tbl=document.getElementById('keepTable');
+  if(!rows.length){ tbl.innerHTML='<tbody><tr><td class="sub" style="padding:14px">没有需要保留的链路花：未摆入方案的蓝/紫/金花均不在金花链路中（或已被手动划到闲置采集区）。</td></tr></tbody>'; }
+  else {
+    let html='<thead><tr><th>花材（保留株数）</th><th>品质</th><th class="num">库存 / 方案 / 保留</th><th>可通往金花</th><th>保留原因（缺配对 / 备用）</th><th>单株可采 / 已采 / 还可摘</th><th>误采退化后果</th><th>分区</th></tr></thead><tbody>';
+    for(const r of rows){
+      const dg=degradedToken(r.sp), dgName=FLOWER_BOOK[dg.split(':')[0]].name+'·'+cname(dg.split(':')[0],dg.split(':')[1]);
+      const gap=r.missing.map(m=>`缺 ${chip(r.sp,m.other,'sm')}${cname(r.sp,m.other)}${m.need>1?' ×'+m.need:''} → ${chip(r.sp,m.result,'sm')}${cname(r.sp,m.result)}`).join('<br>')
+        || (r.recs.length ? `配对已齐 · 备用<br><span class="sub">${r.recs.map(x=>`${x.a}+${x.b}→${cname(r.sp,x.result)}`).join('、')}</span>` : '');
+      html+=`<tr class="keep-row">
+        <td>${chip(r.sp,r.c,'sm')} <b>${FLOWER_BOOK[r.sp].name}·${r.label}</b> ${catBadge(r.sp,true)}</td>
+        <td><span class="depth-tag d${r.d}">${DEPTH_NAME[r.d]}</span></td>
+        <td class="num">${r.qty} / ${r.inField} / <b>${r.idle}</b> 株 · ${r.idle*LOAD_PER_FLOWER} 负载</td>
+        <td>${r.targets.length?r.targets.map(t=>`${chip(r.sp,Object.keys(FLOWER_BOOK[r.sp].colors).find(cc=>cname(r.sp,cc)===t),'sm')}${t}`).join('、'):'—'}</td>
+        <td>${gap||'手动保留'}${r.manual==='keep'?' <span class="badge p" style="padding:1px 6px;font-size:10px">手动</span>':''}</td>
+        <td>${r.lim} 次 / <input type="number" min="0" max="${r.lim}" step="1" value="${r.ip.picks||0}" data-keeppicks="${r.k}" style="width:48px;padding:2px 4px;font-size:12px;text-align:right" aria-label="已采次数"> 次 / <b>${r.leftPer}</b> 次</td>
+        <td>${chip(dg.split(':')[0],dg.split(':')[1],'sm')} ${dgName} ×${r.idle}（链路断）</td>
+        <td><button class="btn sm" data-zoneidle="${r.k}" title="移到闲置采集区，可随意采">改闲置</button></td></tr>`;
+    }
+    tbl.innerHTML=html+'</tbody>';
+    tbl.querySelectorAll('input[data-keeppicks]').forEach(inp=>inp.addEventListener('change',()=>{
+      const k=inp.getAttribute('data-keeppicks'), ip={...getInvPick(k)};
+      ip.picks=Math.max(0,Math.min(PICK_LIMIT[cdepth(...k.split(':'))]||0,Math.floor(Number(inp.value)||0)));
+      invPick[k]=ip;
+      renderPickTable(); renderAll(); saveBaseline();
+    }));
+    tbl.querySelectorAll('button[data-zoneidle]').forEach(b=>b.addEventListener('click',()=>{
+      keepZoneManual[b.getAttribute('data-zoneidle')]='idle';
+      renderAll(); saveBaseline();
+    }));
+  }
+  document.getElementById('keepFoot').textContent =
+    `前 ${Math.min(MAX_FLOWERS,total)} 株可放 1 块保留区${total>MAX_FLOWERS?`，超出部分需再占 ${blocks-1} 块`:''}；田位/负载或配对腾出后点「按最少改动更新摆放」，这些花会自动调回杂交田。`;
 }
 function idleAlertText(){
   const rows=idleRowsCache.filter(r=>r.enabled>0);
@@ -2561,8 +2822,8 @@ function idleAlertText(){
   const reasonMap={};
   for(const a of idleAlertsGlobal) reasonMap[ckey(a.sp,a.c)]=a.reason||'新挖 / 新杂交花材需要此花色作搭档';
   const detail=rows.map(r=>`${chip(r.sp,r.c,'sm')}${FLOWER_BOOK[r.sp].name}·${r.label} <b>${r.enabled}</b> 株（闲置 ${r.idle} 株中暂停采集，其余 ${r.harvest} 株照常采）${reasonMap[r.k]?`<span class="sub"> · ${reasonMap[r.k]}</span>`:''}`).join('<br>');
-  return `<b>⚠ 今日暂停采集（保持花朵状态用于杂交）：共 ${total} 株</b><br>${detail}<br>
-    <span class="sub">这些花是因新挖 / 新杂交花材需要搭配，或你手动启用为杂交亲本；<b>今天不要采</b>，保持花朵状态参与杂交判定。可在下方表格把「启用杂交」数量改回 0 恢复采集。</span>`;
+  return `<b>⚠ 今日暂停采集（调去当杂交搭档）：共 ${total} 株</b><br>${detail}<br>
+    <span class="sub">这些花是因新挖 / 新杂交花材需要搭配，或你手动启用为杂交亲本；<b>今天不要采</b>，避免消耗/退化。可在下方表格把「启用杂交」数量改回 0 恢复采集。</span>`;
 }
 function idleText(){
   const rows=idleRowsCache;
@@ -2575,8 +2836,8 @@ function idleText(){
   const blocks=Math.ceil(total/MAX_FLOWERS);
   const lines=[`【星布谷地 · 闲置花采集区清单】`,
     `闲置合计 ${total} 株（蓝 ${byDepth[0]} / 紫 ${byDepth[1]} / 金 ${byDepth[2]} / 白 ${white}）· 负载 ${total*LOAD_PER_FLOWER} · 需 ${blocks} 块采集区（单块 ≤${MAX_FLOWERS} 朵）`,
-    `闲置区默认花苞状态；累计可采摘 ${picks} 次（摘后变花苞、次日恢复，采满即退化为同品种白品质花）`];
-  if(enabled) lines.push(`⚠ 今日暂停采集（保持花朵状态用于杂交）：${rows.filter(r=>r.enabled>0).map(r=>`${FLOWER_BOOK[r.sp].name}·${r.label} ×${r.enabled}`).join('、')}；其余闲置花照常采`);
+    `这些花不在金花杂交链路中（不能作为亲本通往任何金花），可随意采、退化无所谓；累计可采摘 ${picks} 次（蓝 7 / 紫 6 / 金 5 次后退化为同品种白品质花）`];
+  if(enabled) lines.push(`⚠ 今日暂停采集（调去当杂交搭档）：${rows.filter(r=>r.enabled>0).map(r=>`${FLOWER_BOOK[r.sp].name}·${r.label} ×${r.enabled}`).join('、')}；其余闲置花照常采`);
   for(const r of colored){
     const dg=degradedToken(r.sp), dgName=FLOWER_BOOK[dg.split(':')[0]].name+'·'+cname(dg.split(':')[0],dg.split(':')[1]);
     lines.push(`${FLOWER_BOOK[r.sp].name}·${r.label}（${DEPTH_NAME[r.d]}）闲置 ${r.idle} 株｜库存 ${r.qty}｜田里 ${r.inField}｜今日启用杂交(不采) ${r.enabled} 株｜照常采 ${r.harvest} 株｜可采 ${r.lim} 次/株（已采 ${r.ip.picks||0}，剩 ${r.leftPer}）｜共 ${r.totalPicks} 次｜采满得 ${dgName} ×${r.white}`);
@@ -2584,8 +2845,40 @@ function idleText(){
   if(white) lines.push(`白品质不可用花：${rows.filter(r=>r.d===0).map(r=>`${FLOWER_BOOK[r.sp].name}·${r.label} ×${r.idle}`).join('、')}`);
   return lines.join('\n');
 }
+/* 一键把闲置区「照常采」的花标记为今日已采（跳过今日暂停采集与已是花苞的株） */
+function markAllIdlePicked(){
+  const rows=idleRowsCache.filter(r=>r.lim>0 && r.harvest>0);
+  let total=0, degraded=0;
+  for(const r of rows){
+    const ip={...getInvPick(r.k)};
+    const buds=Math.min(r.harvest,Math.max(0,ip.buds||0));   // 已是花苞的今天不重复采
+    const n=r.harvest-buds;
+    if(n<=0) continue;
+    const cap=inv[r.k]===Infinity?999:inv[r.k]||0;
+    if(ip.picks+1>=r.lim){
+      // 再采 1 次即达上限：这 n 株直接退化成同品种白品质花
+      const can=Math.min(n,cap);
+      if(can<=0) continue;
+      inv[r.k]-=can;
+      const dg=degradedToken(r.sp);
+      if(inv[dg]!==Infinity) inv[dg]=(inv[dg]||0)+can;
+      ip.picks=0;
+      ip.degraded=(ip.degraded||0)+can;
+      ip.buds=Math.max(0,Math.min(ip.buds||0, inv[r.k]===Infinity?999:inv[r.k]||0));
+      degraded+=can;
+    } else {
+      ip.picks=(ip.picks||0)+1;
+      ip.pickedToday=(ip.pickedToday||0)+n;
+      ip.buds=Math.max(0,Math.min(cap,(ip.buds||0)+n));     // 摘完当场变花苞，次日恢复花朵
+    }
+    invPick[r.k]=ip;
+    total+=n;
+  }
+  buildInvTable(); renderTodayEntries(); renderAll(); saveBaseline();
+  return {total,degraded};
+}
 function renderIdle(){
-  const rows=computeIdleRows();
+  const rows=idleRowsCache;
   const colored=rows.filter(r=>r.lim>0);
   const total=rows.reduce((s,r)=>s+r.idle,0);
   const byDepth=[1,2,3].map(d=>colored.filter(r=>r.d===d).reduce((s,r)=>s+r.idle,0));
@@ -2598,38 +2891,38 @@ function renderIdle(){
   alertEl.style.display=alertHtml?'block':'none';
   alertEl.innerHTML=alertHtml;
   document.getElementById('idleSummary').innerHTML=`
-    ${enabled?`<span class="diff-pill edit">⚠ 今日不采 · 保持花朵用于杂交 <b>${enabled}</b> 株</span>`:''}
-    <span class="diff-pill add">照常采集（默认花苞） <b>${colored.reduce((s,r)=>s+r.harvest,0)}</b> 株（蓝 ${byDepth[0]} / 紫 ${byDepth[1]} / 金 ${byDepth[2]}）</span>
+    ${enabled?`<span class="diff-pill edit">⚠ 今日不采 · 调去当杂交搭档 <b>${enabled}</b> 株</span>`:''}
+    <span class="diff-pill add">可随意采 <b>${colored.reduce((s,r)=>s+r.harvest,0)}</b> 株（蓝 ${byDepth[0]} / 紫 ${byDepth[1]} / 金 ${byDepth[2]}）</span>
     <span class="diff-pill edit">累计可采摘 <b>${picks}</b> 次</span>
     <span class="diff-pill">白品质闲置 <b>${white}</b> 株（不可采）</span>
     <span class="diff-pill">合计闲置 <b>${total}</b> 株 · ${total*LOAD_PER_FLOWER} 负载 · 需 <b>${blocks}</b> 块采集区（每块 ≤${MAX_FLOWERS} 朵）</span>`;
   const tbl=document.getElementById('idleTable');
-  if(!rows.length){ tbl.innerHTML='<tbody><tr><td class="sub" style="padding:14px">没有闲置花：所有已填库存都已摆进方案，或尚未填写库存。</td></tr></tbody>'; }
+  if(!rows.length){ tbl.innerHTML='<tbody><tr><td class="sub" style="padding:14px">没有闲置花：所有已填库存都已摆进方案或列入「链路保留区」，或尚未填写库存。</td></tr></tbody>'; }
   else {
-    let html='<thead><tr><th>花材（闲置部分）</th><th>品质</th><th class="num">库存</th><th class="num">方案占用</th><th class="num">闲置株数</th><th>今日用途：启用杂交（不采） / 采集（花苞）</th><th>单株可采 / 已采 / 还可摘</th><th class="num">照常采集总次数</th><th>采满退化得白花</th><th>花苞 / 已摘 / 已退化</th></tr></thead><tbody>';
+    let html='<thead><tr><th>花材（闲置部分）</th><th>品质</th><th class="num">库存</th><th class="num">方案占用</th><th class="num">闲置株数</th><th>今日用途：启用杂交（不采） / 随便采</th><th>单株可采 / 已采 / 还可摘</th><th class="num">照常采集总次数</th><th>采满退化得白花</th><th>花苞 / 已摘 / 已退化</th><th>分区</th></tr></thead><tbody>';
     for(const r of rows){
       const dg=degradedToken(r.sp), dgName=FLOWER_BOOK[dg.split(':')[0]].name+'·'+cname(dg.split(':')[0],dg.split(':')[1]);
-      const maxEnable=Math.max(0,r.idle-r.buds);
       html+=`<tr class="${r.enabled>0?'idle-enabled':''}">
         <td>${chip(r.sp,r.c,'sm')} <b>${FLOWER_BOOK[r.sp].name}·${r.label}</b> ${catBadge(r.sp,true)}</td>
         <td><span class="depth-tag d${r.d}">${DEPTH_NAME[r.d]}</span></td>
         <td class="num">${r.qty}</td>
         <td class="num">${r.inField}</td>
         <td class="num"><b>${r.idle}</b> 株 · ${r.idle*LOAD_PER_FLOWER} 负载</td>
-        <td><input type="number" min="0" max="${maxEnable}" step="1" value="${r.enabled}" data-idleenabled="${r.k}" style="width:48px;padding:2px 4px;font-size:12px;text-align:right" aria-label="启用为花朵的株数"> 株不采 · <b>${r.harvest}</b> 株采集${r.enabled>0?' <span class="badge p" style="padding:1px 6px;font-size:10px">今日别采</span>':''}</td>
+        <td><input type="number" min="0" max="${r.idle}" step="1" value="${r.enabled}" data-idleenabled="${r.k}" style="width:48px;padding:2px 4px;font-size:12px;text-align:right" aria-label="启用为杂交搭档的株数"> 株不采 · <b>${r.harvest}</b> 株随便采${r.enabled>0?' <span class="badge p" style="padding:1px 6px;font-size:10px">今日别采</span>':''}</td>
         <td>${r.lim
           ? `${r.lim} 次 / <input type="number" min="0" max="${r.lim}" step="1" value="${r.ip.picks||0}" data-idlepicks="${r.k}" style="width:48px;padding:2px 4px;font-size:12px;text-align:right" aria-label="已采次数"> 次 / <b>${r.leftPer}</b> 次`
           : '<span class="sub">白品质 · 不可采</span>'}</td>
         <td class="num">${r.lim?`<b>${r.totalPicks}</b> 次`:'—'}</td>
         <td>${r.lim?`${chip(dg.split(':')[0],dg.split(':')[1],'sm')} ${dgName} ×${r.white}`:'—'}</td>
-        <td class="sub">${r.ip.buds||0} / ${r.ip.pickedToday||0} / ${r.ip.degraded||0}</td></tr>`;
+        <td class="sub">${r.ip.buds||0} / ${r.ip.pickedToday||0} / ${r.ip.degraded||0}</td>
+        <td>${r.lim>0?`<button class="btn sm" data-zonekeep="${r.k}" title="移到链路保留区，不采防退化">改保留</button>`:'—'}</td></tr>`;
     }
     tbl.innerHTML=html+'</tbody>';
     tbl.querySelectorAll('input[data-idlepicks]').forEach(inp=>inp.addEventListener('change',()=>{
       const k=inp.getAttribute('data-idlepicks'), ip={...getInvPick(k)};
       ip.picks=Math.max(0,Math.min(PICK_LIMIT[cdepth(...k.split(':'))]||0,Math.floor(Number(inp.value)||0)));
       invPick[k]=ip;
-      renderPickTable(); renderIdle(); saveBaseline();
+      renderPickTable(); renderAll(); saveBaseline();
     }));
     tbl.querySelectorAll('input[data-idleenabled]').forEach(inp=>inp.addEventListener('change',()=>{
       const k=inp.getAttribute('data-idleenabled'), max=Number(inp.max)||0;
@@ -2637,9 +2930,13 @@ function renderIdle(){
       if(v) idleEnabled[k]=v; else delete idleEnabled[k];
       minimalUpdate();
     }));
+    tbl.querySelectorAll('button[data-zonekeep]').forEach(b=>b.addEventListener('click',()=>{
+      keepZoneManual[b.getAttribute('data-zonekeep')]='keep';
+      renderAll(); saveBaseline();
+    }));
   }
   document.getElementById('idleFoot').textContent =
-    `前 ${Math.min(MAX_FLOWERS,total)} 株可放 1 块采集区${total>MAX_FLOWERS?`，超出部分需再占 ${blocks-1} 块`:''}；「单株可采次数」蓝 7 / 紫 6 / 金 5，同一株摘后隔 1 天花苞再恢复。闲置区默认花苞状态；启用杂交的花今日不采、保持花朵状态。`;
+    `前 ${Math.min(MAX_FLOWERS,total)} 株可放 1 块采集区${total>MAX_FLOWERS?`，超出部分需再占 ${blocks-1} 块`:''}；「单株可采次数」蓝 7 / 紫 6 / 金 5，同一株摘后当场变花苞、次日恢复花朵再可采。启用杂交的花今日不采，避免消耗或退化。`;
 }
 function renderAll(){
   if(!currentPlan) return;
@@ -2648,7 +2945,9 @@ function renderAll(){
   renderDiff();
   renderKPI(currentPlan,Number(document.getElementById('pVal').value),Number(document.getElementById('qVal').value));
   renderChunks(currentPlan);
+  computeZoneRows();
   renderPickTable();
+  renderKeep();
   renderIdle();
   renderDegEntries();
   renderRoutes();
@@ -2729,15 +3028,14 @@ function updateReserveHint(){
     hint.textContent=`手动 · 亲本上限 ${MAX_FLOWERS} − ${r} = ${Math.max(2,MAX_FLOWERS-r)} 朵/块（不完整区块按自身容量折算）`;
   }
 }
-document.getElementById('calc').addEventListener('click',recalc);
 function resetInventory(v){
-  if(invLocked) return;
+  if(invLocked) return false;
   inv=v; baseInv=null; todayEntries=[]; manualEntries=[]; degenEntries=[];
   idleEnabled={}; idleAlertsGlobal=[]; invPick={}; cellState={};
   buildInvTable(); renderTodayEntries(); renderAdjustEntries(); renderDegEntries(); recalc();
 }
-document.getElementById('sample').addEventListener('click',()=>resetInventory(sampleInv()));
-document.getElementById('clearInv').addEventListener('click',()=>resetInventory(defaultInv()));
+document.getElementById('sample').addEventListener('click',()=>withProgress('载入示例库存',()=>resetInventory(sampleInv())));
+document.getElementById('clearInv').addEventListener('click',()=>withProgress('清空手填库存',()=>resetInventory(defaultInv())));
 document.getElementById('lockInv').addEventListener('click',e=>{
   e.stopPropagation();
   if(invLocked){ invLocked=false; baseInv=null; }
@@ -2745,33 +3043,128 @@ document.getElementById('lockInv').addEventListener('click',e=>{
   buildInvTable(); saveBaseline();
 });
 document.getElementById('adjSp').addEventListener('change',fillAdjColors);
-document.getElementById('addAdjustment').addEventListener('click',addAdjustment);
-document.getElementById('undoAllAdj').addEventListener('click',undoAllAdjustments);
+document.getElementById('addAdjustment').addEventListener('click',()=>withProgress('录入手动调整',addAdjustment));
+document.getElementById('undoAllAdj').addEventListener('click',()=>withProgress('撤销手动调整',undoAllAdjustments));
 document.getElementById('newSp').addEventListener('change',fillNewColors);
-document.getElementById('addNewFlower').addEventListener('click',addTodayEntry);
+document.getElementById('addNewFlower').addEventListener('click',()=>withProgress('录入当日新花',addTodayEntry));
 document.getElementById('degSp').addEventListener('change',fillDegColors);
-document.getElementById('addDegenerate').addEventListener('click',addDegenerate);
+document.getElementById('addDegenerate').addEventListener('click',()=>withProgress('录入退化',addDegenerate));
 document.getElementById('foldAll').addEventListener('click',()=>foldAll(true));
 document.getElementById('unfoldAll').addEventListener('click',()=>foldAll(false));
-document.getElementById('copyIdle').addEventListener('click',async()=>{
-  const txt=idleText();
+const copyText=async txt=>{
   try{await navigator.clipboard.writeText(txt);}catch{
     const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);
     ta.focus();ta.select();document.execCommand('copy');ta.remove();
   }
+};
+document.getElementById('copyIdle').addEventListener('click',()=>copyText(idleText()));
+const IDLE_PICK_FRAMES=[
+  [20,'读取闲置区采集清单','筛选「照常采」株数，跳过今日暂停采集与已变花苞的株'],
+  [55,'登记今日采摘与花苞','累计采摘 +1、当场变花苞，采满自动退化成白品质花'],
+  [85,'同步库存与采摘表','刷新分区清单、汇总徽章并保存本机快照']
+];
+document.getElementById('idleMarkAllPicked').addEventListener('click',()=>withProgress('一键标记闲置区今日已采',()=>{
+  const r=markAllIdlePicked();
+  return r.total
+    ? `已标记 ${r.total} 株为今日已采（现为花苞，次日恢复）${r.degraded?`，其中 ${r.degraded} 株采满退化为白品质`:''}`
+    : '没有可标记的闲置花（可能已全部采过或暂停采集）';
+},IDLE_PICK_FRAMES));
+document.getElementById('copyKeep').addEventListener('click',()=>copyText(keepText()));
+document.getElementById('minimalUpdate').addEventListener('click',()=>withProgress('最少改动更新摆放',minimalUpdate));
+/* 所有重算类操作：统一进度条弹窗；完全重算额外先弹警告 */
+let progressBusy=false;
+const recalcTitle=document.getElementById('recalcTitle');
+const recalcMask=document.getElementById('recalcMask');
+const recalcWarn=document.getElementById('recalcWarn');
+const recalcProgress=document.getElementById('recalcProgress');
+const recalcBar=document.getElementById('recalcBar');
+const recalcStep=document.getElementById('recalcStep');
+const recalcPct=document.getElementById('recalcPct');
+const recalcSub=document.getElementById('recalcSub');
+const recalcBackupBtn=document.getElementById('recalcBackup');
+const WARN_TITLE='<span class="warn-ico">⚠</span> 完全重算将覆盖当前摆放';
+const FRESH_FRAMES=[
+  [8,'读取库存与区块约束','校验初始库存、当日新花、不完整区块与可用负载'],
+  [26,'计算自适应新花预留','按有效花朵数与区块容量分摊预留负载'],
+  [48,'枚举配方与配对组合','构建亲本上限与候选配对'],
+  [72,'蒙特卡洛模拟与产出评估','逐格模拟落点占用与蓝 10 / 紫 8 / 金 6 上限截断'],
+  [88,'生成 16×16 网格并映射采摘状态','正在执行完整重排…']
+];
+const UPDATE_FRAMES=[
+  [12,'读取当日新花与库存','核对初始库存、手动调整与退化登记'],
+  [38,'比对基准摆放','在保留现有配对的前提下定位可补位空格'],
+  [64,'模拟产出与负载','逐格评估落点占用、新花负载与每日上限'],
+  [88,'刷新 16×16 网格与清单','生成差异、分区清单与采摘表']
+];
+function setRecalcProgress(pct,label,sub){
+  recalcBar.style.width=pct+'%';
+  recalcPct.textContent=pct+'%';
+  if(label) recalcStep.textContent=label;
+  if(sub) recalcSub.textContent=sub;
+  recalcBar.classList.toggle('done',pct>=100);
+}
+function closeRecalcModal(){
+  recalcMask.style.display='none';
+  recalcTitle.innerHTML=WARN_TITLE;
+  recalcWarn.style.display='block';
+  recalcProgress.style.display='none';
+  recalcBackupBtn.textContent='先导出备份';
+  setRecalcProgress(0,'准备中…','正在计算，请勿关闭页面…');
+}
+async function withProgress(title,fn,frames,delay){
+  if(progressBusy) return;
+  progressBusy=true;
+  recalcTitle.innerHTML='<span class="warn-ico">⏳</span> '+title;
+  recalcWarn.style.display='none';
+  recalcProgress.style.display='block';
+  recalcMask.style.display='flex';
+  for(const [pct,label,sub] of (frames||UPDATE_FRAMES)){
+    setRecalcProgress(pct,label,sub);
+    await new Promise(r=>setTimeout(r,delay||130));
+  }
+  try{
+    const res=fn();
+    if(res===false){ progressBusy=false; closeRecalcModal(); return; }
+    if(res&&typeof res.then==='function') await res;
+    setRecalcProgress(100,'完成',typeof res==='string'?res:'已更新摆放与清单');
+    await new Promise(r=>setTimeout(r,280));
+  }catch(err){
+    setRecalcProgress(100,'操作失败：'+err.message,'请重试');
+    progressBusy=false;
+    return;
+  }
+  progressBusy=false;
+  closeRecalcModal();
+}
+function askFreshReplan(){
+  if(progressBusy) return;
+  recalcTitle.innerHTML=WARN_TITLE;
+  recalcWarn.style.display='block';
+  recalcProgress.style.display='none';
+  recalcBackupBtn.textContent='先导出备份';
+  setRecalcProgress(0,'准备中…','正在计算，请勿关闭页面…');
+  recalcMask.style.display='flex';
+}
+document.getElementById('calc').addEventListener('click',askFreshReplan);
+document.getElementById('freshReplan').addEventListener('click',askFreshReplan);
+document.getElementById('recalcCancel').addEventListener('click',closeRecalcModal);
+document.getElementById('recalcBackup').addEventListener('click',()=>{
+  document.getElementById('exportJson').click();
+  recalcBackupBtn.textContent='已导出备份 ✓';
 });
-document.getElementById('minimalUpdate').addEventListener('click',minimalUpdate);
-document.getElementById('freshReplan').addEventListener('click',freshReplan);
-document.getElementById('advanceDay').addEventListener('click',advanceDay);
-document.getElementById('clearBuds').addEventListener('click',clearAllBuds);
-document.getElementById('clearPickState').addEventListener('click',()=>{cellState={};invPick={};minimalUpdate();});
+document.getElementById('recalcConfirm').addEventListener('click',()=>withProgress('完全重算',freshReplan,FRESH_FRAMES,120));
+recalcMask.addEventListener('click',e=>{if(e.target===recalcMask&&!progressBusy)closeRecalcModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&recalcMask.style.display!=='none'&&!progressBusy)closeRecalcModal();});
+document.getElementById('advanceDay').addEventListener('click',()=>withProgress('推进次日（花苞恢复花朵）',advanceDay));
+document.getElementById('clearBuds').addEventListener('click',()=>withProgress('全部恢复花朵',clearAllBuds));
+document.getElementById('clearPickState').addEventListener('click',()=>withProgress('清空采摘记录',()=>{cellState={};invPick={};minimalUpdate();}));
 document.getElementById('saveBaseline').addEventListener('click',()=>{
   if(!currentPlan)return;
   baseline=cloneGrids(currentPlan.chunks.map(c=>c.grid));
   diffInfo=null;
   saveBaseline(); renderAll();
 });
-document.getElementById('clearToday').addEventListener('click',()=>{
+document.getElementById('clearToday').addEventListener('click',()=>withProgress('清空当日新花',()=>{
   for(const e of todayEntries){
     const k=ckey(e.sp,e.c), ip={...getInvPick(k)};
     inv[k]=Math.max(0,(inv[k]||0)-e.n);
@@ -2781,7 +3174,7 @@ document.getElementById('clearToday').addEventListener('click',()=>{
   }
   todayEntries=[];
   buildInvTable(); renderTodayEntries(); renderAdjustEntries(); minimalUpdate();
-});
+}));
 document.getElementById('importJson').addEventListener('click',()=>document.getElementById('importFile').click());
 document.getElementById('importFile').addEventListener('change',e=>{
   const f=e.target.files[0]; if(!f) return;
@@ -2903,6 +3296,69 @@ updateReserveHint();
 syncMapCells(); updateBrushButtons(); renderMap();
 if(restoredGrids&&restoredGrids.length) restorePlanFromBaseline(restoredGrids);
 else recalc();
+</script>
+<script>
+/* ---------- 工作台导航（布局层，不改动任何业务状态） ---------- */
+(function(){
+  const UI_KEY='petit_planet_flower_ui_v1';
+  const PANE_NAME={board:'今日摆田',data:'库存与录入',pick:'采摘与退化',zones:'分区清单',routes:'路线与说明'};
+  let ui={mode:'workbench',pane:'board',navCollapsed:false};
+  try{ const s=JSON.parse(localStorage.getItem(UI_KEY)||'{}'); if(s&&typeof s==='object') ui={...ui,...s}; }catch(e){}
+  if(!PANE_NAME[ui.pane]) ui.pane='board';
+  const save=()=>{ try{ localStorage.setItem(UI_KEY,JSON.stringify(ui)); }catch(e){} };
+  const buttons=[...document.querySelectorAll('.nav-item[data-pane]')];
+  const workspace=document.getElementById('workspace');
+  const viewName=document.getElementById('viewName');
+  const modeToggle=document.getElementById('modeToggle');
+  const modeToggleLong=document.getElementById('modeToggleLong');
+  const navLongMode=document.getElementById('navLongMode');
+  const navToggle=document.getElementById('navToggle');
+  function applyMode(){
+    document.body.classList.toggle('workbench',ui.mode==='workbench');
+    document.body.classList.toggle('nav-collapsed',!!ui.navCollapsed);
+    if(modeToggle) modeToggle.textContent=ui.mode==='workbench'?'长页面':'工作台';
+    if(navLongMode) navLongMode.querySelector('span').textContent=ui.mode==='workbench'?'长页面模式':'工作台模式';
+    if(navToggle) navToggle.textContent=ui.navCollapsed?'⇥':'⇤';
+    if(viewName) viewName.textContent=ui.mode==='workbench'?(PANE_NAME[ui.pane]||''):'';
+  }
+  function setPane(p,scroll){
+    if(!PANE_NAME[p]) return;
+    ui.pane=p;
+    buttons.forEach(b=>b.classList.toggle('active',b.dataset.pane===p));
+    if(workspace) workspace.dataset.activePane=p;
+    if(viewName) viewName.textContent=ui.mode==='workbench'?PANE_NAME[p]:'';
+    if(scroll && ui.mode==='workbench') window.scrollTo(0,0);
+    save();
+  }
+  function setMode(m){
+    ui.mode=m; applyMode(); save();
+    if(m==='workbench') setPane(ui.pane,true);
+    else if(workspace) delete workspace.dataset.activePane;
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>setPane(b.dataset.pane,true)));
+  document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{
+    const id=b.dataset.act, target=document.getElementById(id);
+    if(!target) return;
+    target.click();
+    if(ui.mode==='workbench'){
+      if(['calc','minimalUpdate','freshReplan','saveBaseline'].includes(id)) setPane('board',false);
+      else if(id==='advanceDay') setPane('pick',false);
+    }
+  }));
+  // 模块内主动重排/最少改动后，自动切到「今日摆田」看结果
+  ['calc','minimalUpdate','freshReplan'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener('click',()=>{ if(ui.mode==='workbench') setPane('board',true); });
+  });
+  if(modeToggle) modeToggle.addEventListener('click',()=>setMode(ui.mode==='workbench'?'long':'workbench'));
+  if(modeToggleLong) modeToggleLong.addEventListener('click',()=>setMode('workbench'));
+  if(navLongMode) navLongMode.addEventListener('click',()=>setMode(ui.mode==='workbench'?'long':'workbench'));
+  if(navToggle) navToggle.addEventListener('click',()=>{ ui.navCollapsed=!ui.navCollapsed; applyMode(); save(); });
+  const nf=document.getElementById('navFoldAll'), nu=document.getElementById('navUnfoldAll');
+  if(nf) nf.addEventListener('click',()=>document.getElementById('foldAll').click());
+  if(nu) nu.addEventListener('click',()=>document.getElementById('unfoldAll').click());
+  applyMode(); setPane(ui.pane,false);
+})();
 </script>
 </body>
 </html>
