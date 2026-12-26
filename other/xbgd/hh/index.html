@@ -12,8 +12,10 @@
   --green:#059669; --green-soft:#ecfdf5; --red:#dc2626; --red-soft:#fef2f2;
   --teal:#0d9488; --teal-soft:#f0fdfa;
   --radius:12px; --shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);
+  --cell:36px; --cell-gap:2px; --board-w:calc(16 * var(--cell) + 15 * var(--cell-gap) + 14px);
 }
 *{box-sizing:border-box}
+html{scrollbar-gutter:stable}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
@@ -103,9 +105,17 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .tab{padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-weight:600;font-size:12.5px;color:#475467}
 .tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.island-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 12px;align-items:end;margin-top:12px}
+.island-form .btn{height:34px}
+.plan-table td,.plan-table th{padding:7px 8px}
+.plan-table tr.r1{background:#fffbeb}
+.plan-table tr.r2{background:#f0f9ff}
+.tier-pill{display:inline-block;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:700;white-space:nowrap}
+.tier-pill.t0{background:#f2f4f7;color:#475467}.tier-pill.t1{background:var(--blue-soft);color:#0369a1}.tier-pill.t2{background:var(--gold-soft);color:#b45309}
 .grid-wrap{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
-.board{display:grid;grid-template-columns:repeat(16,28px);gap:2px;background:#e9edf2;padding:6px;border-radius:10px;border:1px solid #d8dee6}
-.cell{width:28px;height:28px;border-radius:4px;background:#f8fafc;display:flex;align-items:center;justify-content:center;position:relative}
+.grid-wrap > div:first-child{flex:0 0 auto;min-width:0;width:var(--board-w);max-width:100%}
+.board{display:grid;grid-template-columns:repeat(16,var(--cell));gap:var(--cell-gap);background:#e9edf2;padding:6px;border-radius:10px;border:1px solid #d8dee6;width:100%}
+.cell{width:var(--cell);height:var(--cell);border-radius:4px;background:#f8fafc;display:flex;align-items:center;justify-content:center;position:relative}
 .cell.empty::after{content:"";width:4px;height:4px;border-radius:50%;background:#cbd5e1}
 .cell.planted{background:#fff;box-shadow:0 0 0 1px rgba(16,24,40,.06)}
 .cell.changed{outline:2px solid var(--gold);outline-offset:-2px;background:#fff7e6}
@@ -118,10 +128,10 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .cell.degraded::before{content:"退";position:absolute;right:-3px;top:-4px;font-size:9px;line-height:1;background:#64748b;color:#fff;border-radius:3px;padding:1px 2px;z-index:2}
 .cell.removed{background:#fef2f2;box-shadow:inset 0 0 0 1px #fca5a5}
 .cell.removed::after{content:"×";color:#dc2626;font-size:12px;font-weight:700}
-.cell .chip{width:26px;height:26px;border:0;border-radius:4px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:12px;color:#475467}
-.legend span{display:inline-flex;align-items:center;gap:4px}
-.side{min-width:260px;flex:1}
+.cell .chip{width:var(--cell);height:var(--cell);border:0;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:12px;color:#475467;width:100%;max-width:100%}
+.legend span{display:inline-flex;align-items:center;gap:4px;max-width:100%;white-space:nowrap}
+.side{min-width:220px;flex:1}
 .stat-line{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12.5px;gap:10px}
 .stat-line b{font-variant-numeric:tabular-nums;text-align:right}
 .route{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px}
@@ -151,7 +161,8 @@ details summary{cursor:pointer;font-weight:600;font-size:13px;color:#344054}
 .new-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
 .new-grid .btn{white-space:nowrap}
 input[type=file]{display:none}
-@media(max-width:760px){.wrap{padding:14px}.board{grid-template-columns:repeat(16,18px);gap:1px}.cell{width:18px;height:18px}.cell .chip{width:17px;height:17px}}
+@media(max-width:1300px){:root{--cell:30px;--cell-gap:2px}}
+@media(max-width:760px){:root{--cell:22px;--cell-gap:1px}.wrap{padding:14px}}
 .idle-table td.num,.idle-table th.num{text-align:right}
 .idle-row-zero{opacity:.45}
 .keep-row{background:var(--purple-soft)}
@@ -206,10 +217,11 @@ body.workbench .sidenav{display:block}
 .nav-foot .btn{width:100%;justify-content:flex-start;font-size:12px;padding:6px 9px}
 body.workbench.nav-collapsed .nav-group,body.workbench.nav-collapsed .nav-txt,body.workbench.nav-collapsed .nav-foot .btn span{display:none}
 body.workbench.nav-collapsed .nav-item{justify-content:center;padding:9px 0}
-body.workbench .wrap{padding:16px 20px 44px;max-width:none}
+body.workbench .wrap{padding:16px 20px 44px;max-width:none;margin:0;width:100%}
 body.workbench .wrap > section.card[data-pane]{display:none}
 body.workbench .wrap[data-active-pane="board"] > section.card[data-pane="board"],
 body.workbench .wrap[data-active-pane="data"] > section.card[data-pane="data"],
+body.workbench .wrap[data-active-pane="islands"] > section.card[data-pane="islands"],
 body.workbench .wrap[data-active-pane="pick"] > section.card[data-pane="pick"],
 body.workbench .wrap[data-active-pane="zones"] > section.card[data-pane="zones"],
 body.workbench .wrap[data-active-pane="routes"] > section.card[data-pane="routes"]{display:block}
@@ -238,6 +250,22 @@ body:not(.workbench) #longModeHint{display:inline}
 /* 完全重算：警告弹窗 + 进度条 */
 .modal-mask{position:fixed;inset:0;background:rgba(16,24,40,.48);z-index:200;display:flex;align-items:center;justify-content:center;padding:18px}
 .modal{width:100%;max-width:480px;background:#fff;border-radius:14px;box-shadow:0 20px 50px rgba(16,24,40,.22);border:1px solid var(--line);padding:20px 22px}
+.modal.wide{max-width:920px;max-height:88vh;display:flex;flex-direction:column}
+.modal.wide .codex-body{overflow-y:auto;flex:1;padding-right:4px}
+.codex-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.codex-toolbar select.codex-filter{margin-left:auto;width:160px;flex:none}
+.codex-group{margin-bottom:14px}
+.codex-group h4{margin:0 0 6px;font-size:12.5px;color:#475467;display:flex;align-items:center;gap:8px}
+.codex-species{display:flex;flex-wrap:wrap;gap:8px}
+.codex-sp{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fafbfc}
+.codex-sp-name{font-weight:700;font-size:12px;color:#344054;margin-right:2px}
+.codex-item{display:inline-flex;align-items:center;gap:4px;border:1px solid #e4e7ec;border-radius:6px;padding:3px 6px;background:#fff;cursor:pointer;font-size:12px;color:#475467;user-select:none;transition:all .12s}
+.codex-item:hover{border-color:var(--accent)}
+.codex-item.lit{background:#ecfdf3;border-color:#a7f3d0;color:#065f46;font-weight:600}
+.codex-item .chip{width:20px;height:20px}
+.codex-item .mark{font-size:11px;opacity:.55}
+.codex-item.lit .mark{opacity:1;color:#059669}
+.codex-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
 .modal h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
 .modal h3 .warn-ico{color:var(--red)}
 .modal p{margin:0 0 10px;font-size:13px;color:#344054}
@@ -294,6 +322,7 @@ body:not(.workbench) #longModeHint{display:inline}
   <div class="nav-group">日常操作</div>
   <button class="nav-item active" data-pane="board"><span class="nav-ico">▦</span><span class="nav-txt">今日摆田</span></button>
   <button class="nav-item" data-pane="data"><span class="nav-ico">▤</span><span class="nav-txt">库存与录入</span></button>
+  <button class="nav-item" data-pane="islands"><span class="nav-ico">🪐</span><span class="nav-txt">星海采集</span></button>
   <button class="nav-item" data-pane="pick"><span class="nav-ico">✂</span><span class="nav-txt">采摘与退化</span></button>
   <button class="nav-item" data-pane="zones"><span class="nav-ico">◈</span><span class="nav-txt">分区清单</span></button>
   <button class="nav-item" data-pane="routes"><span class="nav-ico">◇</span><span class="nav-txt">路线与说明</span></button>
@@ -329,6 +358,7 @@ body:not(.workbench) #longModeHint{display:inline}
         <select id="objective">
           <option value="gold">金花优先（最快出金，兼顾上限）</option>
           <option value="balanced">三上限均衡（蓝 / 紫 / 金打满）</option>
+          <option value="codex">优先开图鉴（优先点亮未收集花色）</option>
         </select>
       </label>
       <div class="field param-reserve">
@@ -348,8 +378,13 @@ body:not(.workbench) #longModeHint{display:inline}
       </label>
     </div>
     <div class="params-hints">
-      <span class="sub" id="chunksHint">在下方「区块相对位置」模块点格子确定位置</span>
+      <span class="sub" id="chunksHint">在下方「区块相对位置与可用格子」点格子确定位置</span>
       <span class="sub" id="reserveHint"></span>
+      <span class="sub" id="codexHint"></span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn sm" id="openCodex">查看 / 修改图鉴点亮情况</button>
+      <span class="sub">「优先开图鉴」会优先排布能产出未点亮花色的配方，按图鉴链逐级解锁</span>
     </div>
     <div class="row" style="margin-top:14px">
       <button class="btn primary" id="calc">重新生成摆放方案</button>
@@ -364,7 +399,7 @@ body:not(.workbench) #longModeHint{display:inline}
     </div>
   </section>
 
-  <section class="card pane" id="mapCard" data-pane="board">
+  <section class="card pane" id="mapCard" data-pane="data">
     <h2>区块相对位置与可用格子 <span class="sub" style="font-weight:400">点格子选区块位置 · 可标不完整区块并逐格选可用格、填可用负载</span></h2>
     <div class="row" style="gap:8px">
       <button class="btn sm brush active" id="brushFull">点选：完整区块</button>
@@ -495,6 +530,54 @@ body:not(.workbench) #longModeHint{display:inline}
       <span class="sub">导出全部状态打包下载；导入可原样还原（也兼容旧版方案 JSON）。完全重算前建议先导出备份。</span>
     </div>
     <div class="note info" id="todayNote"></div>
+  </section>
+
+  <section class="card pane" id="islandCard" data-pane="islands">
+    <h2>星海采集 · 登岛收获与下一步计划 <span class="sub" style="font-weight:400">按 36 岛真实产出与登岛档位，自动算出金花链路缺哪几个基础花色、该去哪座岛</span></h2>
+    <div class="sub">稀有花色只在<b>物产丰富（35%）</b>或<b>物产丰饶（10%）</b>档位触发，同一岛反复登可刷档位；花数标「×N」的岛来自玩家一图流，未标则只确认花色。收获记入后直接累加到当前库存并参与下方计划与方案计算。</div>
+    <div class="island-form">
+      <label class="field">区域
+        <select id="islandZone">
+          <option value="all">全部三区</option>
+          <option value="t31">塔法 T31</option>
+          <option value="h83">禾夏 H83</option>
+          <option value="h84">沐雪季 H84</option>
+        </select>
+      </label>
+      <label class="field">星屿
+        <select id="islandPick"></select>
+      </label>
+      <label class="field">登岛档位
+        <select id="islandTier">
+          <option value="0">普通（55%）</option>
+          <option value="1">物产丰富（35%）</option>
+          <option value="2">物产丰饶（10%）</option>
+        </select>
+      </label>
+      <label class="field">采到的花色
+        <select id="islandColor"></select>
+      </label>
+      <label class="field">株数
+        <input type="number" id="islandCount" min="1" step="1" value="1">
+      </label>
+      <label class="field">状态
+        <select id="islandState">
+          <option value="flower" selected>花朵</option>
+          <option value="bud">花苞（同样可参与杂交）</option>
+        </select>
+      </label>
+      <button class="btn primary" id="addIslandLog">＋ 记入收获</button>
+    </div>
+    <div class="note info" id="islandHint" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn sm" id="copyIslandPlan">复制下一步计划</button>
+      <span class="sub" id="islandPlanFoot"></span>
+    </div>
+    <h3 style="margin-top:16px">下一步最优计划（按当前库存自动计算）</h3>
+    <div class="inv-scroll" id="islandPlan"></div>
+    <div class="note" id="islandReady" style="display:none"></div>
+    <h3 style="margin-top:16px">登岛收获记录</h3>
+    <div class="entry-list" id="islandLogs"></div>
   </section>
 
   <section class="card pane" id="pickCard" data-pane="pick">
@@ -651,6 +734,33 @@ body:not(.workbench) #longModeHint{display:inline}
   </div>
 </div>
 
+<div class="modal-mask" id="codexMask" style="display:none" role="dialog" aria-modal="true" aria-labelledby="codexTitle">
+  <div class="modal wide">
+    <h3 id="codexTitle"><span class="warn-ico" style="color:var(--accent)">✦</span> 图鉴点亮情况 <span class="badge ok" id="codexCount"></span></h3>
+    <p>勾选你<b>已经点亮（已获得过）</b>的花色，包含基础花色；只有未点亮的<b>可杂交花色</b>（蓝/紫/金）才是排布目标。选「优先开图鉴」后，方案会优先排布能产出未点亮花色的配方，并按配方链逐级解锁。</p>
+    <div class="codex-toolbar">
+      <button class="btn sm" id="codexAll">全部点亮</button>
+      <button class="btn sm" id="codexNone">全部清空</button>
+      <button class="btn sm" id="codexFromInv">按当前库存点亮</button>
+      <button class="btn sm" id="codexFromField">按田里已摆点亮</button>
+      <select class="codex-filter" id="codexFilter">
+        <option value="all">显示全部花色</option>
+        <option value="unlit">仅看未点亮</option>
+        <option value="lit">仅看已点亮</option>
+      </select>
+    </div>
+    <div class="codex-body" id="codexBody"></div>
+    <div class="codex-foot">
+      <span class="sub" id="codexFoot"></span>
+      <div class="modal-actions">
+        <button class="btn sm" id="codexCancel">取消</button>
+        <button class="btn sm danger" id="codexClearObj">改用其他目标</button>
+        <button class="btn sm primary" id="codexSave">保存并应用</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 'use strict';
 /* ---------- 基础数据（与仓库 flowerBook 同步） ---------- */
@@ -681,6 +791,18 @@ const PERMANENT = new Set(CATEGORY.permanent.species);
 const DEPTH_NAME = ['白','蓝','紫','金'];
 const CAPS = [0,10,8,6];
 const CHUNK = 16, LOAD_PER_FLOWER = 75, LOAD_CAP = 10000, MAX_FLOWERS = Math.floor(LOAD_CAP / LOAD_PER_FLOWER);
+/* ---------- 星海 36 岛产出（与 mumu / 微信特产速查 / 米游社 80435942 逐岛核对） ----------
+   每项：[zone, 岛名, 别名, 攻略图编号, 漂流星数, 玩家一图流花数(0=未标), [sp:color,...]] */
+const ISLAND_DB=[["t31","港岸屿","海鱼",7,1,0,["agapanthus:B","agapanthus:P","agapanthus:W"]],["t31","果园屿","作物",8,1,0,[]],["t31","夜岸屿","特产",1,1,0,["ma:W","ma:Y","ma:P"]],["t31","矿谷屿","矿石",2,1,0,["ma:W","ma:Y","ma:P"]],["t31","夜虫屿","昆虫",10,1,3,["agapanthus:B","agapanthus:P","agapanthus:W"]],["t31","夜市屿","赶海",11,1,3,["canna:O","canna:Y","canna:R"]],["t31","小罐屿","河海鱼",6,1,0,["ma:W","ma:Y","ma:P"]],["t31","高瀑屿","河鱼",5,1,0,["canna:O","canna:Y","canna:R"]],["t31","蓝洞屿","赶海",9,1,3,["agapanthus:B","agapanthus:P","agapanthus:W"]],["t31","栅栏屿","昆虫",4,1,0,[]],["t31","掌刺屿","特产",3,1,0,["canna:O","canna:Y","canna:R"]],["t31","陶罐之屿","潮汐星",12,3,0,["canna:O","ma:P","agapanthus:B","agapanthus:W"]],["h83","礁石屿","赶海",10,1,3,["violet:V","violet:P","violet:C"]],["h83","海滨屿","昆虫",8,1,0,["dahlia:Y","dahlia:O","dahlia:C"]],["h83","水车屿","河海鱼",9,1,6,["bell:W","bell:Y","bell:C"]],["h83","湖心屿","河鱼",1,1,0,["dahlia:C"]],["h83","秋风屿","特产",2,1,0,[]],["h83","小屋屿","昆虫",11,1,3,["violet:V","violet:P","violet:C"]],["h83","篝夜屿","海鱼",7,1,0,["violet:V","violet:P","violet:C"]],["h83","蒜园屿","作物",6,1,0,["bell:W","bell:Y","bell:C"]],["h83","竹夜屿","特产",5,1,0,[]],["h83","灰矿屿","矿石",3,1,0,["bell:W","bell:Y","bell:C"]],["h83","花园之屿","潮汐星",12,3,0,[]],["h83","双滩屿","赶海",4,1,0,["dahlia:Y","dahlia:O","dahlia:C"]],["h84","海滩屿","赶海",8,1,3,["ice:W","ice:R","ice:O"]],["h84","松泉屿","特产",7,1,3,["ice:W","ice:R","ice:O"]],["h84","雪原屿","昆虫",10,1,4,["ice:W","ice:R","ice:O"]],["h84","雪涛屿","河海鱼",9,1,3,["ice:W","ice:R","ice:O"]],["h84","雪矿屿","矿石",1,1,3,["violet:V","violet:P","violet:C"]],["h84","雪栈之屿","潮汐星",12,3,5,["dahlia:Y"]],["h84","小湖屿","河鱼",6,1,3,["dahlia:Y","dahlia:O","dahlia:C"]],["h84","路之屿","海鱼",5,1,3,["ice:W","ice:R","ice:O"]],["h84","雪泉屿","特产",4,1,3,["bell:W","bell:C","bell:Y"]],["h84","雪莓屿","作物",2,1,4,["ice:W","ice:R","ice:O"]],["h84","田园屿","昆虫",3,1,3,["bell:W","bell:C","bell:Y"]],["h84","龙虾屿","赶海",11,1,4,["violet:V","violet:P","violet:C"]]];
+const ZONE_NAME={t31:'塔法 T31',h83:'禾夏 H83',h84:'沐雪季 H84'};
+const TIER_NAME=['普通（55%）','物产丰富（35%）','物产丰饶（10%）'];
+const TIER_SHORT=['普通','丰富','丰饶'];
+/* 基础色所需登岛档位：0=普通必有 / 1=物产丰富 / 2=物产丰饶（9game / wywyx / 3dm 三源一致） */
+const COLOR_TIER={
+  ice:{W:0,R:1,O:2}, ma:{W:0,P:1,Y:2}, bell:{W:0,C:1,Y:2},
+  violet:{V:0,P:1,C:2}, canna:{O:0,Y:1,R:2}, agapanthus:{B:0,P:1,W:2}, dahlia:{Y:0,C:1,O:2}
+};
+let islandLogs=[];   // [{z,n,a,t,sp,c,n,state,applied,at}]
 const DIRS8 = [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
 const SPECIES = SPECIES_ORDER.map(id => {
   const v=FLOWER_BOOK[id];
@@ -728,6 +850,42 @@ for (let t=1;t<=4;t++) {
 }
 const chainTier = r => r.depth===3 ? 0 : (CHAIN_DIST.get(ckey(r.sp,r.result)) ?? 9);
 
+/* ---------- 图鉴点亮状态（优先开图鉴） ---------- */
+let codexLit = new Set();   // 已点亮花色 'sp:color'
+const ALL_COLOR_KEYS = SPECIES_ORDER.flatMap(sp => Object.keys(FLOWER_BOOK[sp].colors).map(c => ckey(sp,c)));
+const BREEDABLE_KEYS = new Set(ALL_RECIPES.map(r => ckey(r.sp,r.result)));
+const litBreedableCount = () => [...BREEDABLE_KEYS].filter(k=>codexLit.has(k)).length;
+const unlitBreedableCount = () => BREEDABLE_KEYS.size - litBreedableCount();
+let codexCache = {sig:'', down:new Map(), weight:new Map(), boost:new Map()};
+function ensureCodexCache(){
+  const sig=[...codexLit].sort().join('|');
+  if(codexCache.sig===sig) return;
+  const down=new Map(), weight=new Map(), boost=new Map();
+  for(const ck of ALL_COLOR_KEYS){
+    const [sp,c]=ck.split(':');
+    const seen=new Set(), stack=[c];
+    while(stack.length){
+      const cur=stack.pop();
+      for(const r of SP_MAP[sp].recipes){
+        if(r.a!==cur && r.b!==cur) continue;
+        const out=ckey(sp,r.result);
+        if(codexLit.has(out) || seen.has(out)) continue;
+        seen.add(out); stack.push(r.result);
+      }
+    }
+    down.set(ck,seen.size);
+    weight.set(ck, 1 + 0.35*cdepth(sp,c) + 0.45*seen.size);
+  }
+  for(const r of ALL_RECIPES){
+    const out=ckey(r.sp,r.result);
+    boost.set(r, codexLit.has(out) ? 0 : 600 + 160*(down.get(out)||0) + (r.depth===1?260:r.depth===2?160:100));
+  }
+  codexCache={sig,down,weight,boost};
+}
+const codexWeight = ck => (ensureCodexCache(), codexCache.weight.get(ck)||1);
+const codexResultBoost = rec => (ensureCodexCache(), codexCache.boost.get(rec)||0);
+const pairProfile = objective => objective==='codex' ? 'codex' : (objective==='gold' ? 'goldFirst' : 'balanced');
+
 /* ---------- 库存与当日新花 ---------- */
 let inv = {};
 let baseInv = null;      // 锁定时的初始库存快照，锁定后只读
@@ -743,7 +901,7 @@ let invPick = {};        // 'sp:color' -> {picks, buds, pickedToday, degraded}�
 const PICK_LIMIT = {1:7, 2:6, 3:5};
 const STORE_KEY = 'petit_planet_flower_layout_baseline_v3';
 const FOLD_KEY = 'petit_planet_flower_fold_v1';
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 7;
 let foldState = {};
 function stateKey(ci,r,c){ return ci+':'+r+':'+c; }
 function getState(ci,r,c){
@@ -1232,6 +1390,8 @@ function allocatePairs(p,q,profile,inventory,boostKeys,preUsed){
   const used={1:preUsed?preUsed[1]||0:0,2:preUsed?preUsed[2]||0:0,3:preUsed?preUsed[3]||0:0};
   const rem={...inventory}, requests=[];
   const tierWeight={0:1000,1:300,2:120,3:40,9:6};
+  const isCodex=profile==='codex';
+  if(isCodex) ensureCodexCache();
   let guard=0;
   while(guard++<400){
     let best=null,bestScore=-1;
@@ -1242,12 +1402,15 @@ function allocatePairs(p,q,profile,inventory,boostKeys,preUsed){
       if(capPairs<=0) continue;
       const t=chainTier(rec);
       const boost = boostKeys && (boostKeys.has(ckey(rec.sp,rec.a))||boostKeys.has(ckey(rec.sp,rec.b))) ? 260 : 0;
-      const score=tierWeight[t]+boost+220*marginalCap(used[rec.depth],CAPS[rec.depth],r)+(3-t*0.01);
+      const score = isCodex
+        ? tierWeight[t]*0.3 + codexResultBoost(rec) + boost + 30*marginalCap(used[rec.depth],CAPS[rec.depth],r)
+          - 70*Math.min(6,requests.reduce((s,x)=>s+(x.sp===rec.sp&&x.key===rec.key?x.count:0),0))
+        : tierWeight[t]+boost+220*marginalCap(used[rec.depth],CAPS[rec.depth],r)+(3-t*0.01);
       if(score>bestScore){bestScore=score;best={rec,max:Math.min(capPairs,need[rec.depth]-used[rec.depth])};}
     }
     if(!best) break;
     const {rec,max}=best;
-    const step=Math.min(max, profile==='balanced'?2:4);
+    const step=Math.min(max, isCodex?1:(profile==='balanced'?2:4));
     if(rec.a===rec.b) rem[ckey(rec.sp,rec.a)]-=step*2;
     else { rem[ckey(rec.sp,rec.a)]-=step; rem[ckey(rec.sp,rec.b)]-=step; }
     used[rec.depth]+=step;
@@ -1441,13 +1604,16 @@ function buildCombinedSim(grids, openBorder, budSets, masks, keepChildren){
   return {color,spOf,active,order,adj,empty,orth,W,H,size,owner,spawnCap,plantedCount,chunkCount:n};
 }
 function simulateCombined(s,p,q,reps){
+  ensureCodexCache();
   const used=new Int32Array(s.size), stamps=new Int32Array(s.size);
   let seq=0;
   const sums=[0,0,0,0], hits=[0,0,0,0], childSum=[0,0,0,0];
   const childPerChunk=new Array(s.chunkCount).fill(0), spawnedBy=new Array(s.chunkCount).fill(0);
   const opts=[], spawnedSeq=new Int32Array(s.chunkCount);
+  let codexSum=0, codexWeighted=0, codexHit=0;
   for(let rep=0;rep<reps;rep++){
     const cur=++seq, counts=[0,0,0,0], allChildren=[0,0,0,0];
+    const newLit=new Set();
     spawnedBy.fill(0); spawnedSeq.fill(0);
     const ord=s.order.slice();
     for(let t=ord.length;t>0;){
@@ -1476,10 +1642,16 @@ function simulateCombined(s,p,q,reps){
       const ci=s.owner[h]>=0?s.owner[h]:home;
       spawnedBy[ci]++; childPerChunk[ci]++;
       const rec=RECIPE_MAP[s.spOf[i]].get([s.color[i],s.color[mate]].sort().join(''));
-      if(Math.random()<q){ counts[rec.depth]++; allChildren[rec.depth]++; }
-      else {
+      if(Math.random()<q){
+        const underCap=counts[rec.depth]<CAPS[rec.depth];
+        counts[rec.depth]++; allChildren[rec.depth]++;
+        const ck=ckey(rec.sp,rec.result);
+        if(underCap && !codexLit.has(ck)) newLit.add(ck);
+      } else {
         const copyColor=Math.random()<0.5?s.color[i]:s.color[mate];
         allChildren[cdepth(s.spOf[i],copyColor)]++;
+        const ck=ckey(s.spOf[i],copyColor);
+        if(BREEDABLE_KEYS.has(ck) && !codexLit.has(ck)) newLit.add(ck);
       }
     }
     for(let d=1;d<=3;d++){
@@ -1487,11 +1659,15 @@ function simulateCombined(s,p,q,reps){
       sums[d]+=Math.min(counts[d],CAPS[d]);
       if(counts[d]>=CAPS[d]) hits[d]++;
     }
+    codexSum+=newLit.size;
+    for(const ck of newLit) codexWeighted+=codexWeight(ck);
+    if(newLit.size>0) codexHit++;
   }
   return {mean:[0,sums[1]/reps,sums[2]/reps,sums[3]/reps],
           hit:[0,hits[1]/reps,hits[2]/reps,hits[3]/reps],
           children:[0,childSum[1]/reps,childSum[2]/reps,childSum[3]/reps],
-          childPerChunk:childPerChunk.map(v=>v/reps)};
+          childPerChunk:childPerChunk.map(v=>v/reps),
+          codex:{mean:codexSum/reps, weighted:codexWeighted/reps, hit:codexHit/reps, unlit:unlitBreedableCount()}};
 }
 function simulate(sims,p,q,reps,keepChildren){
   const n=sims.length;
@@ -1550,6 +1726,10 @@ function simulate(sims,p,q,reps,keepChildren){
 }
 function planScore(ev,objective){
   const g=ev.mean[3],pu=ev.mean[2],b=ev.mean[1],gh=ev.hit[3],ph=ev.hit[2],bh=ev.hit[1];
+  if(objective==='codex'){
+    const cx=ev.codex?ev.codex.weighted:0;
+    return 120*cx + 12*g + 8*pu + 5*b + 3*gh + 2*(ev.codex?ev.codex.hit:0);
+  }
   return objective==='gold'
     ? 100*g+14*pu+8*b+8*gh+2*ph+1*bh
     : 60*g+25*pu+15*b+10*gh+6*ph+4*bh;
@@ -1577,7 +1757,7 @@ function generatePlan(p,q,maxChunks,objective,openBorder,keepChildren,parentCaps
     avail={};
     for(const [k,v] of Object.entries(eff)) avail[k]= v===Infinity?Infinity:Math.max(0,v-(used[k]||0));
   }
-  const {requests}=allocatePairs(p,q,objective==='gold'?'goldFirst':'balanced',avail,null);
+  const {requests}=allocatePairs(p,q,pairProfile(objective),avail,null);
   const caps=Array.isArray(parentCaps)?parentCaps.slice(0,maxChunks):Array.from({length:maxChunks},(_,i)=>chunkParentCap(i));
   const masks=Array.from({length:maxChunks},(_,i)=>chunkMask(i));
   let best=null;
@@ -1680,17 +1860,47 @@ function recipeNeighbors(grid,r,c,tok,budSet){
   return out;
 }
 function pos(i){ return [Math.floor(i/16), i%16]; }
+// 落点保护：补位不得占掉配对亲本的最后一块正交空地（新苗优先落在上下左右空地）
+function orthOpen(g,r,c,mask){
+  for(const [dr,dc] of [[0,1],[1,0],[0,-1],[-1,0]]){
+    const rr=r+dr, cc=c+dc; if(rr<0||rr>=16||cc<0||cc>=16) continue;
+    if(mask && !mask[rr*16+cc]) continue;
+    if(g[rr][cc]==='.') return true;
+  }
+  return false;
+}
+function placementKeepsLanding(g,cells,budSet,mask){
+  const check=new Set();
+  for(const [r,c] of cells){
+    check.add(r*16+c);
+    for(const [dr,dc] of DIRS8){
+      const rr=r+dr, cc=c+dc; if(rr<0||rr>=16||cc<0||cc>=16) continue;
+      if(g[rr][cc]!=='.') check.add(rr*16+cc);
+    }
+  }
+  for(const idx of check){
+    const r=Math.floor(idx/16), c=idx%16, tok=g[r][c];
+    if(tok==='.'||(budSet&&budSet.has(idx))) continue;
+    if(recipeNeighbors(g,r,c,tok,budSet).length===0) continue;
+    if(!orthOpen(g,r,c,mask)) return false;
+  }
+  return true;
+}
 function tryAddUnit(g,row,col,u,parentCap,curFlowers,budSet,mask){
   if(curFlowers+u.flowers>parentCap) return false;
   if(mask && !canRenderUnit(g,row,col,u,mask)) return false;
-  for(let r=row;r<row+u.height;r++) for(let c=col;c<col+u.cols;c++)
+  const cells=[];
+  for(let r=row;r<row+u.height;r++) for(let c=col;c<col+u.cols;c++){
     if(r<0||r>=16||c<0||c>=16||g[r][c]!=='.') return false;
+    cells.push([r,c]);
+  }
   const old=matchPairs(g,budSet);
   const copy=g.map(r=>r.slice());
   renderUnit(copy,row,col,u);
   const nw=matchPairs(copy,budSet);
   if(nw.match.size/2 !== old.match.size/2 + u.pairs) return false;
   for(const [a,b] of old.match) if(!nw.adj[a].includes(b)) return false;
+  if(!placementKeepsLanding(copy,cells,budSet,mask)) return false;
   return true;
 }
 function placeIntoGrid(work, chunkFlowers, req, caps, boostKeys, count, budSets, masks){
@@ -1718,6 +1928,10 @@ function placeIntoGrid(work, chunkFlowers, req, caps, boostKeys, count, budSets,
           if(g[r][c]!=='.' || (mk && !mk[r*16+c])) continue;
           const nb=recipeNeighbors(g,r,c,sp+':'+other,budSets&&budSets[ci]);
           if(nb.length===1 && nb[0]===u){
+            g[r][c]=sp+':'+other;
+            const landing=placementKeepsLanding(g,[[r,c]],budSets&&budSets[ci],mk);
+            g[r][c]='.';
+            if(!landing) continue;
             const score=10000+(boostKeys.has(ckey(sp,other))?500:0)-ci;
             if(score>bestScore){bestScore=score;best={ci,r,c,tok:sp+':'+other};}
           }
@@ -1761,7 +1975,8 @@ function placeIntoGrid(work, chunkFlowers, req, caps, boostKeys, count, budSets,
               g[r][c]=a; g[r2][c2]=b;
               const bs=budSets&&budSets[ci];
               const ok = recipeNeighbors(g,r,c,a,bs).length===1 && recipeNeighbors(g,r,c,a,bs)[0]===r2*16+c2
-                      && recipeNeighbors(g,r2,c2,b,bs).length===1 && recipeNeighbors(g,r2,c2,b,bs)[0]===r*16+c;
+                      && recipeNeighbors(g,r2,c2,b,bs).length===1 && recipeNeighbors(g,r2,c2,b,bs)[0]===r*16+c
+                      && placementKeepsLanding(g,[[r,c],[r2,c2]],bs,mk);
               g[r][c]='.'; g[r2][c2]='.';
               if(ok){
                 const score=(boostKeys.has(ckey(req.sp,t1))||boostKeys.has(ckey(req.sp,t2))?500:0)-ci;
@@ -1825,7 +2040,7 @@ function minimalUpdate(){
   const digAlerts=detectIdleNeedsFromNewDigs();
   const eff=effectiveInv(baselineUsed), avail={};
   for(const [k,v] of Object.entries(eff)) avail[k]= v===Infinity?Infinity:Math.max(0,v-(baselineUsed[k]||0));
-  const requests=allocatePairs(p,q,objective==='gold'?'goldFirst':'balanced',avail,boostKeys,preUsed).requests;
+  const requests=allocatePairs(p,q,pairProfile(objective),avail,boostKeys,preUsed).requests;
   // 当日新花即使所属品质的估算已够，也要尝试与现有亲本配成最优配方（优先金/紫）
   const todayCounts=todayNewMap(true);
   for(const k of Object.keys(todayCounts)){
@@ -1904,7 +2119,7 @@ function minimalUpdate(){
   const d=diffAgainst(base,work);
   // 完全重排对照：只算布局差异，不跑 2×300 次产出模拟（纯展示指标，避免拖慢最少改动更新）
   const freshAvail=nonBudInv();
-  const freshReq=allocatePairs(p,q,objective==='gold'?'goldFirst':'balanced',freshAvail,null).requests;
+  const freshReq=allocatePairs(p,q,pairProfile(objective),freshAvail,null).requests;
   const freshGrids=packChunks(freshReq,false,N,caps,masks).map(c=>c.grid);
   d.freshChangedCount=diffAgainst(base,freshGrids).changedCount;
   d.unmet=unmet;
@@ -1954,6 +2169,8 @@ function snapshotState(){
     version:SCHEMA_VERSION, savedAt:new Date().toISOString(),
     inv:encodeInv(inv), baseInv:baseInv?encodeInv(baseInv):null, invLocked:!!invLocked,
     todayEntries:deepCopy(todayEntries), manualEntries:deepCopy(manualEntries), degenEntries:deepCopy(degenEntries),
+    islandLogs:deepCopy(islandLogs),
+    codexLit:[...codexLit],
     idleEnabled:deepCopy(idleEnabled), idleAlertsGlobal:deepCopy(idleAlertsGlobal),
     keepZoneManual:deepCopy(keepZoneManual),
     cellState:deepCopy(cellState), invPick:deepCopy(invPick),
@@ -1978,6 +2195,9 @@ function restoreState(obj){
   if(Array.isArray(s.todayEntries)) todayEntries=deepCopy(s.todayEntries);
   if(Array.isArray(s.manualEntries)) manualEntries=deepCopy(s.manualEntries);
   if(Array.isArray(s.degenEntries)) degenEntries=deepCopy(s.degenEntries);
+  if(Array.isArray(s.islandLogs)) islandLogs=deepCopy(s.islandLogs); else islandLogs=[];
+  if(Array.isArray(s.codexLit)) codexLit=new Set(s.codexLit.filter(k=>ALL_COLOR_KEYS.includes(k)));
+  else codexLit=new Set();
   if(s.idleEnabled&&typeof s.idleEnabled==='object') idleEnabled=deepCopy(s.idleEnabled);
   if(Array.isArray(s.idleAlertsGlobal)) idleAlertsGlobal=deepCopy(s.idleAlertsGlobal);
   if(s.keepZoneManual&&typeof s.keepZoneManual==='object') keepZoneManual=deepCopy(s.keepZoneManual);
@@ -1993,13 +2213,14 @@ function restoreState(obj){
   const setChk=(id,v,def)=>{const e=document.getElementById(id);if(e)e.checked=typeof v==='boolean'?v:!!(def&&v===undefined);};
   setVal('preset',P.preset,'zero'); setVal('pVal',P.p,0.5272); setVal('qVal',P.q,0.5556);
   setVal('chunks',P.chunks,2); setVal('objective',P.objective,'gold');
+  lastObjective=document.getElementById('objective').value;
   setChk('openBorder',P.openBorder,true); setChk('keepChildren',P.keepChildren,true);
   setChk('reserveAuto',P.reserveAuto,true); setChk('hasPartial',P.hasPartial,false);
   if(s.manualReserveVal===undefined&&P.manualReserve!==undefined&&P.manualReserve!==null)
     manualReserveVal=Math.min(80,Math.max(0,Math.floor(Number(P.manualReserve)||0)));
   document.getElementById('reserve').value=String(manualReserveVal);
   if(s.foldState&&typeof s.foldState==='object'){ foldState=deepCopy(s.foldState); try{localStorage.setItem(FOLD_KEY,JSON.stringify(foldState));}catch(e){} }
-  syncMapCells(); updateBrushButtons(); updateReserveHint();
+  syncMapCells(); updateBrushButtons(); updateReserveHint(); updateCodexHint();
   return true;
 }
 // 按已保存的摆放原样重建展示方案（刷新/导入时不重排、不重映射采摘状态）
@@ -2378,6 +2599,14 @@ function renderKPI(plan,p,q){
       <div class="meta">达到上限概率 <b>${hit.toFixed(1)}%</b> · 未截断新色约 ${ev.children[d].toFixed(1)} 株</div>
       <div class="bar ${cls}"><i style="width:${pct.toFixed(1)}%"></i></div></div>`;
   });
+  if(document.getElementById('objective').value==='codex' && ev.codex){
+    const unlit=ev.codex.unlit, mean=ev.codex.mean;
+    const pct=unlit?Math.min(100,mean/unlit*100):0;
+    cards.push(`<div class="kpi"><div class="head"><span>图鉴新点亮预计</span><span class="badge p">待开 ${unlit} 种</span></div>
+      <div class="big">${mean.toFixed(2)} <small>/ 种 · 当日</small></div>
+      <div class="meta">当日至少点亮 1 种概率 <b>${(ev.codex.hit*100).toFixed(1)}%</b> · 加权解锁进度 ${ev.codex.weighted.toFixed(2)}</div>
+      <div class="bar purple"><i style="width:${pct.toFixed(1)}%"></i></div></div>`);
+  }
   const loadPct=Math.max(0,...plan.chunks.map((c,i)=>
     (plan.keepChildren?c.flowers+c.expectedChildren:c.flowers)*LOAD_PER_FLOWER/Math.max(1,chunkLoadCap(i))*100));
   const over=loadPct>100?'warn':'ok';
@@ -2938,9 +3167,178 @@ function renderIdle(){
   document.getElementById('idleFoot').textContent =
     `前 ${Math.min(MAX_FLOWERS,total)} 株可放 1 块采集区${total>MAX_FLOWERS?`，超出部分需再占 ${blocks-1} 块`:''}；「单株可采次数」蓝 7 / 紫 6 / 金 5，同一株摘后当场变花苞、次日恢复花朵再可采。启用杂交的花今日不采，避免消耗或退化。`;
 }
+/* ---------- 星海采集：登岛收获录入 + 下一步最优计划 ---------- */
+function refreshIslandPick(prefer){
+  const z=document.getElementById('islandZone').value;
+  const sel=document.getElementById('islandPick');
+  sel.innerHTML=ISLAND_DB.map((d,i)=>({d,i})).filter(x=>z==='all'||x.d[0]===z)
+    .map(({d,i})=>`<option value="${i}">${d[1]}${d[5]?' · 花×'+d[5]:''}${d[4]>1?' · 漂流星×'+d[4]:''}</option>`).join('');
+  if(prefer!==undefined && sel.querySelector(`option[value="${prefer}"]`)) sel.value=String(prefer);
+  fillIslandColors();
+}
+function fillIslandColors(prefer){
+  const i=Number(document.getElementById('islandPick').value)||0;
+  const tier=Number(document.getElementById('islandTier').value)||0;
+  const d=ISLAND_DB[i], sel=document.getElementById('islandColor');
+  if(!d||!d[6].length){ sel.innerHTML='<option value="">（该岛无花）</option>'; renderIslandHint(); return; }
+  sel.innerHTML=d[6].map(k=>{
+    const [sp,c]=k.split(':'), t=(COLOR_TIER[sp]&&COLOR_TIER[sp][c])||0;
+    return `<option value="${k}" ${t>tier?'disabled':''}>${FLOWER_BOOK[sp].name}·${cname(sp,c)} · ${TIER_SHORT[t]}${t>tier?'（需更高档位）':''}</option>`;
+  }).join('');
+  if(prefer && sel.querySelector(`option[value="${prefer}"]:not([disabled])`)) sel.value=prefer;
+  renderIslandHint();
+}
+function renderIslandHint(){
+  const i=Number(document.getElementById('islandPick').value)||0, d=ISLAND_DB[i];
+  const tier=Number(document.getElementById('islandTier').value)||0;
+  if(!d) return;
+  const fl=d[6].map(k=>{
+    const [sp,c]=k.split(':'), t=(COLOR_TIER[sp]&&COLOR_TIER[sp][c])||0;
+    return `<span class="badge ${t===0?'':t===1?'b':'g'}" style="opacity:${t<=tier?1:.45}">${FLOWER_BOOK[sp].name}·${cname(sp,c)}（${TIER_SHORT[t]}）${t<=tier?'✓':'✗'}</span>`;
+  }).join(' ');
+  document.getElementById('islandHint').innerHTML=fl.length
+    ? `<b>${ZONE_NAME[d[0]]} · ${d[1]}</b>（别名「${d[2]}」，攻略图 ${d[3]} 号，漂流星 ×${d[4]}${d[5]?'，玩家一图流花数 ×'+d[5]:''}）：${fl}<br><span class="sub">当前档位「${TIER_NAME[tier]}」：标 ✓ 的花色可采，✗ 需升档；同一岛反复登可刷档位。</span>`
+    : `<b>${ZONE_NAME[d[0]]} · ${d[1]}</b>（别名「${d[2]}」）：本岛无花，只有树 / 特产 / 漂流星 ×${d[4]}。`;
+}
+function applyIslandLog(e,sign){
+  const k=ckey(e.sp,e.c), n=(e.count||0)*sign;
+  inv[k]=Math.max(0,(inv[k]||0)+n);
+  const ip={...getInvPick(k)};
+  if(e.state==='bud') ip.buds=Math.max(0,(ip.buds||0)+n);
+  idleEnabled[k]=Math.max(0,(idleEnabled[k]||0)+n);
+  ip.buds=Math.max(0,Math.min(ip.buds||0,inv[k]||0));
+  if(!inv[k]) delete inv[k];
+  if(ip.buds||ip.picks||ip.pickedToday||ip.degraded) invPick[k]=ip; else delete invPick[k];
+  if(!inv[k]) delete idleEnabled[k];
+}
+function addIslandLog(){
+  const idx=Number(document.getElementById('islandPick').value)||0, d=ISLAND_DB[idx];
+  const k=document.getElementById('islandColor').value;
+  const tier=Number(document.getElementById('islandTier').value)||0;
+  const count=Math.max(1,Math.floor(Number(document.getElementById('islandCount').value)||0));
+  const state=document.getElementById('islandState').value;
+  if(!d||!k||!count) return false;
+  const [sp,c]=k.split(':'), need=(COLOR_TIER[sp]&&COLOR_TIER[sp][c])||0;
+  if(need>tier) return '该花色需要更高登岛档位，请先切换档位';
+  const e={z:d[0],island:d[1],alias:d[2],t:tier,sp,c,count,state,at:new Date().toISOString()};
+  applyIslandLog(e,1);
+  islandLogs.push(e);
+  buildInvTable(); renderTodayEntries(); renderAdjustEntries(); renderIslandLogs(); renderIslandPlan(); minimalUpdate();
+  return `已从「${d[1]}」记入 ${FLOWER_BOOK[sp].name}·${cname(sp,c)} ×${count}`;
+}
+function renderIslandLogs(){
+  const box=document.getElementById('islandLogs');
+  if(!islandLogs.length){ box.innerHTML='<span class="sub">暂无登岛收获记录（记入后自动累加库存并更新下一步计划）</span>'; return; }
+  box.innerHTML=islandLogs.map((e,i)=>`<span class="entry">${chip(e.sp,e.c,'sm')}
+    <b>${e.island} · ${FLOWER_BOOK[e.sp].name}·${cname(e.sp,e.c)}</b> ＋${e.count} 株
+    <span class="badge ${e.state==='bud'?'p':'ok'}" style="padding:1px 6px;font-size:10px">${TIER_SHORT[e.t]} · ${e.state==='bud'?'花苞':'花朵'}</span>
+    <button data-i="${i}" title="撤销这条收获">×</button></span>`).join('');
+  box.querySelectorAll('button[data-i]').forEach(b=>b.addEventListener('click',()=>{
+    const i=Number(b.dataset.i);
+    withProgress('撤销登岛收获',()=>{
+      const e=islandLogs[i]; if(!e) return;
+      applyIslandLog(e,-1); islandLogs.splice(i,1);
+      buildInvTable(); renderTodayEntries(); renderAdjustEntries(); renderIslandLogs(); renderIslandPlan(); minimalUpdate();
+    });
+  }));
+}
+function goldBaseNeeds(sp,color,seen){
+  seen=seen||new Set();
+  const key=sp+':'+color;
+  if(seen.has(key)) return [];
+  seen.add(key);
+  const info=FLOWER_BOOK[sp];
+  if(!info||!info.colors[color]||info.colors[color][3]===0) return [key];
+  for(const [k,v] of Object.entries(info.recipes)) if(v[1]===color)
+    return [...goldBaseNeeds(sp,k[0],seen),...goldBaseNeeds(sp,k[1],seen)];
+  return [key];
+}
+function computeIslandPlan(){
+  const lines=[];
+  for(const [sp,info] of Object.entries(FLOWER_BOOK)) for(const [k,v] of Object.entries(info.recipes)){
+    const res=v[1];
+    if(info.colors[res]&&info.colors[res][3]===3)
+      lines.push({sp,res,label:info.name+'·'+info.colors[res][0],
+        bases:[...new Set([...goldBaseNeeds(sp,k[0]),...goldBaseNeeds(sp,k[1])])]});
+  }
+  const missing={};
+  for(const ln of lines) for(const b of ln.bases){
+    const [sp,c]=b.split(':');
+    if(!(inv[b]>0)) (missing[b]=missing[b]||[]).push(ln.label);
+  }
+  const byIsland=new Map();
+  for(const [b,unlocks] of Object.entries(missing)){
+    const [sp,c]=b.split(':'), tier=(COLOR_TIER[sp]&&COLOR_TIER[sp][c])||0;
+    ISLAND_DB.forEach((d,i)=>{
+      if(!d[6].includes(b)) return;
+      if(!byIsland.has(i)) byIsland.set(i,{i,d,miss:new Map()});
+      byIsland.get(i).miss.set(b,{tier,unlocks});
+    });
+  }
+  const rows=[...byIsland.values()].sort((a,b)=>{
+    const tA=Math.min(...[...a.miss.values()].map(x=>x.tier)), tB=Math.min(...[...b.miss.values()].map(x=>x.tier));
+    return b.miss.size-a.miss.size || tA-tB || (b.d[5]||0)-(a.d[5]||0) || a.i-b.i;
+  });
+  return {lines,missing,rows};
+}
+function renderIslandPlan(){
+  const {lines,missing,rows}=computeIslandPlan();
+  const box=document.getElementById('islandPlan');
+  if(!rows.length){
+    box.innerHTML='<div class="note ok" style="margin:0">7 条金花路线所需的<b>基础花色已全部齐备</b>，无需再专程登岛采花；直接按「路线与说明 → 金花路线与亲本缺口」排布培育即可。</div>';
+    document.getElementById('islandReady').style.display='none';
+    document.getElementById('islandPlanFoot').textContent='金花基础色已齐';
+    return '';
+  }
+  let html='<table class="plan-table"><thead><tr><th>顺序</th><th>区域 / 星屿</th><th>要采的花色（所需档位）</th><th>解锁金花</th><th>花数</th><th>操作</th></tr></thead><tbody>';
+  rows.forEach((r,idx)=>{
+    const cells=[...r.miss.entries()].sort((a,b)=>a[1].tier-b[1].tier).map(([b,o])=>{
+      const [sp,c]=b.split(':');
+      return `<span class="badge ${o.tier===0?'':o.tier===1?'b':'g'}" style="padding:2px 6px;margin:1px 2px">${chip(sp,c,'sm')}${FLOWER_BOOK[sp].name}·${cname(sp,c)} <span class="tier-pill t${o.tier}">${TIER_SHORT[o.tier]}</span></span>`;
+    }).join('');
+    const unlocks=[...new Set([].concat(...[...r.miss.values()].map(o=>o.unlocks)))].join(' / ');
+    html+=`<tr class="r${Math.min(2,idx+1)}"><td><b>${idx+1}</b></td><td><b>${r.d[1]}</b><br><span class="sub">${ZONE_NAME[r.d[0]]} · 别名${r.d[2]} · 漂流星×${r.d[4]}</span></td>
+      <td>${cells}</td><td>${unlocks}</td><td>${r.d[5]?'×'+r.d[5]:'<span class="sub">未标</span>'}</td>
+      <td><button class="btn sm" data-goto="${r.i}">填入收获</button></td></tr>`;
+  });
+  html+='</tbody></table>';
+  box.innerHTML=html;
+  box.querySelectorAll('button[data-goto]').forEach(b=>b.addEventListener('click',()=>{
+    const idx=Number(b.dataset.goto), r=rows.find(x=>x.i===idx);
+    document.getElementById('islandZone').value='all';
+    refreshIslandPick(idx);
+    const low=[...r.miss.values()].sort((a,b)=>a.tier-b.tier)[0];
+    document.getElementById('islandTier').value=String(low.tier);
+    fillIslandColors([...r.miss.keys()].find(k=>((COLOR_TIER[k.split(':')[0]]||{})[k.split(':')[1]]||0)===low.tier));
+    document.getElementById('islandCard').scrollIntoView({behavior:'smooth',block:'start'});
+  }));
+  const ready=lines.filter(ln=>ln.bases.every(b=>inv[b]>0)).map(ln=>ln.label);
+  document.getElementById('islandReady').style.display='block';
+  document.getElementById('islandReady').innerHTML=`<b>基础色已齐、可直接开育的金花（${ready.length} 条）：</b>${ready.join(' / ')}。仍缺 ${Object.keys(missing).length} 种基础花色，集中在 ${rows.length} 座岛。`;
+  document.getElementById('islandPlanFoot').textContent=`当前缺 ${Object.keys(missing).length} 种基础花色，最优 ${rows.length} 座岛`;
+  return rows.map((r,idx)=>`${idx+1}. ${ZONE_NAME[r.d[0]]} · ${r.d[1]}（别名${r.d[2]}）：${[...r.miss.entries()].map(([b,o])=>{const [sp,c]=b.split(':');return FLOWER_BOOK[sp].name+'·'+cname(sp,c)+'（'+TIER_SHORT[o.tier]+'）';}).join('、')} → ${[...new Set([].concat(...[...r.miss.values()].map(o=>o.unlocks)))].join(' / ')}`).join('\n');
+}
+function renderIslands(){
+  const keepIdx=Number(document.getElementById('islandPick').value)||0;
+  const keepColor=document.getElementById('islandColor').value;
+  refreshIslandPick(keepIdx);
+  fillIslandColors(keepColor);
+  renderIslandLogs();
+  renderIslandPlan();
+}
+function updateCodexHint(){
+  const el=document.getElementById('codexHint');
+  if(!el) return;
+  const obj=document.getElementById('objective').value;
+  const total=BREEDABLE_KEYS.size, lit=litBreedableCount();
+  el.textContent = obj==='codex'
+    ? `图鉴已点亮 ${lit} / ${total} 种可杂交花色，待开 ${total-lit} 种（基础色另计）`
+    : `当前图鉴点亮 ${lit} / ${total} 种可杂交花色（选「优先开图鉴」可查看 / 修改）`;
+}
 function renderAll(){
   if(!currentPlan) return;
   updateReserveHint();
+  updateCodexHint();
   renderMap();
   renderDiff();
   renderKPI(currentPlan,Number(document.getElementById('pVal').value),Number(document.getElementById('qVal').value));
@@ -2951,6 +3349,7 @@ function renderAll(){
   renderIdle();
   renderDegEntries();
   renderRoutes();
+  renderIslands();
 }
 function recalc(){ freshReplan(); }
 
@@ -2983,6 +3382,92 @@ function foldAll(v){
   document.querySelectorAll('section.card').forEach(sec=>setFold(sec.dataset.foldKey,v));
 }
 
+/* ---------- 图鉴点亮弹窗 ---------- */
+let lastObjective='gold';
+let codexDraft=new Set();
+const codexMask=document.getElementById('codexMask');
+const codexBody=document.getElementById('codexBody');
+const codexCount=document.getElementById('codexCount');
+const codexFoot=document.getElementById('codexFoot');
+const codexFilter=document.getElementById('codexFilter');
+function renderCodexModal(){
+  const f=codexFilter.value;
+  const litN=[...codexDraft].filter(k=>ALL_COLOR_KEYS.includes(k)).length;
+  const breedLit=[...codexDraft].filter(k=>BREEDABLE_KEYS.has(k)).length;
+  codexCount.textContent=`已点亮 ${litN} / ${ALL_COLOR_KEYS.length} 种（可杂交 ${breedLit} / ${BREEDABLE_KEYS.size}）`;
+  codexFoot.textContent=`共 ${ALL_COLOR_KEYS.length} 种花色，其中基础色 ${ALL_COLOR_KEYS.length-BREEDABLE_KEYS.size} 种仅记录图鉴状态、不影响配方优先级；点亮状态随完整导出保存`;
+  let html='';
+  for(const cat of ['permanent','season','starsea']){
+    const cg=CATEGORY[cat];
+    const cards=cg.species.map(sp=>{
+      const items=Object.keys(FLOWER_BOOK[sp].colors).filter(col=>{
+        const on=codexDraft.has(ckey(sp,col));
+        return f==='all' || (f==='lit'?on:!on);
+      }).map(col=>{
+        const ck=ckey(sp,col), on=codexDraft.has(ck), d=cdepth(sp,col);
+        return `<button type="button" class="codex-item ${on?'lit':''}" data-ck="${ck}" title="${FLOWER_BOOK[sp].name}·${cname(sp,col)}（${DEPTH_NAME[d]}品质）${on?' · 已点亮':' · 未点亮'}">${chip(sp,col)}${cname(sp,col)}<span class="mark">${on?'✓':'○'}</span></button>`;
+      }).join('');
+      if(!items) return '';
+      return `<div class="codex-sp"><span class="codex-sp-name">${FLOWER_BOOK[sp].name}</span>${items}</div>`;
+    }).filter(Boolean).join('');
+    if(cards) html+=`<div class="codex-group"><h4>${cg.label}</h4><div class="codex-species">${cards}</div></div>`;
+  }
+  codexBody.innerHTML=html||'<div class="sub" style="padding:18px">当前筛选下没有花色</div>';
+}
+function openCodexModal(){
+  codexDraft=new Set(codexLit);
+  codexFilter.value='all';
+  renderCodexModal();
+  codexMask.style.display='flex';
+}
+function closeCodexModal(){ codexMask.style.display='none'; }
+function applyCodexDraft(){
+  codexLit=new Set(codexDraft);
+  ensureCodexCache();
+  saveBaseline();
+  updateCodexHint();
+}
+codexBody.addEventListener('click',e=>{
+  const btn=e.target.closest('.codex-item');
+  if(!btn) return;
+  const ck=btn.dataset.ck;
+  if(codexDraft.has(ck)) codexDraft.delete(ck); else codexDraft.add(ck);
+  renderCodexModal();
+});
+document.getElementById('codexAll').addEventListener('click',()=>{codexDraft=new Set(ALL_COLOR_KEYS);renderCodexModal();});
+document.getElementById('codexNone').addEventListener('click',()=>{codexDraft=new Set();renderCodexModal();});
+document.getElementById('codexFromInv').addEventListener('click',()=>{
+  codexDraft=new Set(Object.keys(inv).filter(k=>ALL_COLOR_KEYS.includes(k) && (inv[k]===Infinity||inv[k]>0)));
+  renderCodexModal();
+});
+document.getElementById('codexFromField').addEventListener('click',()=>{
+  const s=new Set();
+  (baseline||[]).forEach(g=>g.forEach(row=>row.forEach(t=>{if(t!=='.')s.add(t);})));
+  codexDraft=new Set([...s].filter(k=>ALL_COLOR_KEYS.includes(k)));
+  renderCodexModal();
+});
+codexFilter.addEventListener('change',renderCodexModal);
+document.getElementById('codexCancel').addEventListener('click',()=>{
+  closeCodexModal();
+  document.getElementById('objective').value=lastObjective;
+});
+document.getElementById('codexClearObj').addEventListener('click',()=>{
+  document.getElementById('objective').value=lastObjective==='codex'?'gold':lastObjective;
+  lastObjective=document.getElementById('objective').value;
+  applyCodexDraft();
+  closeCodexModal();
+  recalc();
+});
+document.getElementById('codexSave').addEventListener('click',()=>{
+  lastObjective='codex';
+  applyCodexDraft();
+  closeCodexModal();
+  withProgress('应用图鉴点亮并重新生成',freshReplan,FRESH_FRAMES,90);
+});
+document.getElementById('openCodex').addEventListener('click',openCodexModal);
+codexMask.addEventListener('click',e=>{if(e.target===codexMask)document.getElementById('codexCancel').click();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&codexMask.style.display!=='none')document.getElementById('codexCancel').click();});
+
 /* ---------- 事件 ---------- */
 document.getElementById('preset').addEventListener('change',e=>{
   const v=e.target.value;
@@ -2993,9 +3478,14 @@ document.getElementById('preset').addEventListener('change',e=>{
   recalc();
 });
 ['pVal','qVal','chunks','objective','openBorder','keepChildren'].forEach(id=>{
-  document.getElementById(id).addEventListener('change',()=>{
+  document.getElementById(id).addEventListener('change',e=>{
     if(id==='pVal'||id==='qVal') document.getElementById('preset').value='custom';
     if(id==='chunks'){ syncMapCells(); renderMap(); }
+    if(id==='objective' && e.target.value==='codex'){
+      openCodexModal();   // 先查看/勾选图鉴点亮情况，保存后再重算
+      return;
+    }
+    if(id==='objective') lastObjective=e.target.value;
     updateReserveHint();
     recalc();
   });
@@ -3058,6 +3548,14 @@ const copyText=async txt=>{
   }
 };
 document.getElementById('copyIdle').addEventListener('click',()=>copyText(idleText()));
+document.getElementById('islandZone').addEventListener('change',()=>refreshIslandPick());
+document.getElementById('islandPick').addEventListener('change',()=>fillIslandColors());
+document.getElementById('islandTier').addEventListener('change',()=>fillIslandColors());
+document.getElementById('addIslandLog').addEventListener('click',()=>withProgress('登岛收获',addIslandLog));
+document.getElementById('copyIslandPlan').addEventListener('click',()=>{
+  const txt=renderIslandPlan();
+  if(txt) copyText(txt);
+});
 const IDLE_PICK_FRAMES=[
   [20,'读取闲置区采集清单','筛选「照常采」株数，跳过今日暂停采集与已变花苞的株'],
   [55,'登记今日采摘与花苞','累计采摘 +1、当场变花苞，采满自动退化成白品质花'],
@@ -3301,7 +3799,7 @@ else recalc();
 /* ---------- 工作台导航（布局层，不改动任何业务状态） ---------- */
 (function(){
   const UI_KEY='petit_planet_flower_ui_v1';
-  const PANE_NAME={board:'今日摆田',data:'库存与录入',pick:'采摘与退化',zones:'分区清单',routes:'路线与说明'};
+  const PANE_NAME={board:'今日摆田',data:'库存与录入',islands:'星海采集',pick:'采摘与退化',zones:'分区清单',routes:'路线与说明'};
   let ui={mode:'workbench',pane:'board',navCollapsed:false};
   try{ const s=JSON.parse(localStorage.getItem(UI_KEY)||'{}'); if(s&&typeof s==='object') ui={...ui,...s}; }catch(e){}
   if(!PANE_NAME[ui.pane]) ui.pane='board';
