@@ -128,7 +128,23 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .cell.degraded::before{content:"退";position:absolute;right:-3px;top:-4px;font-size:9px;line-height:1;background:#64748b;color:#fff;border-radius:3px;padding:1px 2px;z-index:2}
 .cell.removed{background:#fef2f2;box-shadow:inset 0 0 0 1px #fca5a5}
 .cell.removed::after{content:"×";color:#dc2626;font-size:12px;font-weight:700}
+.cell.empty{cursor:pointer}
+.cell.empty:hover{box-shadow:inset 0 0 0 2px var(--accent);background:#fff7e6}
+.cell.result{background:#f0fdf4;box-shadow:inset 0 0 0 2px #16a34a}
+.cell.result::before{content:"新";position:absolute;right:-3px;top:-4px;font-size:9px;line-height:1;background:#16a34a;color:#fff;border-radius:3px;padding:1px 2px;z-index:2}
+.cell.result::after{display:none}
+.cell.result .chip{width:var(--cell);height:var(--cell)}
 .cell .chip{width:var(--cell);height:var(--cell);border:0;border-radius:4px}
+.full-field-scroll{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#e9edf2;padding:8px;max-width:100%}
+.full-field{position:relative;margin:14px 4px 16px 4px}
+.ff-block{position:absolute;border:2px solid #64748b;box-sizing:border-box;pointer-events:none;z-index:1}
+.ff-block-tag{position:absolute;background:#344054;color:#fff;font-size:9px;line-height:1;padding:1px 3px;border-radius:3px;cursor:pointer;pointer-events:auto;z-index:4;white-space:nowrap}
+.ff-block-tag.partial{background:#0369a1}
+.ff-cell{position:absolute;display:flex;align-items:center;justify-content:center;z-index:2}
+.ff-cell .chip{display:block;width:100%;height:100%;border:0;border-radius:2px}
+.ff-cell.new{background:#dcfce7;box-shadow:inset 0 0 0 1px #16a34a;cursor:pointer;z-index:3}
+.ff-cell.new::before{content:"新";position:absolute;right:-2px;top:-3px;font-size:8px;line-height:1;background:#16a34a;color:#fff;border-radius:2px;padding:1px 1px;z-index:4}
+.ff-blocked{position:absolute;background:#cbd5e1;opacity:.75;z-index:1}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:12px;color:#475467;width:100%;max-width:100%}
 .legend span{display:inline-flex;align-items:center;gap:4px;max-width:100%;white-space:nowrap}
 .side{min-width:220px;flex:1}
@@ -266,6 +282,12 @@ body:not(.workbench) #longModeHint{display:inline}
 .codex-item .mark{font-size:11px;opacity:.55}
 .codex-item.lit .mark{opacity:1;color:#059669}
 .codex-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+.today-editor-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.today-editor-head .btn{cursor:pointer}
+.result-parents{display:flex;flex-wrap:wrap;gap:6px;max-height:140px;overflow-y:auto;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fafbfc;margin-bottom:10px}
+.result-suggest{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.result-suggest .codex-item.lit{background:#fff7e6;border-color:#fcd34d;color:#92400e}
+.result-suggest .codex-item.lit .mark{color:#d97706}
 .modal h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
 .modal h3 .warn-ico{color:var(--red)}
 .modal p{margin:0 0 10px;font-size:13px;color:#344054}
@@ -495,26 +517,33 @@ body:not(.workbench) #longModeHint{display:inline}
   <section class="card pane" id="todayCard" data-pane="data">
     <h2>当日新杂交出的花 → 最少改动更新摆放 <span class="sub" style="font-weight:400">当天新出不参与当天结算，次日起可用（花苞也能参与杂交）</span></h2>
     <div class="sub">每天结算后把新长出的花填在这里：会自动加入库存，并在<b>保留现有摆放基准</b>的前提下，优先把新花补进空格或与现有落单亲本配对；只有空间/负载不够时才移除价值最低的旧配对。橙色描边 = 本次新增，红色 × = 本次移除。<br><b>花苞与开放花朵都可参与杂交</b>，所以新花从次日起即可用；这里录的是当天结算产物，用于给<b>次日</b>排布，不必等「推进到次日」才摆进方案。</div>
-    <div class="new-grid" style="margin-top:12px">
-      <label class="field">花种
-        <select id="newSp"></select>
-      </label>
-      <label class="field">花色（品质）
-        <select id="newColor"></select>
-      </label>
-      <label class="field">新出株数
-        <input type="number" id="newCount" min="1" step="1" value="1">
-      </label>
-      <label class="field">状态
-        <select id="newState">
-          <option value="flower" selected>花朵（次日可用 · 可参与配对）</option>
-          <option value="bud">花苞（同样可参与杂交）</option>
-        </select>
-      </label>
-      <button class="btn gold" id="addNewFlower">＋ 录入并最少改动更新</button>
+    <div class="today-editor-head">
+      <button class="btn sm" id="todayEditorToggle">收起新花录入</button>
+      <span class="sub" id="todayEditorSummary"></span>
     </div>
-    <div class="entry-list" id="todayEntries"></div>
-    <div class="diff-box" id="diffBox"></div>
+    <div id="todayEditor">
+      <div class="new-grid" style="margin-top:4px">
+        <label class="field">花种
+          <select id="newSp"></select>
+        </label>
+        <label class="field">花色（品质）
+          <select id="newColor"></select>
+        </label>
+        <label class="field">新出株数
+          <input type="number" id="newCount" min="1" step="1" value="1">
+        </label>
+        <label class="field">状态
+          <select id="newState">
+            <option value="bud" selected>花苞（默认 · 同样可参与杂交）</option>
+            <option value="flower">花朵（次日可用 · 可参与配对）</option>
+          </select>
+        </label>
+        <button class="btn gold" id="addNewFlower">＋ 录入并最少改动更新</button>
+      </div>
+      <div class="entry-list" id="todayEntries"></div>
+      <div class="diff-box" id="diffBox"></div>
+      <div class="note info" id="todayNote"></div>
+    </div>
     <div class="row" style="margin-top:12px">
       <button class="btn primary" id="minimalUpdate">按最少改动更新摆放</button>
       <button class="btn" id="freshReplan">完全重排（不保留旧摆放）</button>
@@ -527,9 +556,8 @@ body:not(.workbench) #longModeHint{display:inline}
       <button class="btn sm primary" id="exportJson" title="导出全部状态：库存、当日新花、手动调整、退化登记、采摘/花苞状态、地图与参数">完整导出数据 JSON</button>
       <button class="btn sm" id="importJson" title="导入完整数据 JSON（含库存、当日新花、手动调整、退化登记、采摘状态、地图与参数）">完整导入数据 JSON</button>
       <input type="file" id="importFile" accept=".json,application/json" style="display:none">
-      <span class="sub">导出全部状态打包下载；导入可原样还原（也兼容旧版方案 JSON）。完全重算前建议先导出备份。</span>
+      <span class="sub">导出全部状态打包下载；导入可原样还原（也兼容旧版方案 JSON）。完全重算前建议先导出备份。生成上游投稿 JSON 请见「今日摆田 → 全田地预览」。</span>
     </div>
-    <div class="note info" id="todayNote"></div>
   </section>
 
   <section class="card pane" id="islandCard" data-pane="islands">
@@ -673,7 +701,7 @@ body:not(.workbench) #longModeHint{display:inline}
   <section class="card pane" data-pane="board">
     <h2>16×16 摆放方案 <span class="sub" style="font-weight:400">带圆点的浅灰格 = 留空（既是分组隔离带，也是子代落点）</span></h2>
     <div class="tabs" id="chunkTabs"></div>
-    <div class="tip" style="margin:0 0 10px">照着摆：每个 16×16 网格对应游戏里的一个区块，行号列号一一对应；带圆点的浅灰格<b>必须留空</b>（既是组间隔离带，也是子代落点）。角标 <b>苞</b> = 花苞（仍可参与杂交，次日开花）；<b>摘</b> = 今日已摘、当场变花苞、明日开花；<b>退</b> = 已退化为同品种白品质花。每天只浇自己的水，次日结算后新苗占格并计入负载，次日再参与配对。</div>
+    <div class="tip" style="margin:0 0 10px">照着摆：每个 16×16 网格对应游戏里的一个区块，行号列号一一对应；带圆点的浅灰格<b>必须留空</b>（既是组间隔离带，也是子代落点）。<b>直接点击浅灰空格</b>可登记今天实际杂交出的花朵类型，自动同步到「库存与录入」→「当日新杂交出的花」，并保留当前区块父本记录供导出。角标 <b>新</b> = 已登记的实际杂交产出；<b>苞</b> = 花苞（仍可参与杂交，次日开花）；<b>摘</b> = 今日已摘、当场变花苞、明日开花；<b>退</b> = 已退化为同品种白品质花。每天只浇自己的水，次日结算后新苗占格并计入负载，次日再参与配对。</div>
     <div class="grid-wrap">
       <div>
         <div class="board" id="board"></div>
@@ -683,12 +711,28 @@ body:not(.workbench) #longModeHint{display:inline}
     </div>
     <div class="row" style="margin-top:14px">
       <button class="btn sm" id="copyGrid">复制网格文本</button>
+      <button class="btn sm" id="exportCross">导出杂交结果与父本 CSV</button>
       <button class="btn sm" id="printPlan">打印 / 存 PDF</button>
-      <span class="sub">数据导出 / 导入请见「库存与录入」→「数据备份与恢复」，或顶部快捷栏</span>
+      <span class="sub">数据导出 / 导入请见「库存与录入」→「数据备份与恢复」，或顶部快捷栏（完整 JSON 也含杂交结果与父本明细）</span>
     </div>
     <details style="margin-top:12px"><summary>网格文本预览（可直接抄到游戏里）</summary>
       <textarea id="gridText" rows="8" readonly style="margin-top:8px"></textarea>
     </details>
+  </section>
+
+  <section class="card pane" id="fullFieldCard" data-pane="board">
+    <h2>全田地预览 <span class="sub" style="font-weight:400">按区块相对位置拼成的大地图 · 显示本株（亲本）与图上登记的新杂交花</span></h2>
+    <div class="sub">这里把已选的所有 16×16 区块按「库存与录入 → 区块相对位置」拼在一起，直观看到整片田的亲本布局与当天实际杂交落点（绿色「新」角标）。点绿色格可修改/清除登记，点区块角标 <b>#N</b> 可跳到对应单块摆放图。</div>
+    <div class="row" style="margin:10px 0">
+      <button class="btn sm" id="fullZoomOut">缩小</button>
+      <button class="btn sm" id="fullZoomIn">放大</button>
+      <button class="btn sm" id="fullFit">自适应</button>
+      <button class="btn sm primary" id="exportUpstream" title="按 kazari-qwp/petit-planet-flower-breeding 的观测格式生成投稿 JSON，可直接带 JSON 跳转 GitHub Issue">生成上游观测 JSON</button>
+      <span class="sub" id="fullFieldSummary"></span>
+    </div>
+    <div class="full-field-scroll" id="fullFieldScroll"><div class="full-field" id="fullField"></div></div>
+    <div class="legend" id="fullLegend"></div>
+    <div class="sub" id="fullFieldNote" style="margin-top:8px"></div>
   </section>
 
   <section class="card pane" data-pane="routes">
@@ -757,6 +801,99 @@ body:not(.workbench) #longModeHint{display:inline}
         <button class="btn sm danger" id="codexClearObj">改用其他目标</button>
         <button class="btn sm primary" id="codexSave">保存并应用</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="resultMask" style="display:none" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+  <div class="modal wide" style="max-width:680px">
+    <h3 id="resultTitle"><span class="warn-ico" style="color:var(--green)">✦</span> 登记今天实际杂交出的花</h3>
+    <p id="resultPos"></p>
+    <div class="sub" style="margin-bottom:6px">当前区块父本花朵（导出时会随这条杂交记录一并保存）：</div>
+    <div class="result-parents" id="resultParents"></div>
+    <div class="sub" id="resultSuggestLabel" style="margin-bottom:6px">该落点附近可产出的配方结果（点击快速带入）：</div>
+    <div class="result-suggest" id="resultSuggest"></div>
+    <div class="new-grid" id="resultForm">
+      <label class="field">花种
+        <select id="resSp"></select>
+      </label>
+      <label class="field">花色（品质）
+        <select id="resColor"></select>
+      </label>
+      <label class="field">新出株数
+        <input type="number" id="resCount" min="1" step="1" value="1">
+      </label>
+      <label class="field">状态
+        <select id="resState">
+          <option value="bud" selected>花苞（默认 · 同样可参与杂交）</option>
+          <option value="flower">花朵（次日可用 · 可参与配对）</option>
+        </select>
+      </label>
+    </div>
+    <div class="modal-actions" style="margin-top:14px">
+      <button class="btn sm" id="resCancel">取消</button>
+      <button class="btn sm danger" id="resClear">清除该格登记</button>
+      <button class="btn sm primary" id="resSave">登记并同步当日新花</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="upstreamMask" style="display:none" role="dialog" aria-modal="true" aria-labelledby="upTitle">
+  <div class="modal wide" style="max-width:760px">
+    <h3 id="upTitle"><span class="warn-ico" style="color:var(--accent)">✦</span> 生成上游花田实测记录 JSON</h3>
+    <p>按 <a href="https://kazari-qwp.github.io/petit-planet-flower-breeding/" target="_blank" rel="noopener">上游在线填报页</a> 与 <code>scripts/validate.py</code> 的格式生成：当前区块的<b>亲本网格</b> + 摆放图上<b>登记的实际杂交结果</b>（含落点备注）。
+      <b>只提交实测</b>：亲本网格不含子代；「仅自己浇水」对应好友浇水 0 次；零产出也可提交；截图证据请到 GitHub 手动附上。</p>
+    <div class="new-grid">
+      <label class="field">结算日
+        <input type="date" id="upDate">
+      </label>
+      <label class="field">账号代号（沿用同一个）
+        <input type="text" id="upSource" placeholder="ext-ycitus" maxlength="27">
+      </label>
+      <label class="field">游戏 UID（选填，公开）
+        <input type="text" id="upUid" placeholder="纯数字，1–19 位" maxlength="19">
+      </label>
+      <label class="field">好友浇水次数
+        <select id="upWater">
+          <option value="0" selected>0（仅自己浇水）</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
+      </label>
+      <label class="field">混种区块的亲本网格
+        <select id="upMixedBlocks">
+          <option value="omit" selected>省略网格（仅交实测数量，不失真）</option>
+          <option value="split">按花种填单花种网格（其他花种格记 .，近似）</option>
+        </select>
+      </label>
+      <label class="field">看到结果前是否已选定记录
+        <select id="upSampling">
+          <option value="已事先选定">已事先选定</option>
+          <option value="看到结果后才决定投稿">看到结果后才决定投稿</option>
+          <option value="不确定" selected>不确定</option>
+        </select>
+      </label>
+      <label class="field">数据采集方式
+        <select id="upCollection">
+          <option value="自己的账号直接记录" selected>自己的账号直接记录</option>
+          <option value="访问其他星球记录">访问其他星球记录</option>
+          <option value="经授权转交他人实测">经授权转交他人实测</option>
+          <option value="其他或不确定">其他或不确定</option>
+        </select>
+      </label>
+    </div>
+    <div class="sub" style="margin-bottom:8px">混种田处理：上游一个地块只支持单一花种，因此按「区块 + 花种」拆成多个地块提交各自的实测数量与落点备注；<b>省略网格</b>不会把被删掉的其他花种格伪装成空地（避免落点竞争失真），完整布局可在 GitHub Issue 的「结算前布局」栏贴 16×16 网格文本或截图。<br><b>提交注意：</b>「直接跳转 GitHub Issue」会带 JSON 预填打开上游仓库的 <code>observation.yml</code> 表单，<b>不会自动提交</b>；仍需登录 GitHub、核对内容、贴当天花田原图、勾公开确认并点「Submit new issue」才算提交。</div>
+    <div class="sub" id="upSummary" style="margin:10px 0 6px"></div>
+    <textarea id="upJson" rows="10" readonly style="font-size:11.5px"></textarea>
+    <div class="note" id="upCheck" style="margin-top:8px"></div>
+    <div class="modal-actions" style="margin-top:12px">
+      <button class="btn sm" id="upCancel">关闭</button>
+      <button class="btn sm" id="upCopy">复制 JSON</button>
+      <button class="btn sm" id="upDownload">下载 JSON</button>
+      <button class="btn sm" id="upReport" title="打开上游花田实测记录页，可导入 JSON 并手绘亲本">打开上游填报页</button>
+      <button class="btn sm primary" id="upOpen" title="跳过上游填报页，直接带 JSON 预填打开 GitHub Issue 表单">直接带 JSON 跳转 GitHub Issue</button>
     </div>
   </div>
 </div>
@@ -890,7 +1027,9 @@ const pairProfile = objective => objective==='codex' ? 'codex' : (objective==='g
 let inv = {};
 let baseInv = null;      // 锁定时的初始库存快照，锁定后只读
 let invLocked = false;
-let todayEntries = [];   // [{sp,c,n,state,prevInv,prevBuds}]
+let todayEntries = [];   // [{sp,c,n,state,prevInv,prevBuds,cellKey?,cell?,parents?}]
+let crossResults = {};   // 'ci:r:c' -> 摆放图空白格登记的实际杂交结果（含当前区块父本）
+let todayEditorCollapsed = false;
 let manualEntries = [];  // [{sp,c,delta,state,applied}]
 let idleEnabled = {};    // 'sp:color' -> 从闲置区启用为花朵（今日不采、用于杂交）的株数
 let idleAlertsGlobal = []; // 最近一次因方案/新挖而需要动用闲置花的提示
@@ -968,11 +1107,11 @@ function effectiveInv(used){
 }
 // 可参与杂交的全部库存（花苞与开放花朵都可，保留函数名兼容调用点）
 function nonBudInv(){ return cloneInv(inv); }
-// 新挖 / 新杂交的花朵状态花材需要闲置区花色作搭档时，启用对应闲置花并单独提示「今日不采」
+// 新挖 / 新杂交的花材（花朵或花苞都可参与杂交）需要闲置区花色作搭档时，启用对应闲置花并单独提示「今日不采」
 function detectIdleNeedsFromNewDigs(){
   const used=fieldUsed(), eff=effectiveInv(used), newKeys=new Set();
   for(const e of manualEntries) if(e.delta>0 && e.state==='flower' && (e.applied||e.delta)>0) newKeys.add(ckey(e.sp,e.c));
-  for(const e of todayEntries) if(e.state==='flower') newKeys.add(ckey(e.sp,e.c));
+  for(const e of todayEntries) newKeys.add(ckey(e.sp,e.c));
   if(!newKeys.size) return [];
   const want={}, alerts=[];
   for(const k of newKeys){
@@ -1154,6 +1293,7 @@ function renderTodayEntries(){
     box.innerHTML=todayEntries.map((e,i)=>`<span class="entry">${chip(e.sp,e.c,'sm')}
       <b>${FLOWER_BOOK[e.sp].name}·${cname(e.sp,e.c)}</b><span class="depth-tag d${cdepth(e.sp,e.c)}">${DEPTH_NAME[cdepth(e.sp,e.c)]}</span>
       ×${e.n} <span class="badge ${e.state==='bud'?'p':'ok'}" style="padding:1px 6px;font-size:10px">${e.state==='bud'?'花苞（仍可参与杂交）':'花朵'}</span>
+      ${e.cell?`<span class="badge" style="padding:1px 6px;font-size:10px;background:#dcfce7;color:#166534">图上登记 · 区块${e.cell.ci+1} (${e.cell.r+1},${e.cell.c+1})</span>`:''}
       <button data-i="${i}" title="撤销这条录入">×</button></span>`).join('');
     box.querySelectorAll('button[data-i]').forEach(b=>b.addEventListener('click',()=>{
       const i=Number(b.dataset.i), e=todayEntries[i];
@@ -1162,14 +1302,16 @@ function renderTodayEntries(){
       const ip={...getInvPick(k)};
       ip.buds=Math.max(0,Math.min(ip.buds||0,inv[k]===Infinity?999:inv[k]) - (e.state==='bud'?e.n:0));
       invPick[k]=ip;
+      if(e.cellKey) delete crossResults[e.cellKey];
       todayEntries.splice(i,1);
       buildInvTable(); renderTodayEntries(); renderAdjustEntries(); minimalUpdate();
     }));
   }
-  const tn=todayNewMap(), buds=Object.values(tn).reduce((a,b)=>a+b,0)-Object.values(todayNewMap(true)).reduce((a,b)=>a+b,0);
+  const tn=todayNewMap(), buds=todayEntries.filter(e=>e.state==='bud').reduce((a,e)=>a+e.n,0);
   document.getElementById('todayNote').innerHTML = todayEntries.length
     ? `本次录入 <b>${Object.values(tn).reduce((a,b)=>a+b,0)}</b> 株新花（其中花苞 <b>${buds}</b> 株）。当日新花不参与<b>当天</b>结算，从次日起可用（花苞形态也能参与杂交）；已计入库存并触发最少改动更新，若因区块不足或负载已满无法全部摆入会明确提示。`
-    : `结算后把今天新杂交出的花录进来即可（默认按花朵/次日可用录入，也可标花苞）。没有新花时，也可以直接点「按最少改动更新摆放」按当前库存微调；或「保存当前摆放为基准」把今天实际摆法存下来，明天继续承接。`;
+    : `结算后把今天新杂交出的花录进来即可（默认按<b>花苞</b>录入，花苞同样可参与杂交；也可改选花朵）；也可以直接点击 16×16 摆放图上的浅灰空格登记，自动同步到这里。没有新花时，也可以直接点「按最少改动更新摆放」按当前库存微调；或「保存当前摆放为基准」把今天实际摆法存下来，明天继续承接。`;
+  applyTodayEditor();
 }
 function addTodayEntry(){
   const sp=document.getElementById('newSp').value;
@@ -1183,6 +1325,336 @@ function addTodayEntry(){
   todayEntries.push({sp,c,n,state,prevInv,prevBuds});
   buildInvTable(); renderTodayEntries(); renderAdjustEntries(); minimalUpdate();
 }
+
+/* ---------- 摆放图空白格登记实际杂交结果 ---------- */
+const crossKey = (ci,r,c) => ci+':'+r+':'+c;
+function currentChunkGrid(ci){
+  if(baseline && baseline[ci]) return baseline[ci];
+  if(currentPlan && currentPlan.chunks[ci]) return currentPlan.chunks[ci].grid;
+  return null;
+}
+function chunkParentCells(ci){
+  const g=currentChunkGrid(ci), out=[];
+  if(!g) return out;
+  for(let r=0;r<16;r++) for(let c=0;c<16;c++){
+    const tok=g[r][c]; if(tok==='.') continue;
+    const sp=cellSp(tok), col=cellColor(tok);
+    out.push({r,c,sp,color:col,tok,label:FLOWER_BOOK[sp].name+'·'+cname(sp,col)});
+  }
+  return out;
+}
+function chunkParentSummary(ci){
+  const m={};
+  for(const p of chunkParentCells(ci)) m[p.tok]=(m[p.tok]||0)+1;
+  return Object.entries(m).map(([tok,n])=>({tok,sp:cellSp(tok),color:cellColor(tok),count:n}))
+    .sort((a,b)=>b.count-a.count);
+}
+function crossSuggestions(ci,r,c){
+  const g=currentChunkGrid(ci);
+  if(!g) return [];
+  const mp=matchPairs(g,budSetsOf([g])[0]);
+  const near=new Set();
+  for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){
+    if(!dr&&!dc) continue;
+    const rr=r+dr, cc=c+dc; if(rr<0||rr>=16||cc<0||cc>=16) continue;
+    near.add(rr*16+cc);
+  }
+  const out=new Map();
+  for(const pr of mp.pairs){
+    const rec=pairRec(pr); if(!rec) continue;
+    const hit=near.has(pr.u)||near.has(pr.v);
+    const k=ckey(rec.sp,rec.result);
+    const [ur,uc]=pos(pr.u), [vr,vc]=pos(pr.v);
+    const parents=[{r:ur,c:uc,sp:cellSp(pr.tokU),color:cellColor(pr.tokU)},
+                   {r:vr,c:vc,sp:cellSp(pr.tokV),color:cellColor(pr.tokV)}];
+    if(!out.has(k) || (hit && !out.get(k).near)) out.set(k,{sp:rec.sp,color:rec.result,depth:rec.depth,near:hit,parents});
+  }
+  return [...out.values()].sort((a,b)=>(b.near-a.near)||(b.depth-a.depth));
+}
+function removeCrossResult(ci,r,c,silent){
+  const key=crossKey(ci,r,c), rec=crossResults[key];
+  if(!rec) return false;
+  const idx=todayEntries.findIndex(e=>e.cellKey===key);
+  if(idx>=0){
+    const e=todayEntries[idx], k=ckey(e.sp,e.c);
+    inv[k]=Math.max(0,(inv[k]||0)-e.n);
+    const ip={...getInvPick(k)};
+    ip.buds=Math.max(0,Math.min(ip.buds||0,inv[k]===Infinity?999:inv[k]) - (e.state==='bud'?e.n:0));
+    invPick[k]=ip;
+    todayEntries.splice(idx,1);
+  } else {
+    const k=ckey(rec.sp,rec.color);
+    inv[k]=Math.max(0,(inv[k]||0)-rec.n);
+    const ip={...getInvPick(k)};
+    ip.buds=Math.max(0,Math.min(ip.buds||0,inv[k]===Infinity?999:inv[k]) - (rec.state==='bud'?rec.n:0));
+    invPick[k]=ip;
+  }
+  delete crossResults[key];
+  if(!silent){ buildInvTable(); renderTodayEntries(); renderAdjustEntries(); renderAll(); }
+  return true;
+}
+function recordCrossResult(ci,r,c,sp,color,n,state){
+  const key=crossKey(ci,r,c);
+  removeCrossResult(ci,r,c,true);
+  const parents=chunkParentCells(ci).map(p=>({r:p.r,c:p.c,sp:p.sp,color:p.color}));
+  const sug=crossSuggestions(ci,r,c).find(x=>x.sp===sp&&x.color===color);
+  const k=ckey(sp,color);
+  const prevInv=inv[k]||0, prevBuds=getInvPick(k).buds||0;
+  inv[k]=prevInv+n;
+  if(state==='bud') invPick[k]={...getInvPick(k),buds:prevBuds+n};
+  todayEntries.push({sp,c:color,n,state,prevInv,prevBuds,cellKey:key,cell:{ci,r,c},parents});
+  crossResults[key]={ci,r,c,sp,color,n,state,parents,
+    recipe:sug?{sp:sug.sp,a:sug.parents[0],b:sug.parents[1],result:sug.color}:null,
+    recordedAt:new Date().toISOString()};
+  buildInvTable(); renderTodayEntries(); renderAdjustEntries(); renderAll();
+  return crossResults[key];
+}
+function applyTodayEditor(){
+  const box=document.getElementById('todayEditor'), btn=document.getElementById('todayEditorToggle'), sum=document.getElementById('todayEditorSummary');
+  if(!box) return;
+  const n=todayEntries.reduce((a,e)=>a+e.n,0), spots=Object.keys(crossResults).length;
+  box.style.display=todayEditorCollapsed?'none':'block';
+  btn.textContent=todayEditorCollapsed?'展开新花录入':'收起新花录入';
+  sum.textContent=todayEditorCollapsed
+    ? `已收起（当日新花 ${n} 株${spots?`，图上登记 ${spots} 处`:''}）· 点「展开」可继续修改`
+    : `已登记当日新花 ${n} 株${spots?`，其中摆放图登记 ${spots} 处`:''}`;
+}
+function setTodayEditorCollapsed(v){
+  todayEditorCollapsed=!!v;
+  applyTodayEditor();
+  saveBaseline();
+}
+function buildCrossRecords(){
+  return Object.values(crossResults).map(x=>{
+    const rec=x.recipe;
+    return {
+      chunk:x.ci+1, row:x.r+1, col:x.c+1,
+      childSpecies:FLOWER_BOOK[x.sp].name, childColor:cname(x.sp,x.color), childCode:ckey(x.sp,x.color),
+      childDepth:DEPTH_NAME[cdepth(x.sp,x.color)], count:x.n, state:x.state==='bud'?'花苞':'花朵',
+      recipe:rec?`${FLOWER_BOOK[rec.sp].name}·${cname(rec.sp,rec.a.color)} + ${FLOWER_BOOK[rec.sp].name}·${cname(rec.sp,rec.b.color)} → ${FLOWER_BOOK[rec.sp].name}·${cname(rec.sp,rec.result)}`:'',
+      parents:x.parents.map(p=>`(${p.r+1},${p.c+1}) ${FLOWER_BOOK[p.sp].name}·${cname(p.sp,p.color)}`),
+      recordedAt:x.recordedAt
+    };
+  });
+}
+function exportCrossCSV(){
+  const rows=buildCrossRecords();
+  if(!rows.length){ alert('尚未在摆放图空白格登记实际杂交出的花。\n点击 16×16 摆放图中的浅灰空格即可登记，登记结果会同步到「当日新杂交出的花」。'); return; }
+  const head=['区块','行','列','子代花种','子代花色','子代品质','株数','状态','可产出配方','当前区块父本花朵','登记时间'];
+  const esc=v=>{const s=String(v??'');return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+  const lines=[head.map(esc).join(',')].concat(rows.map(r=>[
+    r.chunk,r.row,r.col,r.childSpecies,r.childColor,r.childDepth,r.count,r.state,r.recipe,
+    r.parents.join('；'),r.recordedAt
+  ].map(esc).join(',')));
+  const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  const d=new Date(), pad=n=>String(n).padStart(2,'0');
+  a.download=`星布谷地杂交结果与父本_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.csv`;
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+/* ---------- 生成上游花田实测记录 JSON ---------- */
+const UP_CAP={1:10,2:8,3:6};
+function upToday(){
+  const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+function defaultUpSource(){
+  return 'ext-ycitus';   // 固定账号代号，同一游戏账号沿用
+}
+function buildUpLandingNotes(g){
+  if(!g) return '';
+  const segs=[];
+  for(const [kind,label] of [['new','新色'],['copy','复制']]){
+    for(const [code,coords] of Object.entries(g[kind]||{})){
+      segs.push(`${label} ${code}${coords.map(([r,c])=>`(${r},${c})`).join('')}`);
+    }
+  }
+  if(!segs.length) return '';
+  const s='落点(行,列)：'+segs.join('；');
+  return s.length<=300?s:'';
+}
+function validateUpDoc(doc){
+  const errs=[];
+  const date=doc.date, source=doc.source;
+  if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date.startsWith('0000')||new Date(date).toISOString().slice(0,10)!==date)
+    errs.push('结算日须为有效 YYYY-MM-DD');
+  if(typeof source!=='string'||!/^(?:[1234]|ext[89]|ext-[a-z0-9][a-z0-9-]{0,22})$/.test(source)||/uid|[0-9]{8,}/i.test(source))
+    errs.push('账号代号须为 ext- 加小写字母/数字（≤27 位），或保留代号 1–4 / ext8 / ext9');
+  if(doc.uid!==undefined && (typeof doc.uid!=='string'||!/^[0-9]{1,19}$/.test(doc.uid)))
+    errs.push('游戏 UID 须为 1–19 位数字字符串');
+  if(typeof source==='string'&&source.startsWith('ext-uid-')&&doc.uid!==source.slice(8))
+    errs.push('ext-uid- 代号须与游戏 UID 一致');
+  if(!Array.isArray(doc.plots)||!doc.plots.length) errs.push('至少需要 1 个地块');
+  const ids=new Set(), totals={1:0,2:0,3:0};
+  for(const p of doc.plots||[]){
+    if(typeof p.id!=='string'||!/^[a-z][a-z0-9-]{0,31}$/.test(p.id)||/uid|[0-9]{8,}/i.test(p.id)||ids.has(p.id))
+      errs.push(`地块 id 无效或重复：${p.id}`);
+    ids.add(p.id);
+    if(!SP_MAP[p.species]) errs.push(`未知花种：${p.species}`);
+    if(!Number.isInteger(p.water)||p.water<0||p.water>4) errs.push(`地块 ${p.id} 浇水次数须为 0–4 整数`);
+    const sp=p.species, validDepths=[...new Set(SP_MAP[sp].recipes.map(r=>r.depth))];
+    const resultChars=[...new Set(SP_MAP[sp].recipes.map(r=>r.result))].join('');
+    const validChars=new Set('.#'+Object.keys(FLOWER_BOOK[sp].colors).join('')+resultChars);
+    if(p.blocks!==undefined){
+      if(!Array.isArray(p.blocks)||!p.blocks.length) errs.push(`地块 ${p.id} blocks 无效`);
+      else {
+        const b=p.blocks[0];
+        if(b.length<3||b.length>32||!b.every(s=>typeof s==='string'&&s.length===b[0].length&&s.length>=3&&s.length<=32&&[...s].every(ch=>validChars.has(ch))))
+          errs.push(`地块 ${p.id} 亲本网格须为 3–32 行列等宽，且只含该花种花色代码`);
+      }
+    }
+    const seen=new Set();
+    if(!Array.isArray(p.results)||!p.results.length) errs.push(`地块 ${p.id} results 不能为空`);
+    for(const r of p.results||[]){
+      const d=r.depth,n=r.children,k=r.new_color;
+      if(!Number.isInteger(d)||!validDepths.includes(d)||seen.has(d)) errs.push(`地块 ${p.id} 品质 ${d} 无效或重复`);
+      seen.add(d);
+      if(!Number.isSafeInteger(n)||!Number.isSafeInteger(k)||n<0||k<0||k>n) errs.push(`地块 ${p.id} 子代/新色数无效`);
+      if(UP_CAP[d]!==undefined){ totals[d]+=k; if(totals[d]>UP_CAP[d]) errs.push(`账号当日 ${DEPTH_NAME[d]} 新色累计 ${totals[d]} 超过上限 ${UP_CAP[d]}`); }
+      const note=r.notes??'';
+      if(typeof note!=='string'||[...note].length>300||/uid|https?:\/\/|@|[a-z]:[\\/]|[0-9]{8,}|[\x00-\x1f]|^\s*[=+\-]/i.test(note))
+        errs.push(`地块 ${p.id} 备注超出 300 字或含不安全字符`);
+    }
+  }
+  if(new Blob([JSON.stringify(doc,null,2)]).size>=262144) errs.push('JSON 超过在线填报页 256 KiB 上限');
+  return [...new Set(errs)];
+}
+function buildUpstreamDoc(){
+  const date=document.getElementById('upDate').value.trim();
+  const source=document.getElementById('upSource').value.trim();
+  const uid=document.getElementById('upUid').value.trim();
+  const water=Number(document.getElementById('upWater').value);
+  const mixedMode=document.getElementById('upMixedBlocks').value;
+  const plots=[], warns=[];
+  let registered=0, manualOnly=todayEntries.filter(e=>!e.cellKey).reduce((a,e)=>a+e.n,0);
+  const N=chunkCount();
+  for(let ci=0;ci<N;ci++){
+    const cells=chunkParentCells(ci);
+    const crs=Object.values(crossResults).filter(x=>x.ci===ci);
+    registered+=crs.reduce((a,x)=>a+x.n,0);
+    const spSet=new Set([...cells.map(p=>p.sp),...crs.map(x=>x.sp)]);
+    if(!spSet.size) continue;
+    const multi=spSet.size>1;
+    if(multi){
+      warns.push(`区块 ${ci+1} 混种（${spSet.size} 种花）：按「区块 + 花种」拆成多个地块，各自提交实测数量与落点备注`);
+      warns.push(mixedMode==='split'
+        ? `区块 ${ci+1} 单花种网格把其他花种格记为 .，上游复现时落点竞争会有偏差`
+        : `区块 ${ci+1} 省略亲本网格（不把其他花种格伪装成空地）；完整布局请到 GitHub Issue 附截图或 16×16 网格文本`);
+    }
+    for(const sp of spSet){
+      const spCells=cells.filter(p=>p.sp===sp);
+      const spCrs=crs.filter(x=>x.sp===sp);
+      const parentKeys=new Set(spCells.map(p=>p.tok));
+      const plot={id:`plot-${ci+1}-${sp}`,species:sp,water};
+      if(spCells.length && (!multi || mixedMode==='split')){
+        const g=currentChunkGrid(ci);
+        plot.blocks=[g.map(row=>row.map(tok=>tok!=='.'&&cellSp(tok)===sp?cellColor(tok):'.').join(''))];
+      }
+      const byDepth={}, landing={};
+      for(const x of spCrs){
+        const d=cdepth(sp,x.color);
+        if(!d){ warns.push(`区块 ${ci+1} 登记的白品质子代不计入 results（上游只收蓝/紫/金）`); continue; }
+        const isNew=BREEDABLE_KEYS.has(ckey(sp,x.color))&&!parentKeys.has(ckey(sp,x.color));
+        const v=byDepth[d]||(byDepth[d]={children:0,new_color:0});
+        v.children+=x.n; if(isNew) v.new_color+=x.n;
+        const lg=landing[d]||(landing[d]={new:{},copy:{}});
+        const bucket=isNew?lg.new:lg.copy;
+        (bucket[x.color]||(bucket[x.color]=[])).push([x.r+1,x.c+1]);
+      }
+      const depths=[...new Set(SP_MAP[sp].recipes.map(r=>r.depth))].sort((a,b)=>a-b);
+      plot.results=depths.map(d=>{
+        const v=byDepth[d]||{children:0,new_color:0};
+        const r={depth:d,children:v.children,new_color:v.new_color};
+        let notes=buildUpLandingNotes(landing[d]);
+        if(multi && notes && notes.length+20<=300) notes+='；同区块其他花种见相邻地块';
+        if(notes) r.notes=notes;
+        return r;
+      });
+      plots.push(plot);
+    }
+  }
+  const doc={date,source,plots};
+  if(uid) doc.uid=uid;
+  if(manualOnly) warns.push(`另有 ${manualOnly} 株手动录入的当日新花无格位信息，未计入；如需计入请在摆放图空格补登记`);
+  return {doc,warns,errors:validateUpDoc(doc),registered};
+}
+function renderUpstreamPreview(){
+  const {doc,warns,errors,registered}=buildUpstreamDoc();
+  document.getElementById('upJson').value=JSON.stringify(doc,null,2);
+  const tot=doc.plots.reduce((a,p)=>a+p.results.reduce((b,r)=>b+r.children,0),0);
+  const newTot=doc.plots.reduce((a,p)=>a+p.results.reduce((b,r)=>b+r.new_color,0),0);
+  document.getElementById('upSummary').innerHTML=
+    `<b>${doc.date}</b> · 代号 <b>${doc.source||'未填'}</b> · 浇水 <b>${doc.plots[0]?doc.plots[0].water:'—'} 次</b> · `+
+    `${doc.plots.length} 个地块 · 图上登记子代 <b>${registered}</b> 株（results 合计 ${tot} 株，新色 ${newTot} 株）`;
+  const box=document.getElementById('upCheck');
+  if(errors.length){
+    box.className='note danger';
+    box.innerHTML='<b>⚠ 需先修正：</b><br>'+errors.map(e=>'· '+e).join('<br>')+(warns.length?'<br>'+warns.map(w=>'· '+w).join('<br>'):'');
+  } else {
+    box.className='note ok';
+    box.innerHTML='<b>✓ 已通过上游格式自检</b>（同账号当日新色上限、网格字符、备注安全与 256 KiB 限制）'+
+      (warns.length?'<br><span class="sub">提示：<br>'+warns.map(w=>'· '+w).join('<br>')+'</span>':'');
+  }
+}
+function openUpstreamModal(){
+  document.getElementById('upDate').value=upToday();
+  document.getElementById('upSource').value=defaultUpSource();
+  renderUpstreamPreview();
+  document.getElementById('upstreamMask').style.display='flex';
+}
+function closeUpstreamModal(){ document.getElementById('upstreamMask').style.display='none'; }
+document.getElementById('exportUpstream').addEventListener('click',openUpstreamModal);
+document.getElementById('fullZoomIn').addEventListener('click',()=>{fullCell=Math.min(32,fullCellShown+2);renderFullField();});
+document.getElementById('fullZoomOut').addEventListener('click',()=>{fullCell=Math.max(6,fullCellShown-2);renderFullField();});
+document.getElementById('fullFit').addEventListener('click',()=>{fullCell=0;renderFullField();});
+['upDate','upSource','upUid','upWater','upMixedBlocks'].forEach(id=>
+  document.getElementById(id).addEventListener('input',renderUpstreamPreview));
+document.getElementById('upCancel').addEventListener('click',closeUpstreamModal);
+document.getElementById('upstreamMask').addEventListener('click',e=>{if(e.target===document.getElementById('upstreamMask'))closeUpstreamModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('upstreamMask').style.display!=='none')closeUpstreamModal();});
+document.getElementById('upCopy').addEventListener('click',async()=>{
+  const v=document.getElementById('upJson').value;
+  try{await navigator.clipboard.writeText(v);}catch{const t=document.getElementById('upJson');t.focus();t.select();document.execCommand('copy');}
+  document.getElementById('upCheck').insertAdjacentHTML('beforeend',' <b>已复制 JSON</b>');
+});
+document.getElementById('upDownload').addEventListener('click',()=>{
+  const {doc,errors}=buildUpstreamDoc();
+  if(errors.length){ alert('请先修正校验问题：\n'+errors.join('\n')); return; }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([document.getElementById('upJson').value+'\n'],{type:'application/json'}));
+  a.download=`${doc.date}_${doc.source}.json`;
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+function buildIssueUrl(doc){
+  const dest=new URL('https://github.com/kazari-qwp/petit-planet-flower-breeding/issues/new');
+  dest.search=new URLSearchParams({
+    template:'observation.yml',
+    title:'[观测] '+doc.date+' '+doc.source,
+    sampling:document.getElementById('upSampling').value,
+    collection:document.getElementById('upCollection').value,
+    day:doc.date, source:doc.source, uid:doc.uid||'',
+    result:JSON.stringify(doc)
+  });
+  return dest.href;
+}
+document.getElementById('upOpen').addEventListener('click',async()=>{
+  const {doc,errors}=buildUpstreamDoc();
+  if(errors.length){ alert('请先修正校验问题：\n'+errors.join('\n')); return; }
+  let url=buildIssueUrl(doc);
+  if(url.length>7000){
+    const dest=new URL(url); dest.searchParams.delete('result'); url=dest.href;
+    const json=JSON.stringify(doc,null,2);
+    try{await navigator.clipboard.writeText(json);}catch{}
+    alert('记录较长，已自动复制 JSON：打开 GitHub 后请粘贴到「地块、花种」栏，并附上原图。');
+  }
+  window.open(url,'_blank','noopener,noreferrer');
+});
+document.getElementById('upReport').addEventListener('click',()=>{
+  const {errors}=buildUpstreamDoc();
+  if(errors.length){ alert('请先修正校验问题：\n'+errors.join('\n')); return; }
+  window.open('https://kazari-qwp.github.io/petit-planet-flower-breeding/','_blank','noopener,noreferrer');
+});
 
 /* ---------- 手动调整库存（星海新挖 / 手动增减，可选花朵/花苞） ---------- */
 function fillAdjSp(){
@@ -2137,6 +2609,7 @@ function minimalUpdate(){
   cleanIdleEnabled();
   saveBaseline();
   renderAll();
+  setTodayEditorCollapsed(true);   // 最少改动更新后自动收起「当日新杂交出的花」录入区
 }
 function freshReplan(){
   const p=Math.min(1,Math.max(0.01,Number(document.getElementById('pVal').value)||0.5272));
@@ -2168,7 +2641,8 @@ function snapshotState(){
   return {
     version:SCHEMA_VERSION, savedAt:new Date().toISOString(),
     inv:encodeInv(inv), baseInv:baseInv?encodeInv(baseInv):null, invLocked:!!invLocked,
-    todayEntries:deepCopy(todayEntries), manualEntries:deepCopy(manualEntries), degenEntries:deepCopy(degenEntries),
+    todayEntries:deepCopy(todayEntries), crossResults:deepCopy(crossResults), todayEditorCollapsed:!!todayEditorCollapsed,
+    manualEntries:deepCopy(manualEntries), degenEntries:deepCopy(degenEntries),
     islandLogs:deepCopy(islandLogs),
     codexLit:[...codexLit],
     idleEnabled:deepCopy(idleEnabled), idleAlertsGlobal:deepCopy(idleAlertsGlobal),
@@ -2193,6 +2667,8 @@ function restoreState(obj){
     lastRestoreNote='当前库存为空，已自动从锁定初始库存恢复';
   }
   if(Array.isArray(s.todayEntries)) todayEntries=deepCopy(s.todayEntries);
+  crossResults=(s.crossResults&&typeof s.crossResults==='object')?deepCopy(s.crossResults):{};
+  todayEditorCollapsed=!!s.todayEditorCollapsed;
   if(Array.isArray(s.manualEntries)) manualEntries=deepCopy(s.manualEntries);
   if(Array.isArray(s.degenEntries)) degenEntries=deepCopy(s.degenEntries);
   if(Array.isArray(s.islandLogs)) islandLogs=deepCopy(s.islandLogs); else islandLogs=[];
@@ -2663,7 +3139,12 @@ function renderChunks(plan){
     if(isRem){
       html+=`<div class="cell empty removed" title="第${r+1}行 第${col+1}列 · 本次移除"></div>`;
     } else if(tok==='.'){
-      html+=`<div class="cell empty${cls}" title="第${r+1}行 第${col+1}列 · 留空/落点${cls?'（本次变动）':''}"></div>`;
+      const cr=crossResults[id];
+      if(cr){
+        html+=`<div class="cell empty result" data-r="${r}" data-c="${col}" title="第${r+1}行 第${col+1}列 · 实际杂交产出 ${FLOWER_BOOK[cr.sp].name}${cname(cr.sp,cr.color)} ×${cr.n}（${cr.state==='bud'?'花苞':'花朵'}，已同步当日新花）· 点击修改或清除">${chip(cr.sp,cr.color)}</div>`;
+      } else {
+        html+=`<div class="cell empty${cls}" data-r="${r}" data-c="${col}" title="第${r+1}行 第${col+1}列 · 留空/落点，点击登记今天实际杂交出的花${cls?'（本次变动）':''}"></div>`;
+      }
     } else {
       html+=`<div class="cell planted${cls}" title="第${r+1}行 第${col+1}列 · ${FLOWER_BOOK[cellSp(tok)].name}${cname(cellSp(tok),cellColor(tok))}${st.picks?' · 已采摘'+st.picks+'次':''}${stateTxt}${cls.includes('changed')?'（本次变动）':''}">${chip(cellSp(tok),cellColor(tok))}</div>`;
     }
@@ -3335,6 +3816,66 @@ function updateCodexHint(){
     ? `图鉴已点亮 ${lit} / ${total} 种可杂交花色，待开 ${total-lit} 种（基础色另计）`
     : `当前图鉴点亮 ${lit} / ${total} 种可杂交花色（选「优先开图鉴」可查看 / 修改）`;
 }
+let fullCell=0, fullCellShown=20;   // fullCell=0 表示按容器宽度自适应
+function renderFullField(){
+  const box=document.getElementById('fullField'); if(!box) return;
+  const N=chunkCount(); ensureMapCellCount();
+  const positions=Array.from({length:N},(_,ci)=>({ci,pos:mapCellOf(ci)}));
+  let minMr=8,minMc=8,maxMr=0,maxMc=0;
+  for(const x of positions){ minMr=Math.min(minMr,x.pos.mr); maxMr=Math.max(maxMr,x.pos.mr); minMc=Math.min(minMc,x.pos.mc); maxMc=Math.max(maxMc,x.pos.mc); }
+  const bc=(maxMc-minMc+1)*16, br=(maxMr-minMr+1)*16;
+  const scroll=document.getElementById('fullFieldScroll');
+  const target=Math.min(960,Math.max(480,(scroll.clientWidth||900)-20));
+  const cell=fullCell>0?fullCell:Math.min(24,Math.max(6,Math.floor(target/bc)));
+  fullCellShown=cell;
+  const W=bc*cell, H=br*cell;
+  box.style.width=W+'px'; box.style.height=H+'px';
+  box.style.backgroundImage='linear-gradient(to right,rgba(148,163,184,.28) 1px,transparent 1px),linear-gradient(to bottom,rgba(148,163,184,.28) 1px,transparent 1px)';
+  box.style.backgroundSize=`${cell}px ${cell}px`;
+  let html='', parentN=0, newN=0;
+  const cnt={}, occupied=new Set(positions.map(x=>x.pos.mr+','+x.pos.mc));
+  for(const {ci,pos} of positions){
+    const ox=(pos.mc-minMc)*16*cell, oy=(pos.mr-minMr)*16*cell, bs=16*cell;
+    const g=baseline&&baseline[ci]?baseline[ci]:(currentPlan&&currentPlan.chunks[ci]?currentPlan.chunks[ci].grid:null);
+    html+=`<div class="ff-block ${pos.type==='partial'?'partial':''}" style="left:${ox}px;top:${oy}px;width:${bs}px;height:${bs}px"></div>`;
+    // 编号放区块外侧，优先上侧；上下都紧邻时放下侧或右侧，尽量不盖住任何格
+    const above=occupied.has((pos.mr-1)+','+pos.mc), below=occupied.has((pos.mr+1)+','+pos.mc), right=occupied.has(pos.mr+','+(pos.mc+1));
+    const tagStyle=!above ? `left:${ox+2}px;top:${oy-13}px`
+      : (!below ? `left:${ox+2}px;top:${oy+bs+1}px`
+      : (!right ? `left:${ox+bs+2}px;top:${oy+2}px` : `left:${ox+2}px;top:${oy+2}px`));
+    html+=`<div class="ff-block-tag ${pos.type==='partial'?'partial':''}" data-ci="${ci}" style="${tagStyle}" title="区块 ${ci+1} · 地图(${pos.mr+1},${pos.mc+1}) · 点击查看该区块">#${ci+1}</div>`;
+    if(!g) continue;
+    const mk=chunkMask(ci);
+    for(let r=0;r<16;r++) for(let c=0;c<16;c++){
+      if(!mk[r*16+c]){ html+=`<div class="ff-blocked" style="left:${ox+c*cell}px;top:${oy+r*cell}px;width:${cell}px;height:${cell}px"></div>`; continue; }
+      const tok=g[r][c];
+      if(tok!=='.'){
+        const sp=cellSp(tok), col=cellColor(tok);
+        parentN++; cnt[tok]=(cnt[tok]||0)+1;
+        html+=`<div class="ff-cell" style="left:${ox+c*cell}px;top:${oy+r*cell}px;width:${cell}px;height:${cell}px" title="区块${ci+1} (${r+1},${c+1}) · 本株 ${FLOWER_BOOK[sp].name}${cname(sp,col)}">${chip(sp,col)}</div>`;
+      }
+    }
+    for(const cr of Object.values(crossResults)){
+      if(cr.ci!==ci || g[cr.r][cr.c]!=='.') continue;
+      newN++; const k=ckey(cr.sp,cr.color); cnt[k]=(cnt[k]||0)+1;
+      html+=`<div class="ff-cell new" data-r="${cr.r}" data-c="${cr.c}" data-ci="${ci}" style="left:${ox+cr.c*cell}px;top:${oy+cr.r*cell}px;width:${cell}px;height:${cell}px" title="区块${ci+1} (${cr.r+1},${cr.c+1}) · 实际杂交产出 ${FLOWER_BOOK[cr.sp].name}${cname(cr.sp,cr.color)} ×${cr.n}（${cr.state==='bud'?'花苞':'花朵'}，已同步当日新花）· 点击修改或清除">${chip(cr.sp,cr.color)}</div>`;
+    }
+  }
+  box.innerHTML=html;
+  box.querySelectorAll('.ff-cell.new').forEach(el=>el.addEventListener('click',()=>openResultModal(Number(el.dataset.ci),Number(el.dataset.r),Number(el.dataset.c))));
+  box.querySelectorAll('.ff-block-tag').forEach(el=>el.addEventListener('click',()=>{
+    activeChunk=Number(el.dataset.ci); renderChunks(currentPlan);
+    const tab=document.querySelector('#chunkTabs .tab.active'); if(tab) tab.scrollIntoView({block:'nearest',inline:'center'});
+  }));
+  document.getElementById('fullFieldSummary').innerHTML=
+    `已选 <b>${mapCells.length}</b> / ${N} 块 · 本株 <b>${parentN}</b> 株 · 新杂交花 <b>${newN}</b> 处 · 每格 ${cell}px`;
+  document.getElementById('fullLegend').innerHTML=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,n])=>{
+    const [sp,col]=k.split(':');
+    return `<span>${chip(sp,col,'sm')}${FLOWER_BOOK[sp].name}${cname(sp,col)} ×${n}</span>`;
+  }).join('')||'<span class="sub">全田暂无花朵</span>';
+  document.getElementById('fullFieldNote').textContent=
+    `大地图覆盖 ${maxMc-minMc+1}×${maxMr-minMr+1} 个区块位（${bc}×${br} 格）；未点选的区块按默认占位显示。本株 = 当前摆放基准中的亲本，新杂交花 = 摆放图空白格登记的实际产出。`;
+}
 function renderAll(){
   if(!currentPlan) return;
   updateReserveHint();
@@ -3343,6 +3884,7 @@ function renderAll(){
   renderDiff();
   renderKPI(currentPlan,Number(document.getElementById('pVal').value),Number(document.getElementById('qVal').value));
   renderChunks(currentPlan);
+  renderFullField();
   computeZoneRows();
   renderPickTable();
   renderKeep();
@@ -3467,6 +4009,86 @@ document.getElementById('codexSave').addEventListener('click',()=>{
 document.getElementById('openCodex').addEventListener('click',openCodexModal);
 codexMask.addEventListener('click',e=>{if(e.target===codexMask)document.getElementById('codexCancel').click();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&codexMask.style.display!=='none')document.getElementById('codexCancel').click();});
+
+/* ---------- 摆放图空白格 → 实际杂交结果登记弹窗 ---------- */
+const resultMask=document.getElementById('resultMask');
+let resultTarget=null;
+function fillResSp(){
+  const sel=document.getElementById('resSp');
+  let html='';
+  for (const [cat,info] of Object.entries(CATEGORY)) {
+    html+=`<optgroup label="${info.label}">`;
+    for (const sid of info.species) html+=`<option value="${sid}">${FLOWER_BOOK[sid].name}</option>`;
+    html+='</optgroup>';
+  }
+  sel.innerHTML=html;
+  sel.value='ice';
+  fillResColors();
+}
+function fillResColors(prefer){
+  const sp=document.getElementById('resSp').value;
+  const sel=document.getElementById('resColor');
+  sel.innerHTML=Object.entries(FLOWER_BOOK[sp].colors).map(([c,v])=>
+    `<option value="${c}">${v[0]}（${DEPTH_NAME[v[3]]}品质）</option>`).join('');
+  if(prefer && FLOWER_BOOK[sp].colors[prefer]) sel.value=prefer;
+}
+function openResultModal(ci,r,c){
+  const g=currentChunkGrid(ci);
+  if(!g || g[r][c]!=='.') return;
+  resultTarget={ci,r,c};
+  const cr=crossResults[crossKey(ci,r,c)];
+  document.getElementById('resultPos').innerHTML=
+    `区块 <b>${ci+1}</b> · 第 <b>${r+1}</b> 行 第 <b>${c+1}</b> 列 · 该格为留空/子代落点，登记后自动加入库存与「当日新杂交出的花」。`;
+  const parents=chunkParentSummary(ci);
+  document.getElementById('resultParents').innerHTML=parents.length
+    ? parents.map(p=>`<span class="codex-item" style="cursor:default">${chip(p.sp,p.color,'sm')}${FLOWER_BOOK[p.sp].name}${cname(p.sp,p.color)} ×${p.count}</span>`).join('')
+    : '<span class="sub">当前区块暂无父本，可手动选择任意花种花色</span>';
+  const sugs=crossSuggestions(ci,r,c);
+  document.getElementById('resultSuggestLabel').textContent=sugs.length
+    ? '该落点附近可产出的配方结果（点击快速带入，按邻近与品质排序）：'
+    : '附近暂无可配对配方，可在下方手动选择任意花种花色：';
+  document.getElementById('resultSuggest').innerHTML=sugs.length
+    ? sugs.map((s,i)=>`<button type="button" class="codex-item lit" data-si="${i}" title="${FLOWER_BOOK[s.sp].name}·${cname(s.sp,s.parents[0].color)} + ${cname(s.sp,s.parents[1].color)} → ${cname(s.sp,s.color)}（${DEPTH_NAME[s.depth]}品质）${s.near?' · 紧邻该格':''}">${chip(s.sp,s.color,'sm')}${FLOWER_BOOK[s.sp].name}${cname(s.sp,s.color)}<span class="mark">${s.near?'邻':'配方'}</span></button>`).join('')
+    : '<span class="sub">—</span>';
+  document.querySelectorAll('#resultSuggest button[data-si]').forEach(b=>b.addEventListener('click',()=>{
+    const s=sugs[Number(b.dataset.si)];
+    document.getElementById('resSp').value=s.sp;
+    fillResColors(s.color);
+  }));
+  document.getElementById('resSp').value=cr?cr.sp:(sugs[0]?sugs[0].sp:'ice');
+  fillResColors(cr?cr.color:(sugs[0]?sugs[0].color:null));
+  document.getElementById('resCount').value=cr?cr.n:1;
+  document.getElementById('resState').value=cr?cr.state:'bud';
+  document.getElementById('resClear').style.display=cr?'inline-flex':'none';
+  resultMask.style.display='flex';
+}
+function closeResultModal(){ resultMask.style.display='none'; resultTarget=null; }
+document.getElementById('board').addEventListener('click',e=>{
+  const el=e.target.closest('.cell.empty'); if(!el) return;
+  openResultModal(activeChunk,Number(el.dataset.r),Number(el.dataset.c));
+});
+document.getElementById('resSp').addEventListener('change',()=>fillResColors());
+document.getElementById('resCancel').addEventListener('click',closeResultModal);
+document.getElementById('resSave').addEventListener('click',()=>{
+  if(!resultTarget) return;
+  const {ci,r,c}=resultTarget;
+  const sp=document.getElementById('resSp').value;
+  const col=document.getElementById('resColor').value;
+  const n=Math.max(1,Math.floor(Number(document.getElementById('resCount').value)||1));
+  const state=document.getElementById('resState').value;
+  recordCrossResult(ci,r,c,sp,col,n,state);
+  closeResultModal();
+});
+document.getElementById('resClear').addEventListener('click',()=>{
+  if(!resultTarget) return;
+  const {ci,r,c}=resultTarget;
+  removeCrossResult(ci,r,c);
+  closeResultModal();
+});
+resultMask.addEventListener('click',e=>{if(e.target===resultMask)closeResultModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&resultMask.style.display!=='none')closeResultModal();});
+document.getElementById('todayEditorToggle').addEventListener('click',()=>setTodayEditorCollapsed(!todayEditorCollapsed));
+document.getElementById('exportCross').addEventListener('click',exportCrossCSV);
 
 /* ---------- 事件 ---------- */
 document.getElementById('preset').addEventListener('change',e=>{
@@ -3670,7 +4292,7 @@ document.getElementById('clearToday').addEventListener('click',()=>withProgress(
     invPick[k]=ip;
     if(e.state==='flower') idleEnabled[k]=Math.max(0,(idleEnabled[k]||0)-e.n);
   }
-  todayEntries=[];
+  todayEntries=[]; crossResults={};
   buildInvTable(); renderTodayEntries(); renderAdjustEntries(); minimalUpdate();
 }));
 document.getElementById('importJson').addEventListener('click',()=>document.getElementById('importFile').click());
@@ -3755,6 +4377,7 @@ document.getElementById('exportJson').addEventListener('click',()=>{
       pickLimit:{blue:7,purple:6,gold:5},
       cellFormat:'花种:花色代码，空格分隔，. 表示留空'},
     expected:currentPlan.ev,
+    crossRecords:buildCrossRecords(),
     cellState:cellState,
     invPick:invPick,
     initialInventory:baseInv?encodeInv(baseInv):null,inventoryLocked:invLocked,
@@ -3770,6 +4393,8 @@ document.getElementById('exportJson').addEventListener('click',()=>{
       totalPicks:r.totalPicks,degradeTo:r.lim?FLOWER_BOOK[degradedToken(r.sp).split(':')[0]].name+'·'+cname(degradedToken(r.sp).split(':')[0],degradedToken(r.sp).split(':')[1]):null})),
     chunks:currentPlan.chunks.map((c,i)=>({chunk:i+1,species:currentPlan.speciesList[i],
       flowers:c.flowers,expectedChildren:c.expectedChildren,pairs:c.pairs,
+      parentFlowers:chunkParentSummary(i).map(p=>({species:FLOWER_BOOK[p.sp].name,color:cname(p.sp,p.color),
+        code:p.tok,depth:DEPTH_NAME[cdepth(p.sp,p.color)],count:p.count})),
       grid:c.grid.map(r=>r.join(' '))}))};
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));
@@ -3781,6 +4406,7 @@ document.getElementById('printPlan').addEventListener('click',()=>window.print()
 
 inv=defaultInv();
 fillNewSp();
+fillResSp();
 fillAdjSp();
 fillDegSp();
 const restoredGrids=loadBaseline();   // 先恢复完整状态（含库存、参数、地图、条目、折叠态）

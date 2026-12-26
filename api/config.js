@@ -31,6 +31,7 @@ window.SITE_CONFIG = {
       items: [
         { name: "星布谷地 · 星海资源图鉴", url: "https://www.ycitus.cn/other/xbgd/xh/", desc: "星域岛屿资源一览，地图与列表双视图" },
         { name: "星布谷地 · 花田摆放规划器", url: "https://www.ycitus.cn/other/xbgd/hh/", desc: "花朵杂交配方与花田摆放规划" },
+        { name: "星布谷地 · 作物规划摆放", url: "https://www.ycitus.cn/other/xbgd/zw/", desc: "作物种植规划与摆放方案" },
         { name: "大肥鱼 · 功能树图", url: "https://www.ycitus.cn/other/memtk/", desc: "功能结构树图，持续同步更新" },
         { name: "Minecraft 版本更新", url: "https://www.ycitus.cn/other/mcversion.html", desc: "Snapshot / Release 更新日志" },
         { name: "站点首页", url: "https://www.ycitus.cn/", desc: "个人站首页" },

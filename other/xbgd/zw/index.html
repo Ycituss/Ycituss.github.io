@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星布谷地 · 作物规划摆放方案</title>
+<style>
+:root{
+  --bg:#F5F7F2;
+  --card:#FFFFFF;
+  --ink:#26332C;
+  --ink2:#5C6C62;
+  --ink3:#8A9990;
+  --line:#E2E9E1;
+  --green:#3C7A56;
+  --green-soft:#E8F3EA;
+  --gold:#C98A2E;
+  --gold-soft:#FBF1DE;
+  --purple:#7D62A8;
+  --purple-soft:#F0EAF8;
+  --king:#B95561;
+  --king-soft:#FBE9EB;
+  --road:#ECEFE9;
+  --shadow:0 2px 12px rgba(38,51,44,.06);
+  --cell:34px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.55;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+button,input,select{font-family:inherit}
+h1,h2,h3,h4{margin:0;font-weight:700}
+/* 固定顶栏，规则可展开为浮层，不占工作区高度 */
+.top{flex:0 0 auto;position:relative;z-index:30;background:linear-gradient(120deg,#2F6849,#4D8C66 62%,#6DA47E);color:#fff;padding:10px 20px;box-shadow:0 2px 10px rgba(38,51,44,.12)}
+.top-inner{max-width:1600px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:16px;letter-spacing:.4px;display:flex;align-items:center;gap:8px}
+.top h1 .badge{font-size:10.5px;font-weight:600;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:2px 9px;letter-spacing:0}
+.top p{margin:0;font-size:11.5px;color:rgba(255,255,255,.86)}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.rule-btn{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:5px 11px;font-size:11.5px;font-weight:600;cursor:pointer}
+.rule-btn:hover{background:rgba(255,255,255,.24)}
+.rules{display:none;position:absolute;left:20px;right:20px;top:100%;max-width:1560px;margin:0 auto;background:#2F6849;border-radius:0 0 12px 12px;padding:10px 14px;gap:7px;box-shadow:0 8px 20px rgba(38,51,44,.2)}
+.rules.open{display:flex;flex-wrap:wrap}
+.rule{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:3px 9px;font-size:11px}
+.rule b{color:#FFF2C6}
+/* 双栏各自独立滚动：填再多数据，页面高度也不变 */
+.wrap{flex:1;min-height:0;width:100%;max-width:1600px;margin:0 auto;padding:12px 16px;display:grid;grid-template-columns:326px minmax(0,1fr);gap:14px;align-items:stretch}
+aside,.main{min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:3px}
+aside::-webkit-scrollbar,.main::-webkit-scrollbar,.entry-scroll::-webkit-scrollbar,.lower-col::-webkit-scrollbar,.canvas-wrap::-webkit-scrollbar{width:6px;height:6px}
+aside::-webkit-scrollbar-thumb,.main::-webkit-scrollbar-thumb,.entry-scroll::-webkit-scrollbar-thumb,.lower-col::-webkit-scrollbar-thumb,.canvas-wrap::-webkit-scrollbar-thumb{background:#CDD8CE;border-radius:99px}
+aside::-webkit-scrollbar-track,.main::-webkit-scrollbar-track{background:transparent}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.panel{padding:9px 11px 10px;margin-bottom:8px}
+.panel-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.panel-title h2{font-size:13px;display:flex;align-items:center;gap:6px}
+.panel-title h2::before{content:"";width:4px;height:14px;border-radius:3px;background:var(--green)}
+.panel-title span{font-size:10.5px;color:var(--ink3)}
+.opt-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opt{border:1px solid var(--line);border-radius:9px;padding:6px 8px;cursor:pointer;transition:.15s;background:#fff;text-align:left;width:100%}
+.opt:hover{border-color:#B9D2C1;background:#FAFCF9}
+.opt.active{border-color:var(--green);background:var(--green-soft);box-shadow:inset 0 0 0 1px var(--green)}
+.opt-head{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.opt-name{font-weight:700;font-size:11.5px;line-height:1.35}
+.opt-tag{font-size:9px;border-radius:99px;padding:0 6px;background:#EEF2ED;color:var(--ink2);white-space:nowrap}
+.opt.active .opt-tag{background:#D6EAD9;color:var(--green)}
+.opt-desc{font-size:10px;color:var(--ink2);margin-top:2px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.field label{display:block;font-size:11px;color:var(--ink2);margin-bottom:4px;font-weight:600}
+select{width:100%;height:30px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:#fff;color:var(--ink);font-size:12px;outline:none}
+select:focus{border-color:var(--green)}
+.toggles{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--ink2)}
+.toggles label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.toggles input{accent-color:var(--green);width:13px;height:13px}
+.main{min-width:0}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.focus-box{margin-top:8px;padding:7px 9px;border:1px solid #D8E6DB;border-radius:9px;background:#F7FBF7}
+.focus-box .label{font-size:11px;color:var(--ink2);font-weight:700;margin-bottom:4px;display:block}
+.pill-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:99px;padding:2px 8px;font-size:10.5px;color:var(--ink2);cursor:pointer;font-weight:600}
+.pill:hover{border-color:var(--green);color:var(--green)}
+.pill.active{background:var(--green);border-color:var(--green);color:#fff}
+/* ③ 库存：页签切换 + 定高滚动区，条目再多也不撑长 */
+.tabbar{display:flex;gap:4px;background:#F0F5F0;border-radius:8px;padding:3px;margin-bottom:8px}
+.tabbar button{flex:1;border:0;background:transparent;border-radius:6px;padding:5px 4px;font-size:11.5px;font-weight:700;color:var(--ink2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+.tabbar button.active{background:#fff;color:var(--green);box-shadow:0 1px 4px rgba(38,51,44,.10)}
+.tabbar .cnt{font-size:10px;background:#E3ECE3;color:var(--green);border-radius:99px;padding:0 6px;font-weight:800}
+.tabbar button.active .cnt{background:var(--green);color:#fff}
+.stock-pane[hidden]{display:none!important}
+.entry-scroll{max-height:196px;overflow-y:auto;overscroll-behavior:contain;padding-right:3px;display:flex;flex-direction:column;gap:6px}
+.entry{border:1px solid var(--line);border-radius:9px;padding:7px 8px;background:#FCFDFB;flex:0 0 auto}
+.entry-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px}
+.entry-head select{flex:1;height:26px;font-size:11.5px;font-weight:700}
+.entry-del{border:0;background:#F4F5F2;color:var(--ink3);border-radius:6px;padding:2px 7px;font-size:10.5px;cursor:pointer}
+.entry-del:hover{background:#FBE9EB;color:var(--king)}
+.entry-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.entry-grid .mini label{display:block;font-size:9.5px;color:var(--ink3);margin-bottom:1px}
+.entry-grid input,.entry-grid select{width:100%;height:25px;border:1px solid var(--line);border-radius:6px;padding:0 4px;font-size:11.5px;background:#fff;color:var(--ink);text-align:center;outline:none}
+.entry-grid input:focus,.entry-grid select:focus{border-color:var(--green)}
+.entry-row2{display:grid;grid-template-columns:1fr 1.4fr;gap:5px;margin-top:5px}
+.entry-row2 label{display:block;font-size:9.5px;color:var(--ink3);margin-bottom:1px}
+.entry-row2 select{width:100%;height:25px;border:1px solid var(--line);border-radius:6px;padding:0 4px;font-size:11px;background:#fff;color:var(--ink);outline:none}
+.add-btn{width:100%;font-size:11px;padding:5px;margin-top:7px}
+.recalc-bar{display:flex;align-items:center;gap:8px;margin-top:9px}
+.recalc-bar .btn.primary{flex:1;padding:7px 10px;font-size:12px}
+.recalc-msg{font-size:10.5px;color:var(--green);margin-top:5px;min-height:15px}
+.stat{padding:8px 11px}
+.stat .k{font-size:10.5px;color:var(--ink3);font-weight:600}
+.stat .v{font-size:17px;font-weight:800;margin-top:1px;line-height:1.2}
+.stat .sub{font-size:10px;color:var(--ink2);margin-top:2px;line-height:1.4;max-height:28px;overflow:hidden}
+.stat.ok .v{color:var(--green)}
+.stat.gold .v{color:var(--gold)}
+.stat.purple .v{color:var(--purple)}
+.stat.king .v{color:var(--king)}
+.board{padding:11px 14px 12px;margin-bottom:10px}
+.board-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.board-head h2{font-size:14px}
+.board-head .sub{font-size:11px;color:var(--ink2)}
+.legend{display:flex;flex-wrap:wrap;gap:5px 12px;margin:0 0 8px;padding:6px 10px;background:#F8FAF7;border:1px solid var(--line);border-radius:9px;font-size:10.5px;color:var(--ink2)}
+.legend .item{display:flex;align-items:center;gap:5px}
+.swatch{width:13px;height:13px;border-radius:4px;border:1px solid rgba(0,0,0,.12);display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#fff}
+.canvas-wrap{overflow:auto;padding:5px 2px 7px;text-align:center;background:#FBFCFA;border:1px dashed var(--line);border-radius:10px}
+.grid{display:grid;gap:2px;margin:0 auto;width:max-content;--cell:34px}
+.cell{width:var(--cell);height:var(--cell);border-radius:6px;position:relative;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;user-select:none;transition:transform .12s,box-shadow .12s}
+.cell.field{cursor:pointer;border:1px solid rgba(38,51,44,.10)}
+.cell.field:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(38,51,44,.16);z-index:3}
+.cell.road{background:transparent}
+.cell.scare-cell{background:transparent}
+.cell.selected{outline:2px solid var(--ink);outline-offset:1px;z-index:4}
+.cell .crop-tag{position:absolute;top:2px;left:3px;font-size:8px;font-weight:700;opacity:.82}
+.cell .form{font-size:12px;font-weight:800}
+.cell .corner{position:absolute;top:2px;right:3px;font-size:7px;font-weight:800;opacity:.55}
+.cell .water-dot{position:absolute;bottom:2px;right:3px;width:5px;height:5px;border-radius:50%;background:rgba(60,122,86,.45)}
+.cell.form-seedling{background:#E6F2E5;color:#2E6B44}
+.cell.form-abundant{background:linear-gradient(145deg,#FCE9BF,#F5D38C);color:#8C5B12;border-color:#E2B45E}
+.cell.form-mutant{background:linear-gradient(145deg,#EDE2FA,#DCCAF3);color:#5E418A;border-color:#BCA2DE}
+.cell.form-king{background:linear-gradient(145deg,#FADDE1,#F3BCC4);color:#8C2937;border-color:#DE8D99}
+.cell.form-fallow{background:#F1F3EE;color:#9AA79D;border-style:dashed}
+.cell.zone-tint-0.field.form-seedling{background:#E4F1E3}
+.cell.zone-tint-1.field.form-seedling{background:#E5F0F1}
+.cell.zone-tint-2.field.form-seedling{background:#EEF0E2}
+.cell.zone-tint-3.field.form-seedling{background:#F0EBE2}
+.cell.zone-tint-4.field.form-seedling{background:#E9ECF5}
+.cell.zone-tint-5.field.form-seedling{background:#F0E8EE}
+.zone-focus{box-shadow:0 0 0 2px var(--green) inset !important}
+.scarecrow{cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;position:relative;z-index:2}
+.scarecrow svg{width:25px;height:28px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+.scarecrow .sc-num{position:absolute;top:-3px;right:-2px;background:var(--green);color:#fff;font-size:9px;font-weight:800;width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.scarecrow.active svg{transform:scale(1.15)}
+.scarecrow.active .sc-num{background:var(--king)}
+.zone-label{font-size:9px;font-weight:800;color:var(--green);display:flex;align-items:center;justify-content:flex-start;padding-left:2px;height:var(--cell)}
+/* 下方结果区：两列定高独立滚动 */
+.lower-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.lower-col{min-width:0;min-height:0;max-height:225px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding-right:3px}
+.detail,.guide,.stock-table,.advice{padding:11px 13px}
+.detail h3,.guide h3,.stock-table h3,.advice h3{font-size:12.5px;margin-bottom:7px;display:flex;align-items:center;gap:7px}
+.detail h3::before,.guide h3::before{content:"";width:4px;height:13px;border-radius:3px;background:var(--green)}
+.stock-table h3::before,.advice h3::before{content:"";width:4px;height:13px;border-radius:3px;background:var(--gold)}
+.kv{display:grid;grid-template-columns:70px 1fr;gap:3px 8px;font-size:11.5px}
+.kv .k{color:var(--ink3)}
+.kv .v{color:var(--ink)}
+.note{margin-top:6px;padding:6px 8px;border-radius:8px;background:#F6F9F5;border:1px solid var(--line);font-size:10.5px;line-height:1.45;color:var(--ink2)}
+.note.warn{background:var(--gold-soft);border-color:#EFDCB8;color:#7E5A1F}
+.note.king-note{background:var(--king-soft);border-color:#F0C9CF;color:#8C3A46}
+.guide ul{margin:0;padding-left:17px;font-size:11px;color:var(--ink2)}
+.guide li{margin-bottom:5px}
+.guide li b{color:var(--ink)}
+.stock-table table{width:100%;border-collapse:collapse;font-size:11px}
+.stock-table th,.stock-table td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+.stock-table th{color:var(--ink3);font-weight:600;background:#F9FBF8}
+.stock-table tr:last-child td{border-bottom:0}
+.tag-pill{display:inline-block;border-radius:99px;padding:1px 7px;font-size:10px;font-weight:700}
+.tag-pill.ok{background:var(--green-soft);color:var(--green)}
+.tag-pill.warn{background:var(--gold-soft);color:#8A5E1A}
+.tag-pill.bad{background:var(--king-soft);color:var(--king)}
+.tag-pill.info{background:var(--purple-soft);color:var(--purple)}
+.advice p{margin:0 0 5px;font-size:11.5px;color:var(--ink2)}
+.advice p:last-child{margin-bottom:0}
+.btn-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:5px 10px;font-size:11.5px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover{background:#2F6849;color:#fff}
+.check-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+.check-table th,.check-table td{text-align:left;padding:5px 7px;border-bottom:1px solid var(--line)}
+.check-table th{color:var(--ink3);font-weight:600}
+.check-table .ok{color:var(--green);font-weight:700}
+footer{display:none}
+@media(max-height:800px){.entry-scroll{max-height:168px}.lower-col{max-height:220px}.grid{--cell:31px}.legend{display:none}}
+@media(max-width:1020px){body{height:auto;overflow:auto;display:block}.top{position:sticky;top:0}.wrap{height:auto;padding:12px;grid-template-columns:1fr;align-items:start}aside,.main{overflow:visible}.lower-grid{grid-template-columns:1fr}.lower-col{max-height:260px}}
+@media(max-width:560px){.grid{--cell:27px}.summary{grid-template-columns:1fr 1fr}.opt-list{grid-template-columns:1fr}}
+
+/* ===== 工作台模式（参考「星布谷地花朵杂交」布局） ===== */
+:root{
+  --wb-bg:#f6f7f9; --wb-card:#ffffff; --wb-ink:#1f2430; --wb-muted:#667085; --wb-line:#e4e7ec;
+  --wb-accent:#2563eb; --wb-accent-soft:#eff6ff; --wb-gold:#d97706; --wb-gold-soft:#fffbeb;
+  --wb-purple:#7c3aed; --wb-purple-soft:#f5f3ff; --wb-green:#059669; --wb-green-soft:#ecfdf5;
+  --wb-red:#dc2626; --wb-red-soft:#fef2f2; --wb-teal:#0d9488; --wb-teal-soft:#f0fdfa;
+  --wb-radius:12px; --wb-shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);
+}
+body.workbench{display:grid;grid-template-columns:196px minmax(0,1fr);min-height:100vh;height:auto;overflow:auto;background:var(--wb-bg);color:var(--wb-ink)}
+body.workbench.nav-collapsed{grid-template-columns:52px minmax(0,1fr)}
+body.workbench .top{grid-column:1/-1;position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--wb-line);box-shadow:0 2px 10px rgba(16,24,40,.05);padding:9px 18px;color:var(--wb-ink)}
+body.workbench .top-inner{max-width:none;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+body.workbench .top h1{font-size:17px;color:var(--wb-ink);letter-spacing:.2px}
+body.workbench .top h1 .badge{background:var(--wb-green-soft);border-color:#a7f3d0;color:#065f46;font-size:11px}
+body.workbench .top p{display:none}
+.topbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-left:auto}
+.topbar .btn{padding:6px 10px;font-size:12.5px}
+.topbar .sep{width:1px;height:20px;background:var(--wb-line);margin:0 3px}
+.topbar .view-name{font-size:12px;color:var(--wb-muted);font-weight:600;white-space:nowrap}
+.topbar .day-chip{background:#fff1f2;color:#9f1239;border:1px solid #fecdd3;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.sidenav{position:sticky;top:55px;height:calc(100vh - 55px);overflow:auto;background:#fff;border-right:1px solid var(--wb-line);padding:12px 8px;z-index:30}
+.nav-group{font-size:10.5px;letter-spacing:.6px;color:#98a2b3;font-weight:700;padding:10px 10px 5px}
+.nav-item{display:flex;align-items:center;gap:9px;width:100%;padding:9px 11px;border:0;border-radius:8px;background:transparent;color:#475467;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left;margin-bottom:3px}
+.nav-item:hover{background:#f2f4f7}
+.nav-item.active{background:var(--wb-accent-soft);color:#1d4ed8}
+.nav-item .nav-ico{width:18px;flex:none;text-align:center;font-size:13px;opacity:.85}
+.nav-item .nav-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-foot{margin-top:14px;padding-top:10px;border-top:1px solid var(--wb-line);display:flex;flex-direction:column;gap:6px}
+.nav-foot .btn{width:100%;justify-content:flex-start;font-size:12px;padding:6px 9px}
+body.workbench.nav-collapsed .nav-group,body.workbench.nav-collapsed .nav-txt,body.workbench.nav-collapsed .nav-foot .btn span{display:none}
+body.workbench.nav-collapsed .nav-item{justify-content:center;padding:9px 0}
+body.workbench .wrap{width:100%;max-width:none;height:auto;min-height:0;overflow:visible;display:block;padding:16px 20px 44px;margin:0}
+body.workbench .wrap > section.wb-pane{display:none;background:var(--wb-card);border:1px solid var(--wb-line);border-radius:var(--wb-radius);box-shadow:var(--wb-shadow);padding:18px;margin-bottom:16px}
+body.workbench .wrap[data-active-pane="board"] > [data-pane="board"],
+body.workbench .wrap[data-active-pane="nextday"] > [data-pane="nextday"],
+body.workbench .wrap[data-active-pane="stock"] > [data-pane="stock"],
+body.workbench .wrap[data-active-pane="setup"] > [data-pane="setup"],
+body.workbench .wrap[data-active-pane="verify"] > [data-pane="verify"]{display:block}
+.wb-pane > h2{font-size:16px;margin:0 0 13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:default}
+.wb-pane > h2::before{content:none}
+.wb-pane h3{font-size:13.5px;margin:14px 0 8px;color:var(--wb-ink)}
+.wb-sub{color:var(--wb-muted);font-size:12.5px;font-weight:400}
+.wb-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#f2f4f7;color:#344054;font-size:11.5px;border:1px solid var(--wb-line);font-weight:600}
+.wb-badge.ok{background:var(--wb-green-soft);color:#065f46;border-color:#a7f3d0}
+.wb-badge.gold{background:var(--wb-gold-soft);color:#92400e;border-color:#fde68a}
+.wb-badge.purple{background:var(--wb-purple-soft);color:#5b21b6;border-color:#ddd6fe}
+.wb-badge.warn{background:var(--wb-red-soft);color:#991b1b;border-color:#fecaca}
+.wb-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 13px;border-radius:8px;border:1px solid #d0d5dd;background:#fff;color:#344054;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.wb-btn:hover{background:#f9fafb;border-color:var(--wb-accent);color:var(--wb-accent)}
+.wb-btn.primary{background:var(--wb-accent);border-color:var(--wb-accent);color:#fff}
+.wb-btn.primary:hover{background:#1d4ed8;color:#fff}
+.wb-btn.gold{background:var(--wb-gold);border-color:var(--wb-gold);color:#fff}
+.wb-btn.gold:hover{background:#b45309;color:#fff}
+.wb-btn.purple{background:var(--wb-purple);border-color:var(--wb-purple);color:#fff}
+.wb-btn.purple:hover{background:#6d28d9;color:#fff}
+.wb-btn.active{background:var(--wb-accent);border-color:var(--wb-accent);color:#fff}
+.wb-btn.sm{padding:5px 10px;font-size:12px}
+.wb-btn.danger{color:#b42318;border-color:#fecdca}
+.wb-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wb-note{background:var(--wb-gold-soft);border:1px solid #fde68a;color:#92400e;padding:9px 12px;border-radius:8px;font-size:12.5px;margin-top:10px;line-height:1.6}
+.wb-note.ok{background:var(--wb-green-soft);border-color:#a7f3d0;color:#065f46}
+.wb-note.info{background:var(--wb-accent-soft);border-color:#bfdbfe;color:#1e40af}
+.wb-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px;margin-bottom:14px}
+.wb-kpi{border:1px solid var(--wb-line);border-radius:10px;padding:11px 13px;background:#fff}
+.wb-kpi .k{font-size:11.5px;color:var(--wb-muted);font-weight:600}
+.wb-kpi .v{font-size:21px;font-weight:750;margin:3px 0 2px;line-height:1.2;font-variant-numeric:tabular-nums}
+.wb-kpi .sub{font-size:11px;color:var(--wb-muted);line-height:1.45;max-height:32px;overflow:hidden}
+.wb-kpi.ok .v{color:var(--wb-green)} .wb-kpi.gold .v{color:var(--wb-gold)}
+.wb-kpi.purple .v{color:var(--wb-purple)} .wb-kpi.king .v{color:var(--wb-red)}
+body.workbench .board{margin-bottom:10px;padding:0;border:0;box-shadow:none;background:#e9edf2;border:1px solid #d8dee6;border-radius:10px;overflow:auto;max-width:100%;text-align:center}
+body.workbench .legend{margin:0 0 10px}
+body.workbench .board-head{margin-bottom:8px}
+body.workbench .board-head h2{font-size:14px}
+body.workbench .summary{margin-bottom:12px}
+body.workbench .lower-grid{margin-top:12px}
+body.workbench .lower-col{max-height:none;overflow:visible}
+body.workbench .lower-col .card{margin:0}
+body.workbench .opt-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.workbench .panel{padding:12px;margin-bottom:10px}
+body.workbench .rules{position:absolute;left:0;right:0;top:100%;display:none;padding:10px 18px;border-radius:0 0 10px 10px;background:#fff;border:1px solid var(--wb-line);color:var(--wb-ink);box-shadow:0 8px 20px rgba(16,24,40,.12)}
+body.workbench .rules.open{display:flex;flex-wrap:wrap}
+body.workbench .rule{background:#f2f4f7;border-color:var(--wb-line);color:#344054}
+body.workbench .rule b{color:#b45309}
+/* 库存矩阵表 / 标记笔刷 */
+.inv-scroll{overflow-x:auto;border:1px solid var(--wb-line);border-radius:8px}
+.wb-table{border-collapse:collapse;width:100%;font-size:12.5px}
+.wb-table th,.wb-table td{padding:6px 9px;border-bottom:1px solid var(--wb-line);text-align:left;vertical-align:middle;white-space:nowrap}
+.wb-table th{color:#475467;font-weight:600;background:#fafbfc}
+.wb-table tr:last-child td{border-bottom:0}
+.wb-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+.inv-step{display:inline-flex;align-items:center;border:1px solid #d0d5dd;border-radius:7px;overflow:hidden;background:#fff}
+.inv-step button{width:22px;height:25px;border:0;background:#f8fafc;color:#475467;font-size:14px;font-weight:700;cursor:pointer;padding:0}
+.inv-step button:hover{background:var(--wb-accent-soft);color:var(--wb-accent)}
+.inv-step input{width:44px;height:25px;border:0;text-align:center;font:inherit;font-size:12px;font-weight:600;color:var(--wb-ink);outline:none;-moz-appearance:textfield}
+.inv-step input::-webkit-outer-spin-button,.inv-step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.brush-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.brush.active{outline:2px solid var(--wb-accent);outline-offset:1px}
+.mark-layout{display:grid;grid-template-columns:minmax(0,auto) minmax(280px,1fr);gap:18px;align-items:start}
+.mark-layout > div{min-width:0}
+.mark-cell{cursor:pointer}
+.mark-cell.mark-abundant{outline:2px solid var(--wb-gold);outline-offset:-2px;background:var(--wb-gold-soft)!important}
+.mark-cell.mark-mutant{outline:2px solid var(--wb-purple);outline-offset:-2px;background:var(--wb-purple-soft)!important}
+.mark-cell.mark-king{outline:2px solid var(--wb-red);outline-offset:-2px;background:var(--wb-red-soft)!important}
+.mark-cell.king-picking{outline:2px dashed var(--wb-red);outline-offset:-2px;background:#fff1f2!important}
+.mark-cell.has-mark::after{content:attr(data-mark-tag);position:absolute;right:-2px;top:-3px;font-size:8px;line-height:1;color:#fff;background:var(--wb-gold);border-radius:3px;padding:1px 2px;z-index:5;font-weight:800}
+.mark-cell.mark-mutant::after{background:var(--wb-purple)}
+.mark-cell.mark-king::after{background:var(--wb-red)}
+.mark-cell.king-picking::after{background:#64748b}
+.entry-list{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;padding-right:3px}
+.mark-entry{display:flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid var(--wb-line);border-radius:8px;background:#fafbfc;font-size:12px}
+.mark-entry .m-del{border:0;background:transparent;color:var(--wb-red);cursor:pointer;font-weight:700;margin-left:auto;font-size:14px}
+.diff-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.diff-pill{padding:4px 9px;border-radius:7px;font-size:12px;font-weight:600;background:#f2f4f7;color:#344054}
+.diff-pill.add{background:var(--wb-green-soft);color:#065f46}
+.diff-pill.gold{background:var(--wb-gold-soft);color:#92400e}
+.diff-pill.purple{background:var(--wb-purple-soft);color:#5b21b6}
+.diff-pill.del{background:var(--wb-red-soft);color:#991b1b}
+.pick-scroll{max-height:210px;overflow:auto;border:1px solid var(--wb-line);border-radius:8px}
+.pick-scroll thead th{position:sticky;top:0;z-index:1}
+.rules-list{display:flex;flex-wrap:wrap;gap:7px}
+.rules-list .rule{background:#f2f4f7;border-color:var(--wb-line);color:#344054}
+.rules-list .rule b{color:#b45309}
+@media(max-width:1020px){body.workbench{display:block;height:auto;overflow:auto}body.workbench .top{position:sticky;top:0}.sidenav{position:sticky;top:55px;height:auto;display:flex;flex-wrap:nowrap;overflow-x:auto;border-right:0;border-bottom:1px solid var(--wb-line);padding:6px 8px;gap:4px;z-index:40}.nav-group,.nav-foot{display:none}.nav-item{width:auto;flex:none;padding:7px 11px;margin:0}.mark-layout{grid-template-columns:1fr}}
+@media(max-width:640px){body.workbench .wrap{padding:12px}.grid{--cell:27px}.summary{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body class="workbench">
+<header class="top">
+  <div class="top-inner">
+    <h1>星布谷地 · 作物规划摆放方案 <span class="badge">90 格毕业农田 · 稻草人全覆盖</span></h1>
+    <div class="topbar">
+      <span class="day-chip" id="dayBadge">第 1 天</span>
+      <span class="view-name" id="viewName">今日摆田</span>
+      <button type="button" class="wb-btn primary sm" id="btnNextDayTop" title="进入下一天结果标记">⏭ 推进到下一天</button>
+      <button type="button" class="wb-btn sm" id="btnRecalcTop" title="按当前库存重算布局">↻ 重算布局</button>
+      <span class="sep"></span>
+      <button type="button" class="wb-btn sm" id="navToggle" title="收起 / 展开侧栏">⇤</button>
+    </div>
+  </div>
+  <div class="rules" id="rulesBox">
+    <span class="rule">耕地上限 <b>90 格</b>（露卡树升级解锁）</span>
+    <span class="rule">精准浇水 <b>横向 3 × 纵深 2 = 6 格</b></span>
+    <span class="rule">守耕稻草人 <b>最多看守相连 30 格</b></span>
+    <span class="rule">丰硕 = <b>同种相邻 + 每日浇水</b></span>
+    <span class="rule">奇异 = <b>异种混种 + 每日浇水</b></span>
+    <span class="rule">梦幻果王 = <b>同品种 1 奇异 + 1 丰硕 + 2 幼苗（2×2）</b></span>
+  </div>
+</header>
+
+<nav class="sidenav" id="sidenav">
+  <div class="nav-group">日常流程</div>
+  <button type="button" class="nav-item active" data-pane="board"><span class="nav-ico">▦</span><span class="nav-txt">今日摆田</span></button>
+  <button type="button" class="nav-item" data-pane="nextday"><span class="nav-ico">✎</span><span class="nav-txt">下一天标记</span></button>
+  <button type="button" class="nav-item" data-pane="stock"><span class="nav-ico">▤</span><span class="nav-txt">库存与调整</span></button>
+  <div class="nav-group">方案设置</div>
+  <button type="button" class="nav-item" data-pane="setup"><span class="nav-ico">◫</span><span class="nav-txt">布局与目标</span></button>
+  <button type="button" class="nav-item" data-pane="verify"><span class="nav-ico">◈</span><span class="nav-txt">校验与清单</span></button>
+  <div class="nav-foot">
+    <button type="button" class="wb-btn sm" id="btnRules"><span>规则说明 ▾</span></button>
+    <span class="wb-sub" style="font-size:11px;padding:2px 8px">纯静态离线 · 本地计算</span>
+  </div>
+</nav>
+
+<div class="wrap" id="workspace" data-active-pane="board">
+
+  <!-- ============ 今日摆田 ============ -->
+  <section class="card wb-pane" data-pane="board">
+    <h2>今日摆田 <span class="wb-sub" id="boardDaySub">第 1 天 · 按当前库存生成</span></h2>
+    <div class="summary wb-kpis" id="summary"></div>
+
+    <section class="card board">
+      <div class="board-head">
+        <div>
+          <h2 id="boardTitle">农田摆放图</h2>
+          <div class="sub" id="boardSub"></div>
+        </div>
+        <div class="sub" id="boardBadge"></div>
+      </div>
+
+      <div class="legend" id="legend">
+        <span class="item"><i class="swatch" style="background:#E6F2E5;color:#2E6B44">苗</i> 普通幼苗</span>
+        <span class="item"><i class="swatch" style="background:#F5D38C;color:#8C5B12">丰</i> 丰硕株（同种）</span>
+        <span class="item"><i class="swatch" style="background:#DCCAF3;color:#5E418A">奇</i> 奇异株（混种）</span>
+        <span class="item"><i class="swatch" style="background:#F3BCC4;color:#8C2937">王</i> 果王融合阵位</span>
+        <span class="item">左上角单字 = 作物品种</span>
+        <span class="item">点田格看详情 · 点稻草人高亮看守区</span>
+      </div>
+
+      <div class="canvas-wrap"><div class="grid" id="grid"></div></div>
+    </section>
+
+    <div class="wb-note ok" id="dayChangeBox" style="display:none"></div>
+
+    <div class="lower-grid">
+      <div class="lower-col">
+        <section class="card detail">
+          <h3>格子详情</h3>
+          <div class="kv" id="detailBody"></div>
+          <div class="note" id="detailNote">点击任意田格查看它的稻草人归属、种植要求与判定说明。</div>
+        </section>
+        <section class="card guide">
+          <h3>当前摆放要点</h3>
+          <ul id="guideList"></ul>
+        </section>
+      </div>
+      <div class="lower-col">
+        <section class="card advice">
+          <h3>本轮执行建议</h3>
+          <div id="adviceBody"></div>
+        </section>
+        <section class="card stock-table">
+          <h3>作物盘点与当前状态</h3>
+          <div id="stockTableBody"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 下一天标记 ============ -->
+  <section class="card wb-pane" data-pane="nextday">
+    <h2>推进到下一天 · 结果标记 <span class="wb-sub" id="nextDaySub"></span></h2>
+    <div class="wb-note info" id="nextDayHint"></div>
+
+    <div class="brush-row" style="margin-top:12px">
+      <button type="button" class="wb-btn sm brush active" data-markmode="none">✖ 取消笔刷</button>
+      <button type="button" class="wb-btn sm gold brush" data-markmode="abundant">🟨 标丰硕（点田格）</button>
+      <button type="button" class="wb-btn sm purple brush" data-markmode="mutant">🟪 标奇异（点田格）</button>
+      <button type="button" class="wb-btn sm danger brush" data-markmode="king">🟥 标果王（连点 4 格）</button>
+    </div>
+
+    <div class="mark-layout">
+      <div>
+        <div class="wb-sub" style="margin-bottom:6px">点田格标记实际结果（果王需同品种 4 格）</div>
+        <div class="canvas-wrap"><div class="grid" id="markGrid"></div></div>
+      </div>
+      <div>
+        <h3>按作物快捷标记</h3>
+        <div class="wb-row">
+          <select id="quickCrop" style="width:150px"></select>
+          <input type="number" id="quickCount" min="1" max="30" value="1" style="width:68px;text-align:center;font:inherit;padding:6px;border:1px solid #d0d5dd;border-radius:8px">
+          <button type="button" class="wb-btn sm gold" id="btnMarkAbundant">＋ 标丰硕</button>
+          <button type="button" class="wb-btn sm" id="btnMarkMutant" style="background:var(--wb-purple-soft);border-color:#ddd6fe;color:#5b21b6">＋ 标奇异</button>
+        </div>
+        <div class="wb-sub" style="margin-top:5px">自动从当前方案挑该品种的普通幼苗格标记，数量超出可用格时按实际可用数标记。</div>
+
+        <h3>已标记结果 <span class="wb-sub" id="markSummary"></span></h3>
+        <div class="entry-list" id="markList"></div>
+
+        <h3>果王 4 格选择 <span class="wb-sub" id="kingPickStatus">未选择</span></h3>
+        <div class="diff-box" id="kingPickBox"></div>
+
+        <div class="wb-row" style="margin-top:14px">
+          <button type="button" class="wb-btn primary" id="btnCommitDay">✓ 确认标记 · 同步库存并重算第 <span id="nextDayNo">2</span> 天</button>
+          <button type="button" class="wb-btn" id="btnClearMarks">清空标记</button>
+        </div>
+        <div class="wb-note ok" id="commitPreview" style="display:none"></div>
+
+        <h3>历史天数记录</h3>
+        <div class="pick-scroll"><table class="wb-table" id="dayLogTable"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 库存与调整 ============ -->
+  <section class="card wb-pane" data-pane="stock">
+    <h2>库存与手动调整 <span class="wb-sub">直接改数字，同步驱动摆放方案</span></h2>
+    <div class="wb-note info" style="margin:0 0 12px">这张表按作物集中管理<b>种子 / 幼苗 / 成株 / 奇异 / 丰硕 / 果王</b>，用 − / + 或直接输入即可；下面的详细盘点可补填「第几期」和「当前状态」。</div>
+    <div class="inv-scroll"><table class="wb-table" id="stockMatrix"></table></div>
+    <div class="wb-row" style="margin-top:10px">
+      <button type="button" class="wb-btn sm" id="btnAddMatrixCrop">＋ 添加品种行</button>
+      <button type="button" class="wb-btn primary sm" id="btnRecalc">↻ 重新计算摆放方案</button>
+      <span class="wb-sub" id="recalcMsg"></span>
+    </div>
+
+    <h3>详细盘点（期数 / 状态）与按品种变异株</h3>
+    <div class="tabbar" id="stockTabs">
+      <button type="button" class="active" data-stocktab="vstock">变异株库存 <span class="cnt" id="vstockCount">1</span></button>
+      <button type="button" data-stocktab="entry">作物盘点 <span class="cnt" id="entryCount">1</span></button>
+    </div>
+    <div class="stock-pane" id="pane-vstock">
+      <div class="field">
+        <label>按品种填奇异 / 丰硕株数（同品种才能配果王）</label>
+        <div class="entry-scroll" id="vstockList"></div>
+        <button class="btn add-btn" type="button" id="btnAddVstock">+ 添加一种作物的变异株</button>
+      </div>
+    </div>
+    <div class="stock-pane" id="pane-entry" hidden>
+      <div class="field">
+        <label>种子 / 幼苗 / 成株 + 第几期与状态</label>
+        <div class="entry-scroll" id="entryList"></div>
+        <button class="btn add-btn" type="button" id="btnAddEntry">+ 添加一种作物</button>
+      </div>
+    </div>
+    <div class="note">变异株别直接采摘：用铲子<b>整株挖起保留</b>，再移栽进融合阵。果王成熟会吸走周围作物，每合成一次都要重新备料。</div>
+  </section>
+
+  <!-- ============ 布局与目标 ============ -->
+  <section class="card wb-pane" data-pane="setup">
+    <h2>布局与预期目标 <span class="wb-sub">4 套布局全部通过稻草人全覆盖校验</span></h2>
+    <div class="params-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+      <div>
+        <h3 style="margin-top:0">① 选择农田布局</h3>
+        <div class="opt-list" id="layoutList"></div>
+      </div>
+      <div>
+        <h3 style="margin-top:0">② 预期目标</h3>
+        <div class="opt-list" id="goalList"></div>
+      </div>
+    </div>
+    <div class="focus-box">
+      <label class="label">我想要哪种作物多一点？</label>
+      <select id="focusCrop"></select>
+      <div class="pill-row" id="focusFormRow">
+        <button type="button" class="pill active" data-focusform="abundant">丰硕多一点</button>
+        <button type="button" class="pill" data-focusform="mutant">奇异多一点</button>
+        <button type="button" class="pill" data-focusform="king">果王多一点</button>
+        <button type="button" class="pill" data-focusform="harvest">收成快一点</button>
+      </div>
+    </div>
+    <h3>④ 视图选项</h3>
+    <div class="toggles">
+      <label><input type="checkbox" id="optZoneTint" checked> 按稻草人看守区着色</label>
+      <label><input type="checkbox" id="optWaterBlock"> 显示 3×2 浇水块虚线</label>
+      <label><input type="checkbox" id="optCoords"> 显示格子坐标</label>
+    </div>
+  </section>
+
+  <!-- ============ 校验与清单 ============ -->
+  <section class="card wb-pane" data-pane="verify">
+    <h2>覆盖校验与摆放清单</h2>
+    <div class="wb-row">
+      <button type="button" class="wb-btn primary sm" id="btnVerify">校验稻草人覆盖</button>
+      <button type="button" class="wb-btn sm" id="btnCopy">复制摆放清单</button>
+    </div>
+    <div id="verifyBox" style="display:none"></div>
+    <h3>规则依据</h3>
+    <div class="rules-list">
+      <span class="rule">耕地上限 <b>90 格</b>（露卡树升级解锁）</span>
+      <span class="rule">精准浇水 <b>横向 3 × 纵深 2 = 6 格</b></span>
+      <span class="rule">守耕稻草人 <b>最多看守相连 30 格</b></span>
+      <span class="rule">丰硕 = <b>同种相邻 + 每日浇水</b></span>
+      <span class="rule">奇异 = <b>异种混种 + 每日浇水</b></span>
+      <span class="rule">梦幻果王 = <b>同品种 1 奇异 + 1 丰硕 + 2 幼苗（2×2）</b></span>
+    </div>
+    <div class="wb-note">布局 C 参考社区 90 格蓝图「6 个 3×4 + 3 个 2×3」改造，蓝图码 CN-ruX076kRdS36d5I4（来源：米游社 @张天天在摸鱼）。变异与果王均为概率事件，请以游戏内实际显示为准。</div>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+window.addEventListener("error",function(ev){
+  var box=document.getElementById("__err");
+  if(!box){box=document.createElement("div");box.id="__err";box.style.cssText="position:fixed;left:8px;top:8px;z-index:9999;background:#fff0f0;color:#a00;border:1px solid #e00;border-radius:6px;padding:8px 12px;font:12px monospace;max-width:90vw;white-space:pre-wrap";document.body.appendChild(box);}
+  box.textContent+=(ev.message||"error")+" @ line "+ev.lineno+":"+ev.colno+"\n";
+});
+
+/* ---------- 基础数据 ---------- */
+const CROPS = {
+  rice:     {name:"水稻",   tag:"水", days:1},
+  chili:    {name:"辣椒",   tag:"辣", days:1},
+  wheat:    {name:"小麦",   tag:"麦", days:1},
+  garlic:   {name:"大蒜",   tag:"蒜", days:1},
+  dragon:   {name:"火龙果", tag:"龙", days:1},
+  tomato:   {name:"番茄",   tag:"番", days:2},
+  melon:    {name:"甜瓜",   tag:"瓜", days:2},
+  eggplant: {name:"茄子",   tag:"茄", days:2},
+  corn:     {name:"玉米",   tag:"玉", days:2},
+  cabbage:  {name:"卷心菜", tag:"菜", days:2}
+};
+const ONE_DAY = ["rice","chili","wheat","garlic","dragon"];
+const ALL_CROPS = Object.keys(CROPS);
+const key = (x,y) => x + "," + y;
+const parse = k => k.split(",").map(Number);
+
+function rect(x0,y0,w,h){
+  const s = new Set();
+  for(let y=y0;y<y0+h;y++) for(let x=x0;x<x0+w;x++) s.add(key(x,y));
+  return s;
+}
+function union(...sets){
+  const s = new Set();
+  sets.forEach(t => t.forEach(v => s.add(v)));
+  return s;
+}
+
+/* ---------- 四套布局：每套 90 格，分区四向连通、每区 <=30 格、区间不相邻 ---------- */
+const LAYOUTS = [
+  {
+    id:"flat", name:"三田并列 · 果王工厂", tag:"推荐 · 3 稻草人",
+    desc:"3 块 6×5 连片田横排，中间留 1 列走道。每区恰好 30 格：2 个九宫格 + 3 组 2×2 果王阵，功能最整齐。",
+    zones:[
+      {name:"A 区 · 东田", cells:rect(0,0,6,5),  scare:{x:2,y:5}},
+      {name:"B 区 · 中田", cells:rect(7,0,6,5),  scare:{x:9,y:5}},
+      {name:"C 区 · 西田", cells:rect(14,0,6,5), scare:{x:16,y:5}}
+    ]
+  },
+  {
+    id:"strip", name:"三田竖列 · 3×2 浇水流", tag:"3 稻草人",
+    desc:"3 条 3×10 窄田，每条正好 5 个「横向 3×纵深 2」作业块，一次浇水刚好一段，操作最省事。",
+    zones:[
+      {name:"A 区 · 一连", cells:rect(0,0,3,10), scare:{x:1,y:11}},
+      {name:"B 区 · 二连", cells:rect(4,0,3,10), scare:{x:5,y:11}},
+      {name:"C 区 · 三连", cells:rect(8,0,3,10), scare:{x:9,y:11}}
+    ]
+  },
+  {
+    id:"garden", name:"庭院蓝图 · 15×15 复刻", tag:"3 稻草人",
+    desc:"按社区 90 格蓝图「6 个 3×4 + 3 个 2×3」改造，挖坑打通成 3 个 30 格连通区，保留道路与装饰留白。",
+    zones:[
+      {name:"A 区 · 左庭", cells:union(rect(0,0,3,4),rect(0,5,3,4),rect(3,3,2,3)), scare:{x:1,y:9}},
+      {name:"B 区 · 中庭", cells:union(rect(6,0,3,4),rect(6,4,3,4),rect(6,8,2,3)), scare:{x:7,y:11}},
+      {name:"C 区 · 右庭", cells:union(rect(12,0,3,4),rect(12,5,3,4),rect(10,3,2,3)), scare:{x:13,y:9}}
+    ]
+  },
+  {
+    id:"six", name:"六区精管 · 15 格小块", tag:"6 稻草人",
+    desc:"6 块 3×5 小田，每个稻草人只管 15/30 格，留足余量杜绝串区，最适合频繁换作物/刷课题。",
+    zones:[
+      {name:"A 区 · 上东", cells:rect(0,0,3,5), scare:{x:1,y:5}},
+      {name:"B 区 · 上中", cells:rect(4,0,3,5), scare:{x:5,y:5}},
+      {name:"C 区 · 上西", cells:rect(8,0,3,5), scare:{x:9,y:5}},
+      {name:"D 区 · 下东", cells:rect(0,6,3,5), scare:{x:1,y:11}},
+      {name:"E 区 · 下中", cells:rect(4,6,3,5), scare:{x:5,y:11}},
+      {name:"F 区 · 下西", cells:rect(8,6,3,5), scare:{x:9,y:11}}
+    ]
+  }
+];
+
+const GOALS = [
+  {id:"dual",   name:"双线囤积（推荐）", tag:"果王 + 补货", desc:"每区同开丰硕九宫格、奇异九宫格与 2×2 果王阵，边合成边补素材，适合稳定推进。"},
+  {id:"king",   name:"梦幻果王冲刺",     tag:"1+1+2 融合", desc:"库存优先全部排进 2×2 果王阵，其余格子全力刷同品种丰硕与奇异补货。"},
+  {id:"giant",  name:"丰硕连片刷取",     tag:"同植",       desc:"整区同品种连片种植，最大化巨大/丰硕判定；记得每日浇水并留意害虫。"},
+  {id:"mutant", name:"奇异混种刷取",     tag:"混植",       desc:"棋盘式混种 ≥4 种作物，让每格周围尽可能都是异种，快速刷奇异与课题。"}
+];
+
+/* ---------- 校验：连通性、上限、无重叠、无遗漏、区不串扰 ---------- */
+function connectedCount(cells){
+  const start = cells.values().next().value;
+  if(!start) return 0;
+  const seen = new Set([start]);
+  const q = [start];
+  while(q.length){
+    const [x,y] = parse(q.shift());
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{
+      const nk = key(x+dx,y+dy);
+      if(cells.has(nk) && !seen.has(nk)){seen.add(nk);q.push(nk);}
+    });
+  }
+  return seen.size;
+}
+function verifyLayout(layout){
+  const report = [];
+  const global = new Set();
+  let dup = 0, ok = true;
+  layout.zones.forEach((z,i)=>{
+    const size = z.cells.size;
+    const conn = connectedCount(z.cells);
+    const within = size <= 30;
+    z.cells.forEach(c=>{ if(global.has(c)) dup++; global.add(c); });
+    const zoneOk = conn === size && within && size > 0;
+    if(!zoneOk) ok = false;
+    report.push({name:z.name, size, conn, within, ok:zoneOk, scare:z.scare});
+  });
+  // 区间四向不相邻
+  let cross = 0;
+  for(let i=0;i<layout.zones.length;i++) for(let j=i+1;j<layout.zones.length;j++){
+    for(const c of layout.zones[i].cells){
+      const [x,y]=parse(c);
+      if(layout.zones[j].cells.has(key(x+1,y)) || layout.zones[j].cells.has(key(x,y+1))) cross++;
+    }
+  }
+  let scareOnField = 0;
+  layout.zones.forEach(z=>{ if(global.has(key(z.scare.x,z.scare.y))) scareOnField++; });
+  if(global.size!==90 || dup>0 || cross>0 || scareOnField>0) ok = false;
+  return {ok, total:global.size, dup, cross, scareOnField, report};
+}
+
+/* ---------- 规划算法 ---------- */
+function findBlocks(cells, size, occupied, gap){
+  // 扫描所有 size×size 且完全落在 cells 内、不与 occupied 相邻(gap 格)的方块
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  cells.forEach(k=>{const [x,y]=parse(k);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);});
+  const out=[];
+  for(let y=minY;y<=maxY-size+1;y++) for(let x=minX;x<=maxX-size+1;x++){
+    const b=new Set(); let good=true;
+    for(let dy=0;dy<size;dy++) for(let dx=0;dx<size;dx++){
+      const k=key(x+dx,y+dy);
+      if(!cells.has(k)){good=false;break;}
+      b.add(k);
+    }
+    if(!good) continue;
+    let hit=false;
+    if(gap>0){
+      for(const k of occupied){
+        const [ox,oy]=parse(k);
+        if(ox>=x-gap && ox<x+size+gap && oy>=y-gap && oy<y+size+gap){hit=true;break;}
+      }
+    }else{
+      for(const k of occupied) if(b.has(k)){hit=true;break;}
+    }
+    if(!hit) out.push({x,y,cells:b});
+  }
+  return out;
+}
+
+/* 高概率融合带：中间一排 丰/奇 交替，上下两排铺未成熟同种幼苗。
+   3×N 占 3N 格，2N 株幼苗成熟瞬间各触发 1 次判定；N=3 即「苗苗苗 / 丰奇丰 / 苗苗苗」。 */
+function findBand(cells, occupied, L){
+  if(L<2) return null;
+  const xs=[],ys=[];
+  cells.forEach(k=>{const [x,y]=parse(k);xs.push(x);ys.push(y);});
+  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  for(let y=minY;y+2<=maxY;y++) for(let x=minX;x+L-1<=maxX;x++){
+    const r=rect(x,y,L,3);
+    if([...r].every(c=>cells.has(c)&&!occupied.has(c))) return {rect:r,horizontal:true,x,y,L};
+  }
+  for(let y=minY;y+L-1<=maxY;y++) for(let x=minX;x+2<=maxX;x++){
+    const r=rect(x,y,3,L);
+    if([...r].every(c=>cells.has(c)&&!occupied.has(c))) return {rect:r,horizontal:false,x,y,L};
+  }
+  return null;
+}
+
+function buildBands(layout, stock){
+  const byZone = new Map();
+  const occByZone = new Map();
+  layout.zones.forEach((z,zi)=>occByZone.set(zi,new Set()));
+  const usedAbByCrop={}, usedMuByCrop={};
+  ALL_CROPS.forEach(c=>{usedAbByCrop[c]=0;usedMuByCrop[c]=0;});
+  let usedAb=0, usedMu=0, bandCount=0, judgeTotal=0;
+  const bands=[];
+  // 按可配对数量降序，先给材料多的品种排高概率带；每个品种内部独立交替，绝不跨品种配对
+  const cropOrder = ALL_CROPS.slice().sort((x,y)=>
+    Math.min(stock.byCrop[y].mutant,stock.byCrop[y].abundant) - Math.min(stock.byCrop[x].mutant,stock.byCrop[x].abundant));
+  cropOrder.forEach(crop=>{
+    const a=stock.byCrop[crop].abundant, m=stock.byCrop[crop].mutant;
+    if(a<1 || m<1) return;
+    const major = a>=m ? "abundant" : "mutant";
+    const minor = major==="abundant" ? "mutant" : "abundant";
+    const minN=Math.min(a,m), maxN=Math.max(a,m);
+    const seq=[];
+    for(let i=0;i<minN;i++){seq.push(major,minor);}
+    if(maxN>minN) seq.push(major);
+    layout.zones.forEach((z,zi)=>{
+      const occ=occByZone.get(zi);
+      let guard=0;
+      while(seq.length>=2 && guard++<12){
+        let placed=false;
+        for(let L=seq.length;L>=2;L--){
+          const seg=seq.slice(0,L);
+          if(!seg.includes("abundant")||!seg.includes("mutant")) continue;
+          const b=findBand(z.cells,occ,L);
+          if(!b) continue;
+          const variantCells=[], seedlingCells=[];
+          if(b.horizontal){
+            for(let i=0;i<L;i++){
+              variantCells.push(key(b.x+i,b.y+1));
+              seedlingCells.push(key(b.x+i,b.y), key(b.x+i,b.y+2));
+            }
+          }else{
+            for(let i=0;i<L;i++){
+              variantCells.push(key(b.x+1,b.y+i));
+              seedlingCells.push(key(b.x,b.y+i), key(b.x+2,b.y+i));
+            }
+          }
+          const band={id:++bandCount, crop, zone:zi, cells:b.rect, seq:seg, variantCells, seedlingCells,
+            horizontal:b.horizontal, judge:2*L, usedAb:seg.filter(s=>s==="abundant").length,
+            usedMu:seg.filter(s=>s==="mutant").length};
+          if(!byZone.has(zi)) byZone.set(zi,[]);
+          byZone.get(zi).push(band);
+          bands.push(band);
+          b.rect.forEach(c=>occ.add(c));
+          usedAbByCrop[crop]+=band.usedAb; usedMuByCrop[crop]+=band.usedMu;
+          usedAb+=band.usedAb; usedMu+=band.usedMu; judgeTotal+=band.judge;
+          seq.splice(0,L);
+          placed=true; break;
+        }
+        if(!placed) break;
+      }
+    });
+  });
+  return {byZone, usedAb, usedMu, usedAbByCrop, usedMuByCrop, bandCount, judgeTotal, bands};
+}
+
+function buildPlan(layout, goal, stock, mainCrop, focusForm){
+  const plan = new Map(); // key -> {crop, form, zone, role, note, kingId}
+  let kingSlots = 0, activeKings = 0, abundantCells = 0, mutantCells = 0, seedlingCells = 0;
+  const zoneMeta = [];
+  const bands = (goal==="dual" || goal==="king") ? buildBands(layout, stock)
+    : {byZone:new Map(),usedAb:0,usedMu:0,usedAbByCrop:{},usedMuByCrop:{},bandCount:0,judgeTotal:0,bands:[]};
+  const pairQueue = [];
+  ALL_CROPS.forEach(c=>{
+    const a=Math.max(0, stock.byCrop[c].abundant - (bands.usedAbByCrop[c]||0));
+    const m=Math.max(0, stock.byCrop[c].mutant - (bands.usedMuByCrop[c]||0));
+    for(let i=0;i<Math.min(a,m);i++) pairQueue.push(c);
+  });
+  const mixCrops = ONE_DAY.filter(c=>c!==mainCrop).slice(0,3);
+  const mixSet = [mainCrop, ...mixCrops]; // 4 种 1 天熟作物
+  const max2 = (goal==="dual" && focusForm==="king") ? 8 : 4;
+  const fastCrop = ONE_DAY.includes(mainCrop) ? mainCrop : "rice";
+
+  layout.zones.forEach((z, zi)=>{
+    const cells = z.cells;
+    const zoneBands = bands.byZone.get(zi) || [];
+    const bandOcc = new Set();
+    zoneBands.forEach(b=>b.cells.forEach(c=>bandOcc.add(c)));
+    const occ = new Set(bandOcc);
+    const blocks3A = findBlocks(cells,3,occ,0);
+    const blockA = blocks3A[0] || null;
+    if(blockA) blockA.cells.forEach(c=>occ.add(c));
+    const blocks3B = findBlocks(cells,3,occ,1);
+    const blockB = blocks3B[0] || findBlocks(cells,3,occ,0)[0] || null;
+    if(blockB) blockB.cells.forEach(c=>occ.add(c));
+
+    const scattered = [...cells].filter(c=>!occ.has(c)).sort((a,b)=>{
+      const [ax,ay]=parse(a),[bx,by]=parse(b); return ay-by || ax-bx;
+    });
+    const blocks2 = [];
+    const used2 = new Set();
+    scattered.forEach(k=>{
+      if(blocks2.length>=max2) return;
+      const [x,y]=parse(k);
+      const b=new Set([key(x,y),key(x+1,y),key(x,y+1),key(x+1,y+1)]);
+      if([...b].every(c=>cells.has(c) && !occ.has(c) && !used2.has(c))){
+        b.forEach(c=>used2.add(c));
+        blocks2.push({x,y,cells:b});
+      }
+    });
+
+    const zInfo = {name:z.name, index:zi, abundant3:!!blockA, mutant3:!!blockB, king2:0};
+    const put = (k, crop, form, role, note, kingId)=>{
+      plan.set(k,{crop,form,zone:zi,role,note,kingId,zoneName:z.name});
+      if(form==="abundant") abundantCells++;
+      if(form==="mutant") mutantCells++;
+      if(form==="seedling") seedlingCells++;
+    };
+
+    if(goal==="giant"){
+      cells.forEach(k=>put(k, mainCrop, "seedling", "同植连片", "同种相邻（含斜向）+ 每日浇水，成熟时有概率结出丰硕果实；同植密集易生害虫，勤浇水并及时除虫。"));
+      if(blockA) blockA.cells.forEach(k=>{
+        const p=plan.get(k); p.role="丰硕九宫格核心"; p.note="3×3 纯种九宫格核心：同种 ≥5 株，丰硕判定最集中；每日浇水不可断。";
+      });
+    }else if(goal==="mutant"){
+      const sorted=[...cells].sort((a,b)=>{const [ax,ay]=parse(a),[bx,by]=parse(b);return ay-by||ax-bx;});
+      sorted.forEach(k=>{
+        const [x,y]=parse(k);
+        const idx = (x*2 + y*3 + zi) % mixSet.length;
+        put(k, mixSet[idx], "seedling", "混种棋盘", "异种相邻 + 每日浇水，周围 8 格品种越杂越容易出奇异；优先 1 天熟品种加快轮转。");
+      });
+      if(blockA) blockA.cells.forEach(k=>{
+        const p=plan.get(k); p.role="混种九宫格核心"; p.note="3×3 混种核心：至少 3 种不同作物交错，成熟瞬间判定奇异。";
+      });
+    }else{
+      // 先落高概率融合带：中间 丰/奇 交替，上下两排铺未成熟幼苗（3×N 共 2N 次判定）
+      zoneBands.forEach(b=>{
+        const pattern = b.seq.map(s=>s==="abundant"?"丰":"奇").join("");
+        b.variantCells.forEach((k,i)=>{
+          const form = b.seq[i]==="abundant" ? "abundant" : "mutant";
+          const nm = form==="abundant" ? "丰硕" : "奇异";
+          put(k,b.crop,form,"高概率融合带","第 "+b.id+" 条融合带（"+pattern+" · "+CROPS[b.crop].name+"）：中间排第 "+(i+1)+" 格放「"+nm+CROPS[b.crop].name+"」；与上下两排共 "+b.judge+" 株同品种未成熟幼苗相邻，幼苗成熟瞬间逐株判定，浇水施肥不可断。",b.id);
+        });
+        b.seedlingCells.forEach(k=>put(k,b.crop,"seedling","高概率融合带","第 "+b.id+" 条融合带（"+pattern+" · "+CROPS[b.crop].name+"）：同品种未成熟普通幼苗「"+CROPS[b.crop].name+"」，成熟瞬间触发 1 次果王判定；本带共 "+b.judge+" 次/轮。没出果王就正常收普通作物，保留变异株补苗再判。",b.id));
+        kingSlots++; activeKings++;
+      });
+
+      // king：整区优先切 2×2 融合阵，最大化阵位；dual：丰硕九宫格 + 奇异九宫格 + 2×2 融合阵
+      const useA = goal==="dual" ? blockA : null;
+      const useB = goal==="dual" ? blockB : null;
+      let kingBlocks;
+      if(goal==="king"){
+        kingBlocks = [];
+        const usedK = new Set(bandOcc);
+        findBlocks(cells,2,bandOcc,0).forEach(b=>{
+          if([...b.cells].every(c=>!usedK.has(c))){
+            b.cells.forEach(c=>usedK.add(c));
+            kingBlocks.push(b);
+          }
+        });
+      }else kingBlocks = blocks2;
+      zInfo.king2 = kingBlocks.length;
+
+      if(useA) useA.cells.forEach(k=>put(k,mainCrop,"seedling","丰硕九宫格","3×3 全种「"+CROPS[mainCrop].name+"」：同种越多，出丰硕（巨大作物）概率越高；每日浇水不可断。"));
+      if(useB) [...useB.cells].forEach((k,idx)=>{
+        const crop = idx===4 ? mainCrop : mixSet[(idx + zi) % mixSet.length];
+        put(k,crop,"seedling","奇异九宫格","3×3 混种 ≥3 种作物（中心放目标品种 "+CROPS[mainCrop].name+"）：异种相邻 + 每日浇水，成熟时判定奇异。");
+      });
+      // 剩余同品种库存按 2×2 阵依次启用（融合带已用掉一部分）
+      let zoneActive = 0;
+      kingBlocks.forEach(b=>{
+        kingSlots++;
+        const slotNo = kingSlots;
+        const flip = (slotNo % 2 === 0);
+        const coords = [key(b.x,b.y), key(b.x+1,b.y), key(b.x,b.y+1), key(b.x+1,b.y+1)];
+        if(pairQueue.length>0){
+          const slotCrop = pairQueue.shift();
+          const nm = CROPS[slotCrop].name;
+          activeKings++; zoneActive++;
+          const pos = flip
+            ? {ab:coords[1], mu:coords[0], s1:coords[2], s2:coords[3]}
+            : {ab:coords[0], mu:coords[1], s1:coords[2], s2:coords[3]};
+          put(pos.ab, slotCrop, "abundant", "果王融合阵", "移栽同品种「"+nm+"」丰硕株。与奇异株必须同品种，断水断肥可能导致判定失败。", slotNo);
+          put(pos.mu, slotCrop, "mutant", "果王融合阵", "移栽同品种「"+nm+"」奇异株。仅 1 丰硕 + 1 奇异不足以成王，还需 2 株未成熟普通幼苗。", slotNo);
+          put(pos.s1, slotCrop, "seedling", "果王融合阵", "未成熟普通幼苗（同品种「"+nm+"」）。普通作物成熟那一刻触发果王概率判定，不能放已成熟植株。", slotNo);
+          put(pos.s2, slotCrop, "seedling", "果王融合阵", "未成熟普通幼苗（同品种「"+nm+"」）。每日浇水 + 施肥不能断；未出果王则正常收普通作物，保留两株变异材料再试。", slotNo);
+        }else{
+          coords.forEach(k=>put(k,mainCrop,"fallow","果王阵 · 待补料","本组还缺同品种丰硕 / 奇异各 1 株；先用补货区刷素材，凑齐后再挖坑移栽进 2×2。",slotNo));
+        }
+      });
+      // 剩余零散格：按 3×2 作业块补货
+      const left = [...cells].filter(k=>!plan.has(k)).sort((a,b)=>{const [ax,ay]=parse(a),[bx,by]=parse(b);return ay-by||ax-bx;});
+      left.forEach((k,i)=>{
+        const isMix = goal==="dual" && (
+          focusForm==="mutant" ? (i % 3 !== 0) :
+          (focusForm==="abundant" || focusForm==="king") ? false : (Math.floor(i/6) % 2 === 1)
+        );
+        const crop = isMix ? mixSet[(i + zi) % mixSet.length]
+          : (goal==="dual" && focusForm==="harvest" ? fastCrop : mainCrop);
+        const role = isMix ? "补货 · 混种" : (goal==="king" ? "纯种补苗区" : (focusForm==="harvest" ? "快收补货区" : "补货 · 同植"));
+        const note = isMix ? "混种补货区：多种作物相邻，每日浇水刷奇异素材，优先满足「奇异多一点」。"
+          : (goal==="king" ? "全种「"+CROPS[mainCrop].name+"」：为果王阵快速提供同品种未成熟幼苗，并顺带刷丰硕与奇异素材。"
+          : (focusForm==="harvest" ? "种 1 天熟「"+CROPS[crop].name+"」：当天成熟当天收播，按 3×2 浇水最快轮转。"
+          : "同植补货区：同品种连片，每日浇水刷丰硕素材，优先满足「丰硕多一点」。"));
+        put(k,crop,"seedling",role,note);
+      });
+      zInfo.activeKings = zoneActive;
+    }
+    zoneMeta.push(zInfo);
+  });
+
+  // 直接返回 Map，并把统计指标挂在 Map 上，兼容 plan.get(k) 与 plan.kingSlots 两种用法
+  const extra2 = Math.max(0, activeKings - bands.bandCount);
+  plan.kingSlots = kingSlots;
+  plan.activeKings = activeKings;
+  plan.bandCount = bands.bandCount;
+  plan.bands = bands.bands;
+  plan.judgeTotal = bands.judgeTotal + extra2 * 2;
+  plan.usedAb = bands.usedAb + extra2;
+  plan.usedMu = bands.usedMu + extra2;
+  plan.abundantCells = abundantCells;
+  plan.mutantCells = mutantCells;
+  plan.seedlingCells = seedlingCells;
+  plan.zoneMeta = zoneMeta;
+  return plan;
+}
+
+/* ---------- 状态 ---------- */
+const STAGES = [
+  {v:1, label:"第 1 期（第 1 次收获）"},
+  {v:2, label:"第 2 期（第 2 次收获）"},
+  {v:3, label:"第 3 期（第 3 次收获）"}
+];
+const STATUSES = [
+  {v:"seed",   label:"刚播种 / 待发芽"},
+  {v:"growing",label:"生长中"},
+  {v:"mature", label:"已成熟待收"},
+  {v:"harvested",label:"已采收待补种"},
+  {v:"dry",    label:"缺水需浇水"},
+  {v:"pest",   label:"有虫害需除虫"}
+];
+const FORM_LABEL = {abundant:"丰硕多一点", mutant:"奇异多一点", king:"果王多一点", harvest:"收成快一点"};
+const state = {
+  layoutId:"flat", goalId:"dual", mainCrop:"rice",
+  focusForm:"abundant",
+  vstock:[{crop:"rice",mutant:1,abundant:2}],
+  entries:[{crop:"rice",seed:10,seedling:8,grown:12,stage:1,status:"growing"}],
+  stockTab:"vstock",
+  lastCalc:"",
+  showTint:true, showWater:false, showCoords:false,
+  selected:null, focusZone:-1, verifyOpen:false,
+  /* 工作台与「下一天」流程 */
+  pane:"board", day:1, marks:[], markMode:"none", kingPick:[], dayLog:[], markWarn:"",
+  kingStock:{}, matrixCrops:[], lastChange:""
+};
+const layoutById = id => LAYOUTS.find(l=>l.id===id);
+const goalById = id => GOALS.find(g=>g.id===id);
+
+/* ---------- 渲染 ---------- */
+function renderOptions(){
+  const ll=document.getElementById("layoutList");
+  ll.innerHTML = LAYOUTS.map(l=>`
+    <button type="button" class="opt ${l.id===state.layoutId?"active":""}" data-layout="${l.id}">
+      <div class="opt-head"><span class="opt-name">${l.name}</span><span class="opt-tag">${l.tag}</span></div>
+      <div class="opt-desc">${l.desc}</div>
+    </button>`).join("");
+  const gl=document.getElementById("goalList");
+  gl.innerHTML = GOALS.map(g=>`
+    <button type="button" class="opt ${g.id===state.goalId?"active":""}" data-goal="${g.id}">
+      <div class="opt-head"><span class="opt-name">${g.name}</span><span class="opt-tag">${g.tag}</span></div>
+      <div class="opt-desc">${g.desc}</div>
+    </button>`).join("");
+  const optHtml = ALL_CROPS.map(c=>`<option value="${c}" ${c===state.mainCrop?"selected":""}>${CROPS[c].name}（${CROPS[c].days} 天熟 · ${CROPS[c].days===1?1:3} 收）</option>`).join("");
+  const fc=document.getElementById("focusCrop");
+  if(fc.innerHTML!==optHtml) fc.innerHTML=optHtml;
+  fc.value=state.mainCrop;
+  document.querySelectorAll("[data-focusform]").forEach(b=>b.classList.toggle("active", b.dataset.focusform===state.focusForm));
+  renderVstockList();
+  renderEntryList();
+  setStockTab(state.stockTab);
+}
+
+function setStockTab(tab){
+  state.stockTab=tab;
+  document.querySelectorAll("[data-stocktab]").forEach(b=>b.classList.toggle("active", b.dataset.stocktab===tab));
+  document.getElementById("pane-vstock").hidden = tab!=="vstock";
+  document.getElementById("pane-entry").hidden = tab!=="entry";
+  document.getElementById("vstockCount").textContent = state.vstock.length;
+  document.getElementById("entryCount").textContent = state.entries.length;
+}
+
+function renderVstockList(){
+  const box=document.getElementById("vstockList");
+  box.innerHTML = state.vstock.map((e,i)=>`
+    <div class="entry">
+      <div class="entry-head">
+        <select data-vs="${i}" data-field="crop">${ALL_CROPS.map(c=>`<option value="${c}" ${e.crop===c?"selected":""}>${CROPS[c].name}</option>`).join("")}</select>
+        ${state.vstock.length>1?`<button type="button" class="entry-del" data-vs-del="${i}">删除</button>`:""}
+      </div>
+      <div class="entry-grid" style="grid-template-columns:1fr 1fr">
+        <div class="mini"><label>现有奇异株数</label><input type="number" min="0" max="99" data-vs="${i}" data-field="mutant" value="${e.mutant}"></div>
+        <div class="mini"><label>现有丰硕株数</label><input type="number" min="0" max="99" data-vs="${i}" data-field="abundant" value="${e.abundant}"></div>
+      </div>
+    </div>`).join("");
+}
+
+function renderEntryList(){
+  const box=document.getElementById("entryList");
+  box.innerHTML = state.entries.map((e,i)=>`
+    <div class="entry">
+      <div class="entry-head">
+        <select data-entry="${i}" data-field="crop">${ALL_CROPS.map(c=>`<option value="${c}" ${e.crop===c?"selected":""}>${CROPS[c].name}（${CROPS[c].days} 天熟 · ${CROPS[c].days===1?1:3} 收）</option>`).join("")}</select>
+        ${state.entries.length>1?`<button type="button" class="entry-del" data-entry-del="${i}">删除</button>`:""}
+      </div>
+      <div class="entry-grid">
+        <div class="mini"><label>种子数</label><input type="number" min="0" max="999" data-entry="${i}" data-field="seed" value="${e.seed}"></div>
+        <div class="mini"><label>幼苗数</label><input type="number" min="0" max="999" data-entry="${i}" data-field="seedling" value="${e.seedling}"></div>
+        <div class="mini"><label>成株数</label><input type="number" min="0" max="999" data-entry="${i}" data-field="grown" value="${e.grown}"></div>
+      </div>
+      <div class="entry-row2">
+        <div><label>当前第几期</label><select data-entry="${i}" data-field="stage">${STAGES.map(s=>`<option value="${s.v}" ${e.stage===s.v?"selected":""} ${CROPS[e.crop].days===1&&s.v>1?"disabled":""}>${s.label}</option>`).join("")}</select></div>
+        <div><label>当前状态</label><select data-entry="${i}" data-field="status">${STATUSES.map(s=>`<option value="${s.v}" ${e.status===s.v?"selected":""}>${s.label}</option>`).join("")}</select></div>
+      </div>
+    </div>`).join("");
+}
+
+function calcSupport(plan){
+  const need={},seed={},seedling={},grown={};
+  ALL_CROPS.forEach(c=>{need[c]=0;seed[c]=0;seedling[c]=0;grown[c]=0;});
+  plan.forEach(p=>{ if(p.form==="seedling") need[p.crop]++; });
+  state.entries.forEach(e=>{ seed[e.crop]+=e.seed; seedling[e.crop]+=e.seedling; grown[e.crop]+=e.grown; });
+  let ready=0, short=0, totalNeed=0, sumSeed=0, sumSeedling=0, sumGrown=0;
+  ALL_CROPS.forEach(c=>{
+    totalNeed += need[c];
+    const have = seed[c]+seedling[c]+grown[c];
+    ready += Math.min(need[c], have);
+    short += Math.max(0, need[c]-have);
+    sumSeed += seed[c]; sumSeedling += seedling[c]; sumGrown += grown[c];
+  });
+  return {need,seed,seedling,grown,ready,short,totalNeed,sumSeed,sumSeedling,sumGrown};
+}
+
+function renderSummary(layout, plan, verify){
+  const st = currentStock();
+  const pair = stockPairable(st);
+  const left = st.mutant + st.abundant - plan.usedAb - plan.usedMu;
+  const byCrop = ALL_CROPS.filter(c=>st.byCrop[c].mutant||st.byCrop[c].abundant)
+    .map(c=>CROPS[c].name+"("+st.byCrop[c].mutant+"奇/"+st.byCrop[c].abundant+"丰)").join(" · ") || "未填变异株";
+  const sup = calcSupport(plan);
+  const el=document.getElementById("summary");
+  el.innerHTML = `
+    <div class="wb-kpi ok"><div class="k">稻草人全覆盖</div><div class="v">${verify.total}/90</div><div class="sub">${layout.zones.length} 个稻草人 · 每区 ≤30 连通格 ${verify.ok?"· ✅":"· ⚠"}</div></div>
+    <div class="wb-kpi purple"><div class="k">本轮变异株落地</div><div class="v">${plan.usedAb} 丰 + ${plan.usedMu} 奇</div><div class="sub">每轮 ${plan.judgeTotal} 次判定 · 库存：${byCrop}</div></div>
+    <div class="wb-kpi gold"><div class="k">本布局融合阵位</div><div class="v">${plan.kingSlots} 组</div><div class="sub">高概率带 ${plan.bandCount} 条 + 2×2 阵 ${plan.activeKings-plan.bandCount} 组 · 空置 ${plan.kingSlots-plan.activeKings}</div></div>
+    <div class="wb-kpi king"><div class="k">同品种可配对</div><div class="v">${pair} 组</div><div class="sub">${left>0?"另有 "+left+" 株未落地，留背包":"库存变异株全部落地"} · 果王只认同品种</div></div>
+    <div class="wb-kpi ok"><div class="k">可立即落地 / 缺口</div><div class="v">${sup.ready} / 缺 ${sup.short}</div><div class="sub">种子 ${sup.sumSeed} + 幼苗 ${sup.sumSeedling} + 成株 ${sup.sumGrown} · 需新播 ${sup.totalNeed} 格</div></div>
+    <div class="wb-kpi gold"><div class="k">累计收获果王</div><div class="v">${Object.values(state.kingStock).reduce((a,b)=>a+b,0)} 个</div><div class="sub">${ALL_CROPS.filter(c=>state.kingStock[c]).map(c=>CROPS[c].name+" "+state.kingStock[c]).join(" · ")||"点「推进到下一天」标记 4 格果王"}</div></div>`;
+}
+
+function statusAction(e, need, seed, seedling, grown){
+  const acted = [];
+  if(e.status==="pest") acted.push("先捕虫网除虫再补水");
+  if(e.status==="dry") acted.push("先浇水（一次 3×2=6 格）");
+  if(e.status==="mature") acted.push("先收获，再按方案补种");
+  if(e.status==="harvested") acted.push("按方案补种幼苗");
+  const total = seed+seedling+grown;
+  if(need>total) acted.push("还差 "+(need-total)+" 株，去格连商店补种");
+  else if(seed+seedling<need) acted.push("种子/幼苗够用，直接播种");
+  return acted.length ? acted.join("；") : "库存已覆盖方案需求，按图播种即可";
+}
+
+function renderStockTable(plan){
+  const sup = calcSupport(plan);
+  const rows = state.entries.map(e=>{
+    const c=CROPS[e.crop];
+    const st=STATUSES.find(s=>s.v===e.status);
+    const stage = c.days===1 ? "1 天熟 · 1 收" : "第 "+e.stage+"/3 期 · 余 "+(3-e.stage)+" 次";
+    const cls = e.status==="pest"||e.status==="dry" ? "bad" : (e.status==="mature" ? "ok" : (sup.need[e.crop]>sup.seed[e.crop]+sup.seedling[e.crop]+sup.grown[e.crop] ? "warn" : "ok"));
+    return `<tr>
+      <td><b>${c.name}</b></td><td>${sup.seed[e.crop]}</td><td>${sup.seedling[e.crop]}</td><td>${sup.grown[e.crop]}</td>
+      <td>${stage}</td><td><span class="tag-pill ${cls}">${st?st.label:e.status}</span></td>
+      <td>需 ${sup.need[e.crop]} 株${sup.need[e.crop]>sup.seed[e.crop]+sup.seedling[e.crop]+sup.grown[e.crop]?" <span class='tag-pill warn'>缺 "+(sup.need[e.crop]-sup.seed[e.crop]-sup.seedling[e.crop]-sup.grown[e.crop])+"</span>":""}</td>
+      <td>${statusAction(e,sup.need[e.crop],sup.seed[e.crop],sup.seedling[e.crop],sup.grown[e.crop])}</td>
+    </tr>`;
+  }).join("");
+  document.getElementById("stockTableBody").innerHTML =
+    `<div class="note" style="margin:0 0 8px">初始为示例数值，请按游戏内实际情况修改；「期数」对应可收获次数（1 天熟 1 收，2 天熟 3 收）。方案共需新播 <b>${sup.totalNeed}</b> 格，按作物统计缺口。</div>
+     <table><thead><tr><th>作物</th><th>种子</th><th>幼苗</th><th>成株</th><th>当前期数</th><th>当前状态</th><th>方案需求</th><th>本轮动作</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderRecalcMsg(plan){
+  const el=document.getElementById("recalcMsg");
+  if(!state.lastCalc){ el.textContent=""; return; }
+  const sup=calcSupport(plan);
+  el.innerHTML = `✅ ${state.lastCalc} 已重算 · ${CROPS[state.mainCrop].name}优先（${FORM_LABEL[state.focusForm]}）｜可落地 ${sup.ready}/${sup.totalNeed} 格，缺 ${sup.short} 格`;
+}
+
+const SCARE_SVG = `<svg viewBox="0 0 32 36" aria-label="守耕稻草人">
+  <path d="M16 2 L30 9 L16 16 L2 9 Z" fill="#D9B36B" stroke="#96733A" stroke-width="1.2"/>
+  <path d="M8 10 Q16 7 24 10 L23 14 Q16 12 9 14 Z" fill="#B78B47"/>
+  <circle cx="16" cy="17" r="5.2" fill="#F3DCAC" stroke="#96733A" stroke-width="1"/>
+  <circle cx="14.2" cy="16.5" r=".9" fill="#5C4428"/><circle cx="17.8" cy="16.5" r=".9" fill="#5C4428"/>
+  <path d="M14.5 19 Q16 20.3 17.5 19" fill="none" stroke="#5C4428" stroke-width="1"/>
+  <path d="M16 22 L16 33 M9 25 L23 25" stroke="#8D6B3B" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M11 33 L16 27 L21 33 Z" fill="#6B9A66" stroke="#3F7049" stroke-width="1"/>
+</svg>`;
+
+function renderGrid(layout, plan){
+  const fieldKeys = new Set();
+  layout.zones.forEach(z=>z.cells.forEach(c=>fieldKeys.add(c)));
+  let maxX=0,maxY=0;
+  fieldKeys.forEach(k=>{const [x,y]=parse(k);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);});
+  layout.zones.forEach(z=>{maxX=Math.max(maxX,z.scare.x);maxY=Math.max(maxY,z.scare.y);});
+  const scareMap = new Map();
+  layout.zones.forEach((z,i)=>scareMap.set(key(z.scare.x,z.scare.y),i));
+  const zoneOf = new Map();
+  layout.zones.forEach((z,i)=>z.cells.forEach(c=>zoneOf.set(c,i)));
+
+  const grid=document.getElementById("grid");
+  grid.style.gridTemplateColumns = `repeat(${maxX+1}, var(--cell))`;
+  let html="";
+  for(let y=0;y<=maxY;y++){
+    for(let x=0;x<=maxX;x++){
+      const k=key(x,y);
+      const sci=scareMap.get(k);
+      if(sci!==undefined){
+        html+=`<div class="cell scare-cell scarecrow ${state.focusZone===sci?"active":""}" data-scare="${sci}" title="守耕稻草人 ${sci+1}｜${layout.zones[sci].name}：看守 ${layout.zones[sci].cells.size} 格"><span class="sc-num">${sci+1}</span>${SCARE_SVG}</div>`;
+        continue;
+      }
+      if(!fieldKeys.has(k)){
+        html+=`<div class="cell road"></div>`;
+        continue;
+      }
+      const p=plan.get(k), zi=zoneOf.get(k);
+      const tint = state.showTint ? `zone-tint-${zi%6}` : "";
+      const focus = state.focusZone===zi ? "zone-focus" : "";
+      const selected = state.selected===k ? "selected" : "";
+      const formText = {seedling:"苗",abundant:"丰",mutant:"奇",king:"王",fallow:"待"}[p.form];
+      const water = state.showWater ? `<span class="water-dot"></span>` : "";
+      const corner = state.showCoords ? `<span class="corner">${x},${y}</span>` : "";
+      const title = `${layout.zones[zi].name} (${x},${y})｜${CROPS[p.crop].name}｜${p.role}`;
+      html+=`<div class="cell field form-${p.form} ${tint} ${focus} ${selected}" data-cell="${k}" title="${title}"><span class="crop-tag">${CROPS[p.crop].tag}</span><span class="form">${formText}</span>${corner}${water}</div>`;
+    }
+  }
+  grid.innerHTML=html;
+  document.getElementById("boardTitle").textContent = layout.name + " · " + goalById(state.goalId).name;
+  document.getElementById("boardSub").textContent = layout.desc;
+  document.getElementById("boardBadge").innerHTML = `<span style="color:var(--green);font-weight:700">✅ ${layout.zones.length} 个稻草人 · 90/90 全覆盖</span>`;
+}
+
+function renderDetail(layout, plan){
+  const body=document.getElementById("detailBody");
+  const note=document.getElementById("detailNote");
+  const k=state.selected;
+  if(!k || !plan.has(k)){
+    body.innerHTML=`<div class="k">状态</div><div class="v">未选中田格</div><div class="k">操作</div><div class="v">点击任意田格查看种植说明</div>`;
+    note.className="note";
+    note.textContent="点击稻草人图标可单独高亮它看守的连通田区；再点一次取消。";
+    return;
+  }
+  const p=plan.get(k), [x,y]=parse(k);
+  const z=layout.zones[p.zone];
+  const scareNo=p.zone+1;
+  body.innerHTML=`
+    <div class="k">坐标</div><div class="v">(${x}, ${y}) · ${p.zoneName}</div>
+    <div class="k">看守归属</div><div class="v">守耕稻草人 ${scareNo}（本区 ${z.cells.size}/30 格）</div>
+    <div class="k">种植内容</div><div class="v">${CROPS[p.crop].name} · ${{seedling:"普通幼苗",abundant:"丰硕株",mutant:"奇异株",fallow:"空置待料"}[p.form]}</div>
+    <div class="k">功能</div><div class="v">${p.role}${p.kingId?" #"+p.kingId:""}</div>
+    <div class="k">成熟</div><div class="v">${CROPS[p.crop].days} 天熟 · ${CROPS[p.crop].days===1?"1 次收获":"可收获 3 次"}</div>`;
+  note.className = "note" + (p.form==="abundant"||p.form==="mutant" ? " king-note" : "");
+  note.textContent = p.note;
+}
+
+function renderGuide(layout, plan){
+  const goal=goalById(state.goalId);
+  const list=[
+    `<b>稻草人全覆盖：</b>${layout.zones.length} 个守耕稻草人分别看守 ${layout.zones.map(z=>z.cells.size).join(" + ")} = 90 格，各区四向连通且 ≤30 格，区之间留道路不串区。`,
+    `<b>每日必做：</b>浇水一次最多覆盖横向 3×2 共 6 格；浇水顺带施肥，每株一个生长周期只能施一次肥。断水会退化并招虫。`,
+    `<b>优先增产：</b>已按「${CROPS[state.mainCrop].name} · ${FORM_LABEL[state.focusForm]}」重排补货区与核心九宫格${state.focusForm==="mutant"?"（混种补货占比提高到 2/3）":state.focusForm==="abundant"?"（补货区全同植主攻作物）":state.focusForm==="king"?"（单区最多排 8 组 2×2 融合阵）":"（补货区优先 1 天熟快收品种）"}。`
+  ];
+  if(state.goalId==="giant"){
+    list.push(`<b>丰硕逻辑：</b>九宫格及整区全种「${CROPS[state.mainCrop].name}」，同种相邻（含斜向）越密、每日浇水不中断，成熟时越易结出丰硕果实。`);
+    list.push(`<b>风险：</b>同植密集更易生害虫，发现状态不佳用捕虫网除虫并补浇。`);
+  }else if(state.goalId==="mutant"){
+    list.push(`<b>奇异逻辑：</b>4 种 1 天熟作物棋盘交错，保证每格周围 8 格尽量不同种；成熟瞬间判定，没出就正常收获重播。`);
+    list.push(`<b>省时：</b>1 天熟（水稻/辣椒/小麦/大蒜/火龙果）轮转最快，适合冲种植能力 Lv4 / Lv8 的奇异课题。`);
+  }else{
+    list.push(`<b>九宫格双线：</b>丰硕区全种「${CROPS[state.mainCrop].name}」；奇异区混种 ≥3 种、中心放目标品种，两区最好间隔 1 格避免相互干扰。`);
+    list.push(`<b>高概率果王带：</b>中间一排丰/奇交替，上下两排铺未成熟同种幼苗（任取相邻 2×2 都含 1 丰 + 1 奇 + 2 幼苗）；幼苗成熟那一刻逐株判定，需问苗 Lv6 并完成收获 60 作物课题。`);
+  }
+  if(state.goalId==="dual" || state.goalId==="king"){
+    const st=currentStock(), used=plan.usedAb+plan.usedMu, have=st.mutant+st.abundant;
+    list.push(`<b>库存落地：</b>投入 ${plan.usedAb} 丰硕 + ${plan.usedMu} 奇异（${used}/${have} 株，按品种：${stockDetail(st)}），高概率融合带 ${plan.bandCount} 条 + 2×2 阵 ${plan.activeKings-plan.bandCount} 组，每轮共 <b>${plan.judgeTotal} 次</b>幼苗成熟判定${have>used?`；未落地的 ${have-used} 株留在背包`:"，材料全部用上"}；只有同品种才能配果王，变异株别采摘，用铲子整株挖起保存。`);
+  }
+  document.getElementById("guideList").innerHTML = list.map(t=>"<li>"+t+"</li>").join("");
+}
+
+function renderAdvice(layout, plan){
+  const main=CROPS[state.mainCrop].name;
+  const st=currentStock();
+  const lines=[];
+  if(state.goalId==="giant"){
+    lines.push(`本轮把 <b>${layout.zones.length} 个区全部种「${main}」</b>，共 90 株同种连片；其中标「丰硕九宫格核心」的 3×3 是判定最集中的位置。`);
+    lines.push(`每天用洒水桶按 3×2 走一遍（15 次可浇完 90 格），同时施一次肥；出丰硕后整株挖起存背包，用于后续果王合成或交课题。`);
+  }else if(state.goalId==="mutant"){
+    lines.push(`按棋盘混种 1 天熟的「水稻 / 辣椒 / 小麦 / 大蒜 / 火龙果」，<b>不用等 2 天作物</b>，每天成熟、每天判定奇异。`);
+    lines.push(`刷出「${main}」的奇异株时先挖起保留；若奇异与丰硕凑成同品种各 1 株，随时可切回「双线囤积」或「果王冲刺」开 2×2 融合阵。`);
+  }else{
+    if(plan.bands.length){
+      plan.bands.forEach(b=>{
+        const cname=CROPS[b.crop].name;
+        const row=b.seq.map(s=>s==="abundant"?"丰":"奇");
+        lines.push(`<b>高概率融合带 #${b.id}（${cname} · ${b.horizontal?row.join(" ")+" 横排":"竖排 "+row.join(" / ")}）：</b>中间一排移栽 ${b.usedAb} 株丰硕${cname} + ${b.usedMu} 株奇异${cname}，丰/奇交替；上下两排共 ${b.judge} 格全补「${cname}」<b>未成熟普通幼苗</b>。每株幼苗成熟瞬间各触发 1 次判定 → 本带 <b>${b.judge} 次/轮</b>，比只摆 1 组 2×2（1 丰 1 奇、2 次判定）多 ${b.judge-2} 次，且 ${b.usedAb+b.usedMu} 株同品种变异全用上。`);
+      });
+      lines.push(`每天浇水 + 施肥不中断；没出果王就正常收普通作物，用铲子把丰/奇整株挖起，补一批即将成熟的幼苗继续判。不同品种的奇异与丰硕<b>不能互配</b>。`);
+    }
+    const landed={}; ALL_CROPS.forEach(c=>landed[c]={a:0,m:0});
+    plan.forEach(v=>{ if(v.form==="abundant") landed[v.crop].a++; if(v.form==="mutant") landed[v.crop].m++; });
+    const leftovers=ALL_CROPS.filter(c=>st.byCrop[c].abundant>landed[c].a || st.byCrop[c].mutant>landed[c].m)
+      .map(c=>CROPS[c].name+"（奇异 "+(st.byCrop[c].mutant-landed[c].m)+" / 丰硕 "+(st.byCrop[c].abundant-landed[c].a)+"）");
+    if(leftovers.length){
+      const cross = st.mutant>0 && st.abundant>0 && stockPairable(st)===0;
+      lines.push(`未落地变异株：${leftovers.join("、")}${cross?"。<b>注意：现有奇异与丰硕分属不同品种，按规则不能配成果王</b>，需先刷出同品种的另一类":"。同一品种内两类数量差 ≤1 才能全部排进交替带，多出的同类留在背包先刷另一类"}。`);
+    }else if(!plan.bands.length){
+      lines.push(`当前库存奇异 ${st.mutant} / 丰硕 ${st.abundant} <b>无法同品种配对</b>（果王需同品种各 1 株）。本轮先把融合位留空，全力跑「丰硕九宫格 + 奇异九宫格」刷素材。`);
+    }
+    lines.push(`没出变异的普通作物正常收获；已刷到的变异株一律<b>铲起保留</b>，不直接采摘。`);
+  }
+  const sup=calcSupport(plan);
+  const urgent=state.entries.filter(e=>e.status==="pest"||e.status==="dry"||e.status==="mature");
+  if(urgent.length){
+    lines.push(`<b>先处理田间状态：</b>${urgent.map(e=>CROPS[e.crop].name+"（"+(STATUSES.find(s=>s.v===e.status)||{}).label+"）").join("、")}——缺水先浇、有虫先除、已熟先收再按图补种。`);
+  }
+  lines.push(`<b>库存落地：</b>方案共需新播 ${sup.totalNeed} 格；当前种子 ${sup.sumSeed} + 幼苗 ${sup.sumSeedling} + 成株 ${sup.sumGrown}，可直接落地 ${sup.ready} 格，还缺 <b>${sup.short} 格</b>${sup.short>0?"（格连商店种子 2 碎钱/个，补足后再按图播种）":"，库存已够铺满"}。`);
+  document.getElementById("adviceBody").innerHTML = lines.map(t=>"<p>"+t+"</p>").join("");
+}
+
+function renderVerify(layout, verify){
+  if(!state.verifyOpen){document.getElementById("verifyBox").style.display="none";return;}
+  const rows=verify.report.map((r,i)=>`
+    <tr><td><b>${i+1}</b> ${r.name}</td><td>${r.size} 格</td><td>${r.conn===r.size?"✅ 连通":"⚠ 断开 "+r.conn}</td><td>${r.within?"≤30 ✅":"超 30 ⚠"}</td><td>(${r.scare.x},${r.scare.y})</td></tr>`).join("");
+  document.getElementById("verifyBox").innerHTML=`
+    <div class="note ${verify.ok?"":"warn"}" style="margin-top:10px">
+      <b>${verify.ok?"校验通过":"校验异常"}：</b>田格总计 ${verify.total}/90，重复 ${verify.dup}，跨区相邻 ${verify.cross}，稻草人压田 ${verify.scareOnField}；每区四向连通且不超过 30 格，区间由道路隔断。
+      <table class="check-table"><thead><tr><th>稻草人区</th><th>田格</th><th>连通</th><th>上限</th><th>摆放坐标</th></tr></thead><tbody>${rows}</tbody></table>
+    </div>`;
+  document.getElementById("verifyBox").style.display="block";
+}
+
+function currentStock(){
+  const byCrop={};
+  ALL_CROPS.forEach(c=>byCrop[c]={mutant:0,abundant:0});
+  state.vstock.forEach(e=>{
+    if(!byCrop[e.crop]) byCrop[e.crop]={mutant:0,abundant:0};
+    byCrop[e.crop].mutant += e.mutant;
+    byCrop[e.crop].abundant += e.abundant;
+  });
+  let mutant=0,abundant=0;
+  ALL_CROPS.forEach(c=>{mutant+=byCrop[c].mutant;abundant+=byCrop[c].abundant;});
+  return {byCrop, mutant, abundant};
+}
+function stockDetail(st){
+  return ALL_CROPS.filter(c=>st.byCrop[c].mutant||st.byCrop[c].abundant)
+    .map(c=>CROPS[c].name+" 奇"+st.byCrop[c].mutant+"/丰"+st.byCrop[c].abundant).join("，") || "未填变异株";
+}
+function stockPairable(st){
+  return ALL_CROPS.reduce((s,c)=>s+Math.min(st.byCrop[c].mutant,st.byCrop[c].abundant),0);
+}
+
+function refreshCalc(layout, plan, verify){
+  layout = layout || layoutById(state.layoutId);
+  verify = verify || verifyLayout(layout);
+  plan = plan || buildPlan(layout,state.goalId,currentStock(),state.mainCrop,state.focusForm);
+  renderSummary(layout,plan,verify);
+  renderGrid(layout,plan);
+  renderDetail(layout,plan);
+  renderGuide(layout,plan);
+  renderAdvice(layout,plan);
+  renderStockTable(plan);
+  renderVerify(layout,verify);
+  renderRecalcMsg(plan);
+}
+
+/* ---------- 工作台导航 ---------- */
+const PANE_NAMES={board:"今日摆田",nextday:"下一天标记",stock:"库存与调整",setup:"布局与目标",verify:"校验与清单"};
+function setPane(pane){
+  if(!PANE_NAMES[pane]) return;
+  state.pane=pane;
+  document.getElementById("workspace").dataset.activePane=pane;
+  document.getElementById("viewName").textContent=PANE_NAMES[pane];
+  document.querySelectorAll(".nav-item[data-pane]").forEach(b=>b.classList.toggle("active",b.dataset.pane===pane));
+  if(pane==="nextday") renderMarkPanel();
+  if(pane==="stock") renderStockMatrix();
+}
+
+/* ---------- 库存矩阵（手动调整） ---------- */
+function ensureEntry(crop){
+  let e=state.entries.find(x=>x.crop===crop);
+  if(!e){e={crop,seed:0,seedling:0,grown:0,stage:1,status:"seed"};state.entries.push(e);}
+  return e;
+}
+function ensureVstock(crop){
+  let e=state.vstock.find(x=>x.crop===crop);
+  if(!e){e={crop,mutant:0,abundant:0};state.vstock.push(e);}
+  return e;
+}
+function matrixCrops(){
+  const set=new Set([...state.matrixCrops,...state.entries.map(e=>e.crop),...state.vstock.map(e=>e.crop),...ALL_CROPS]);
+  return [...set];
+}
+function stepHtml(kind,crop,field,val){
+  const max=(kind==="e")?999:99;
+  return `<span class="inv-step"><button type="button" data-mstep="${kind}:${crop}:${field}:-1">−</button><input type="number" min="0" max="${max}" value="${val}" data-minput="${kind}:${crop}:${field}"><button type="button" data-mstep="${kind}:${crop}:${field}:1">+</button></span>`;
+}
+function renderStockMatrix(){
+  const rows=matrixCrops().map(c=>{
+    const e=state.entries.find(x=>x.crop===c)||{seed:0,seedling:0,grown:0};
+    const v=state.vstock.find(x=>x.crop===c)||{mutant:0,abundant:0};
+    return `<tr>
+      <td><b>${CROPS[c].name}</b> <span class="wb-sub">${CROPS[c].days} 天熟</span></td>
+      <td class="num">${stepHtml("e",c,"seed",e.seed)}</td>
+      <td class="num">${stepHtml("e",c,"seedling",e.seedling)}</td>
+      <td class="num">${stepHtml("e",c,"grown",e.grown)}</td>
+      <td class="num">${stepHtml("v",c,"mutant",v.mutant)}</td>
+      <td class="num">${stepHtml("v",c,"abundant",v.abundant)}</td>
+      <td class="num">${stepHtml("k",c,"king",state.kingStock[c]||0)}</td>
+    </tr>`;
+  }).join("");
+  document.getElementById("stockMatrix").innerHTML=
+    `<thead><tr><th>作物</th><th>种子</th><th>幼苗</th><th>成株</th><th>奇异株</th><th>丰硕株</th><th>果王</th></tr></thead><tbody>${rows}</tbody>`;
+}
+function applyMatrixChange(kind,crop,field,val){
+  const n=Math.max(0,Math.min(kind==="e"?999:99,isNaN(val)?0:val));
+  if(kind==="e") ensureEntry(crop)[field]=n;
+  else if(kind==="v") ensureVstock(crop)[field]=n;
+  else if(kind==="k") state.kingStock[crop]=n;
+  render();
+}
+
+/* ---------- 下一天结果标记 ---------- */
+function currentPlan(){return buildPlan(layoutById(state.layoutId),state.goalId,currentStock(),state.mainCrop,state.focusForm);}
+function markQuick(crop,type,count){
+  const plan=currentPlan();
+  const used=new Set(); state.marks.forEach(m=>(m.cells||[]).forEach(k=>used.add(k)));
+  const list=[...plan.entries()].filter(([k,p])=>p.crop===crop&&p.form==="seedling"&&!used.has(k))
+    .sort((a,b)=>a[0].localeCompare(b[0]));
+  const take=Math.min(count,list.length);
+  for(let i=0;i<take;i++) state.marks.push({type,crop,cells:[list[i][0]]});
+  renderMarkPanel();
+  return {want:count,got:take};
+}
+function clickMarkCell(k){
+  const plan=currentPlan(), p=plan.get(k), mode=state.markMode;
+  if(!p||mode==="none") return;
+  state.markWarn="";
+  if(mode==="abundant"||mode==="mutant"){
+    const idx=state.marks.findIndex(m=>m.cells&&m.cells[0]===k&&m.type===mode);
+    if(idx>=0) state.marks.splice(idx,1);
+    else{
+      state.marks=state.marks.filter(m=>!(m.cells&&m.cells.includes(k)));
+      state.marks.push({type:mode,crop:p.crop,cells:[k]});
+    }
+  }else if(mode==="king"){
+    const i=state.kingPick.indexOf(k);
+    if(i>=0){state.kingPick.splice(i,1);}
+    else if(state.kingPick.length>=4){state.kingPick=[k];}
+    else{
+      if(state.kingPick.length&&plan.get(state.kingPick[0]).crop!==p.crop){
+        state.markWarn="果王 4 格必须同品种，已从该格重新选择";
+        state.kingPick=[k];
+      }else state.kingPick.push(k);
+      if(state.kingPick.length===4){
+        state.marks.push({type:"king",crop:p.crop,cells:state.kingPick.slice()});
+        state.kingPick=[];
+      }
+    }
+  }
+  renderMarkPanel();
+}
+function renderMarkGrid(layout,plan){
+  const fieldKeys=new Set();layout.zones.forEach(z=>z.cells.forEach(c=>fieldKeys.add(c)));
+  let maxX=0,maxY=0;
+  fieldKeys.forEach(k=>{const [x,y]=parse(k);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);});
+  layout.zones.forEach(z=>{maxX=Math.max(maxX,z.scare.x);maxY=Math.max(maxY,z.scare.y);});
+  const scareMap=new Map();layout.zones.forEach((z,i)=>scareMap.set(key(z.scare.x,z.scare.y),i));
+  const markMap=new Map();state.marks.forEach(m=>(m.cells||[]).forEach(k=>markMap.set(k,m.type)));
+  const grid=document.getElementById("markGrid");
+  grid.dataset.layout=state.layoutId;
+  grid.style.gridTemplateColumns=`repeat(${maxX+1}, var(--cell))`;
+  let html="";
+  for(let y=0;y<=maxY;y++)for(let x=0;x<=maxX;x++){
+    const k=key(x,y),sci=scareMap.get(k);
+    if(sci!==undefined){html+=`<div class="cell scare-cell scarecrow"><span class="sc-num">${sci+1}</span>${SCARE_SVG}</div>`;continue;}
+    if(!fieldKeys.has(k)){html+=`<div class="cell road"></div>`;continue;}
+    const p=plan.get(k);
+    const mk=markMap.get(k);
+    const kp=!mk&&state.kingPick.includes(k);
+    const cls=mk?"mark-"+mk+" has-mark":(kp?"king-picking has-mark":"");
+    const tag=mk==="abundant"?"丰":mk==="mutant"?"奇":mk==="king"?"王":(kp?"王"+(state.kingPick.indexOf(k)+1):"");
+    const formText={seedling:"苗",abundant:"丰",mutant:"奇",king:"王",fallow:"待"}[p.form];
+    html+=`<div class="cell field form-${p.form} mark-cell ${cls}" data-mark-cell="${k}" data-mark-tag="${tag}" title="(${x},${y}) ${CROPS[p.crop].name} · ${p.role}｜点此标记"><span class="crop-tag">${CROPS[p.crop].tag}</span><span class="form">${formText}</span></div>`;
+  }
+  grid.innerHTML=html;
+}
+function syncMarkGrid(plan){
+  const grid=document.getElementById("markGrid");
+  if(grid.dataset.layout!==state.layoutId || !grid.querySelector("[data-mark-cell]")) return false;
+  const markMap=new Map();state.marks.forEach(m=>(m.cells||[]).forEach(k=>markMap.set(k,m.type)));
+  grid.querySelectorAll("[data-mark-cell]").forEach(el=>{
+    const k=el.dataset.markCell,mk=markMap.get(k),kp=!mk&&state.kingPick.includes(k);
+    el.className="cell field form-"+plan.get(k).form+" mark-cell "+(mk?"mark-"+mk+" has-mark":(kp?"king-picking has-mark":""));
+    el.dataset.markTag=mk==="abundant"?"丰":mk==="mutant"?"奇":mk==="king"?"王":(kp?"王"+(state.kingPick.indexOf(k)+1):"");
+  });
+  return true;
+}
+function renderMarkPanel(){
+  const layout=layoutById(state.layoutId),plan=currentPlan();
+  document.getElementById("nextDaySub").textContent="第 "+state.day+" 天 → 第 "+(state.day+1)+" 天";
+  document.getElementById("nextDayNo").textContent=state.day+1;
+  document.getElementById("nextDayHint").innerHTML=
+    `<b>操作流程：</b>先选笔刷点田格（或在右侧按作物快捷标记）→ 标出今天实际结出的<b>丰硕 / 奇异</b>与<b>4 格果王</b> → 点「确认标记」同步库存、天数 +1 并<b>重算第 ${state.day+1} 天新布局</b>。全部按游戏内实况标记，不自动猜测概率结果。`;
+  const fc=document.getElementById("quickCrop");
+  const opts=ALL_CROPS.map(c=>`<option value="${c}" ${c===state.mainCrop?"selected":""}>${CROPS[c].name}</option>`).join("");
+  if(fc.innerHTML!==opts) fc.innerHTML=opts;
+  if(!syncMarkGrid(plan)) renderMarkGrid(layout,plan);
+  const ab=state.marks.filter(m=>m.type==="abundant").length;
+  const mu=state.marks.filter(m=>m.type==="mutant").length;
+  const kg=state.marks.filter(m=>m.type==="king").length;
+  document.getElementById("markSummary").textContent=`丰 ${ab} · 奇 ${mu} · 果王 ${kg}`;
+  document.getElementById("markList").innerHTML=state.marks.length
+    ? state.marks.map((m,i)=>{
+        const label=m.type==="abundant"?"丰硕":m.type==="mutant"?"奇异":"果王（4 格）";
+        const cls=m.type==="abundant"?"gold":m.type==="mutant"?"purple":"ok";
+        return `<div class="mark-entry"><span class="wb-badge ${cls}">${label}</span><b>${CROPS[m.crop].name}</b><span class="wb-sub">${(m.cells||[]).join(" ")}</span><button type="button" class="m-del" data-mark-del="${i}">×</button></div>`;
+      }).join("")
+    : `<div class="wb-sub">暂无标记。选笔刷点田格，或用上方快捷标记。</div>`;
+  document.getElementById("kingPickStatus").textContent=state.markWarn || (state.kingPick.length?`已选 ${state.kingPick.length}/4 · ${state.kingPick.map(k=>CROPS[plan.get(k).crop].name).join(" / ")}`:"未选择");
+  document.getElementById("kingPickBox").innerHTML=state.kingPick.map(k=>`<span class="diff-pill gold">${k} ${CROPS[plan.get(k).crop].name}</span>`).join("") || `<span class="wb-sub">选「标果王」笔刷后连点 4 个同品种田格</span>`;
+  const pv=document.getElementById("commitPreview");
+  if(ab+mu+kg){
+    pv.style.display="block";
+    pv.innerHTML=`<b>确认后同步：</b>丰硕 +${ab}、奇异 +${mu} 计入对应品种库存；收获果王 ${kg} 个（每个消耗同品种 1 丰 + 1 奇，不足按实际扣）；天数 +1 并自动重算第 ${state.day+1} 天摆放图。`;
+  }else pv.style.display="none";
+  document.getElementById("dayLogTable").innerHTML=state.dayLog.length
+    ? `<thead><tr><th>推进</th><th>丰硕</th><th>奇异</th><th>果王</th><th>时间</th></tr></thead><tbody>`+
+      state.dayLog.map(r=>`<tr><td>第 ${r.from} → ${r.to} 天</td><td>+${r.ab}</td><td>+${r.mu}</td><td>+${r.kings}</td><td>${r.time}</td></tr>`).join("")+`</tbody>`
+    : `<tbody><tr><td class="wb-sub">暂无推进记录</td></tr></tbody>`;
+  document.querySelectorAll("[data-markmode]").forEach(b=>b.classList.toggle("active",b.dataset.markmode===state.markMode));
+}
+function commitNextDay(){
+  const ab={},mu={},kg={};
+  state.marks.forEach(m=>{
+    if(m.type==="abundant") ab[m.crop]=(ab[m.crop]||0)+1;
+    else if(m.type==="mutant") mu[m.crop]=(mu[m.crop]||0)+1;
+    else if(m.type==="king") kg[m.crop]=(kg[m.crop]||0)+1;
+  });
+  let totAb=0,totMu=0,totKg=0;
+  new Set([...Object.keys(ab),...Object.keys(mu),...Object.keys(kg)]).forEach(c=>{
+    const v=ensureVstock(c),e=ensureEntry(c);
+    const a=ab[c]||0,m=mu[c]||0,k=kg[c]||0;
+    v.abundant+=a; v.mutant+=m;
+    e.grown+=a+m; e.seedling=Math.max(0,e.seedling-(a+m));
+    totAb+=a; totMu+=m;
+    if(k){
+      const cost=Math.min(k,v.abundant,v.mutant);
+      v.abundant-=cost; v.mutant-=cost;
+      e.seedling=Math.max(0,e.seedling-cost*2);
+      state.kingStock[c]=(state.kingStock[c]||0)+k;
+      totKg+=k;
+    }
+  });
+  const from=state.day;state.day++;
+  const n=new Date(),time=[n.getHours(),n.getMinutes(),n.getSeconds()].map(x=>String(x).padStart(2,"0")).join(":");
+  state.dayLog.unshift({from,to:state.day,ab:totAb,mu:totMu,kings:totKg,time});
+  state.lastCalc=time;
+  state.lastChange=`第 ${from} → ${state.day} 天：丰硕 +${totAb}、奇异 +${totMu}、果王 +${totKg}；库存已同步，下面是重算后的新布局`;
+  state.marks=[];state.kingPick=[];state.markMode="none";state.markWarn="";
+  render();
+  setPane("board");
+}
+
+function render(){
+  const layout=layoutById(state.layoutId);
+  const verify=verifyLayout(layout);
+  const plan=buildPlan(layout,state.goalId,currentStock(),state.mainCrop,state.focusForm);
+  renderOptions();
+  refreshCalc(layout,plan,verify);
+  renderStockMatrix();
+  renderMarkPanel();
+  document.getElementById("dayBadge").textContent="第 "+state.day+" 天";
+  document.getElementById("boardDaySub").textContent="第 "+state.day+" 天 · 按当前库存生成";
+  const chg=document.getElementById("dayChangeBox");
+  if(state.lastChange){chg.style.display="block";chg.textContent=state.lastChange;}
+  else chg.style.display="none";
+  setPane(state.pane);
+}
+
+/* ---------- 清单导出 ---------- */
+function makeList(){
+  const layout=layoutById(state.layoutId);
+  const plan=buildPlan(layout,state.goalId,currentStock(),state.mainCrop,state.focusForm);
+  const sup=calcSupport(plan);
+  const lines=["【星布谷地 · "+layout.name+" / "+goalById(state.goalId).name+"】",
+    "变异株库存："+stockDetail(currentStock())+" | 优先增产 "+CROPS[state.mainCrop].name+"（"+FORM_LABEL[state.focusForm]+"）",
+    "可立即落地 "+sup.ready+"/90 · 缺 "+sup.short+" 格；盘点："+state.entries.map(e=>CROPS[e.crop].name+" 种"+e.seed+"/苗"+e.seedling+"/株"+e.grown+" 第"+e.stage+"期·"+(STATUSES.find(s=>s.v===e.status)||{}).label).join("；"), ""];
+  layout.zones.forEach((z,zi)=>{
+    lines.push("■ "+z.name+"（守耕稻草人 "+(zi+1)+"，"+z.cells.size+"/30 格，摆放于 ("+z.scare.x+","+z.scare.y+")）");
+    const groups={};
+    z.cells.forEach(k=>{
+      const p=plan.get(k);
+      const label=p.form==="abundant"?"丰硕"+CROPS[p.crop].name:p.form==="mutant"?"奇异"+CROPS[p.crop].name:p.form==="fallow"?"待补料":CROPS[p.crop].name+"幼苗";
+      const role = p.kingId ? "果王阵 #"+p.kingId : p.role;
+      const g=role+"｜"+label;
+      (groups[g]=groups[g]||[]).push(k);
+    });
+    Object.keys(groups).forEach(g=>lines.push("  "+g+" ×"+groups[g].length+"："+groups[g].join(" ")));
+    lines.push("");
+  });
+  lines.push("提示：奇异与丰硕须同品种；高概率融合带为中间排丰/奇交替、上下两排铺未成熟同种幼苗，每日浇水施肥不中断；未落地材料按 2×2 阵补位。");
+  return lines.join("\n");
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener("click",e=>{
+  /* 工作台导航与「下一天」流程 */
+  const nav=e.target.closest(".nav-item[data-pane]");
+  if(nav){setPane(nav.dataset.pane);return;}
+  if(e.target.closest("#navToggle")){
+    document.body.classList.toggle("nav-collapsed");
+    document.getElementById("navToggle").textContent=document.body.classList.contains("nav-collapsed")?"⇥":"⇤";
+    return;
+  }
+  if(e.target.closest("#btnNextDayTop")){setPane("nextday");return;}
+  if(e.target.closest("#btnRecalcTop")){
+    const n=new Date();state.lastCalc=[n.getHours(),n.getMinutes(),n.getSeconds()].map(v=>String(v).padStart(2,"0")).join(":");
+    render();return;
+  }
+  const mb=e.target.closest("[data-markmode]");
+  if(mb){state.markMode=mb.dataset.markmode;state.markWarn="";renderMarkPanel();return;}
+  const mc=e.target.closest("[data-mark-cell]");
+  if(mc){clickMarkCell(mc.dataset.markCell);return;}
+  const md=e.target.closest("[data-mark-del]");
+  if(md){state.marks.splice(Number(md.dataset.markDel),1);renderMarkPanel();return;}
+  if(e.target.closest("#btnMarkAbundant")||e.target.closest("#btnMarkMutant")){
+    const isAb=!!e.target.closest("#btnMarkAbundant");
+    const crop=document.getElementById("quickCrop").value;
+    const cnt=Math.max(1,Math.min(30,parseInt(document.getElementById("quickCount").value,10)||1));
+    const r=markQuick(crop,isAb?"abundant":"mutant",cnt);
+    if(r.got<r.want) state.markWarn=`该品种可用普通幼苗格仅 ${r.got} 个，已全部标记`;
+    renderMarkPanel();return;
+  }
+  if(e.target.closest("#btnClearMarks")){
+    state.marks=[];state.kingPick=[];state.markWarn="";renderMarkPanel();return;
+  }
+  if(e.target.closest("#btnCommitDay")){commitNextDay();return;}
+  if(e.target.closest("#btnAddMatrixCrop")){
+    const used=new Set(matrixCrops());
+    const pick=ALL_CROPS.find(c=>!used.has(c));
+    if(pick){state.matrixCrops.push(pick);renderStockMatrix();}
+    return;
+  }
+  const ms=e.target.closest("[data-mstep]");
+  if(ms){
+    const [kind,crop,field,d]=ms.dataset.mstep.split(":");
+    const cur=kind==="e"?(state.entries.find(x=>x.crop===crop)||{})[field]||0
+            :kind==="v"?(state.vstock.find(x=>x.crop===crop)||{})[field]||0
+            :state.kingStock[crop]||0;
+    applyMatrixChange(kind,crop,field,cur+Number(d));return;
+  }
+  const st=e.target.closest("[data-stocktab]");
+  if(st){setStockTab(st.dataset.stocktab);return;}
+  if(e.target.closest("#btnRules")){
+    const box=document.getElementById("rulesBox");
+    box.classList.toggle("open");
+    document.getElementById("btnRules").textContent=box.classList.contains("open")?"规则说明 ▴":"规则说明 ▾";
+    return;
+  }
+  const lo=e.target.closest("[data-layout]");
+  if(lo){state.layoutId=lo.dataset.layout;state.selected=null;state.focusZone=-1;render();return;}
+  const go=e.target.closest("[data-goal]");
+  if(go){state.goalId=go.dataset.goal;render();return;}
+  const vd=e.target.closest("[data-vs-del]");
+  if(vd){
+    if(state.vstock.length>1){state.vstock.splice(Number(vd.dataset.vsDel),1);render();}
+    return;
+  }
+  if(e.target.closest("#btnAddVstock")){
+    const used=new Set(state.vstock.map(x=>x.crop));
+    const pick=ALL_CROPS.find(c=>!used.has(c)) || "rice";
+    state.vstock.push({crop:pick,mutant:0,abundant:0});
+    render();return;
+  }
+  const ff=e.target.closest("[data-focusform]");
+  if(ff){state.focusForm=ff.dataset.focusform;render();return;}
+  const ed=e.target.closest("[data-entry-del]");
+  if(ed){
+    if(state.entries.length>1){state.entries.splice(Number(ed.dataset.entryDel),1);render();}
+    return;
+  }
+  if(e.target.closest("#btnAddEntry")){
+    const used=new Set(state.entries.map(x=>x.crop));
+    const pick=ALL_CROPS.find(c=>!used.has(c)) || "rice";
+    state.entries.push({crop:pick,seed:0,seedling:0,grown:0,stage:1,status:"seed"});
+    render();return;
+  }
+  if(e.target.closest("#btnRecalc")){
+    const n=new Date();
+    state.lastCalc=[n.getHours(),n.getMinutes(),n.getSeconds()].map(v=>String(v).padStart(2,"0")).join(":");
+    render();
+    const b=document.getElementById("btnRecalc");
+    b.textContent="✓ 已重算"; setTimeout(()=>b.textContent="↻ 重新计算摆放方案",1200);
+    return;
+  }
+  const sc=e.target.closest("[data-scare]");
+  if(sc){
+    const i=Number(sc.dataset.scare);
+    state.focusZone = state.focusZone===i ? -1 : i;
+    render();return;
+  }
+  const cell=e.target.closest("[data-cell]");
+  if(cell){state.selected=cell.dataset.cell;render();}
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(!t.dataset) return;
+  if(t.dataset.minput!==undefined){
+    const [kind,crop,field]=t.dataset.minput.split(":");
+    const n=parseInt(t.value,10);
+    const v=Math.max(0,Math.min(kind==="e"?999:99,isNaN(n)?0:n));
+    if(kind==="e") ensureEntry(crop)[field]=v;
+    else if(kind==="v") ensureVstock(crop)[field]=v;
+    else if(kind==="k") state.kingStock[crop]=v;
+    refreshCalc();
+    document.getElementById("recalcMsg").textContent="已同步库存";
+    return;
+  }
+  if(t.dataset.vs!==undefined){
+    const f=t.dataset.field, v=state.vstock[Number(t.dataset.vs)];
+    if(!v || (f!=="mutant" && f!=="abundant")) return;
+    const n=parseInt(t.value,10);
+    v[f]=isNaN(n)?0:Math.max(0,Math.min(99,n));
+    refreshCalc();return;
+  }
+  if(t.dataset.entry===undefined) return;
+  const f=t.dataset.field;
+  if(f!=="seed" && f!=="seedling" && f!=="grown") return;
+  const entry=state.entries[Number(t.dataset.entry)];
+  if(!entry) return;
+  const v=parseInt(t.value,10);
+  entry[f]=isNaN(v)?0:Math.max(0,Math.min(999,v));
+  refreshCalc();
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset && t.dataset.vs!==undefined){
+    const f=t.dataset.field, v=state.vstock[Number(t.dataset.vs)];
+    if(v && f==="crop"){ v.crop=t.value; render(); }
+    return;
+  }
+  if(t.dataset && t.dataset.entry!==undefined){
+    const f=t.dataset.field, entry=state.entries[Number(t.dataset.entry)];
+    if(!entry || (f!=="crop" && f!=="stage" && f!=="status")) return;
+    entry[f]=(f==="stage")?Number(t.value):t.value;
+    if(f==="crop" && CROPS[entry.crop].days===1) entry.stage=1;
+    render();return;
+  }
+  if(t.id==="focusCrop"){
+    state.mainCrop=t.value;
+    render();
+  }
+});
+document.getElementById("optZoneTint").addEventListener("change",e=>{state.showTint=e.target.checked;render();});
+document.getElementById("optWaterBlock").addEventListener("change",e=>{state.showWater=e.target.checked;render();});
+document.getElementById("optCoords").addEventListener("change",e=>{state.showCoords=e.target.checked;render();});
+document.getElementById("btnVerify").addEventListener("click",()=>{state.verifyOpen=!state.verifyOpen;render();});
+document.getElementById("btnCopy").addEventListener("click",()=>{
+  const txt=makeList();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>{
+      const b=document.getElementById("btnCopy"); b.textContent="已复制清单 ✓"; setTimeout(()=>b.textContent="复制摆放清单",1600);
+    }).catch(()=>fallbackCopy(txt));
+  }else fallbackCopy(txt);
+});
+function fallbackCopy(txt){
+  const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");const b=document.getElementById("btnCopy");b.textContent="已复制清单 ✓";setTimeout(()=>b.textContent="复制摆放清单",1600);}
+  catch(err){alert("复制失败，请手动选择页面内容");}
+  document.body.removeChild(ta);
+}
+
+/* 启动自检 */
+LAYOUTS.forEach(l=>{const v=verifyLayout(l);if(!v.ok){console.error("布局校验失败",l.name,v);}});
+render();
+})();
+</script>
+</body>
+</html>
