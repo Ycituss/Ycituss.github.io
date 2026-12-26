@@ -51,12 +51,5 @@ window.SITE_CONFIG = {
         { name: "key绑定重置（内网）", url: "http://product.ycitus.cn/admin/unbind-key", desc: "key绑定重置页" },
       ],
     },
-    {
-      group: "公网",
-      items: [
-        { name: "产品管理登录（公网）", url: "https://product.ycitus.top/login", desc: "产品管理登录页" },
-        { name: "key绑定重置（公网）", url: "https://product.ycitus.top/admin/unbind-key", desc: "key绑定重置页" },
-      ],
-    },
   ],
 };
