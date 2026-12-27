@@ -147,9 +147,9 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .ff-blocked{position:absolute;background:#cbd5e1;opacity:.75;z-index:1}
 .flower-tip{position:fixed;z-index:999;pointer-events:none;background:#1e293b;color:#f8fafc;padding:5px 9px;border-radius:6px;font-size:12px;line-height:1.45;box-shadow:0 6px 18px rgba(16,24,40,.25);max-width:300px}
 .cmp-row{display:flex;gap:16px;margin-bottom:6px;font-size:12px;font-weight:700;color:#344054}
+.cmp-row span{flex:0 0 var(--cmp-board-w,336px);max-width:var(--cmp-board-w,336px)}
 .cmp-grid{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
-.cmp-grid.compare .board{--cell:20px;--cell-gap:1px;--board-w:336px}
-.cmp-grid.compare .board .cell .chip{width:20px;height:20px}
+.cmp-grid.compare .board .cell .chip{width:var(--cell);height:var(--cell)}
 .cell.removed-plant{box-shadow:inset 0 0 0 2px #dc2626;background:#fef2f2}
 .cell.removed-plant::before{content:"移";position:absolute;right:-3px;top:-4px;font-size:9px;line-height:1;background:#dc2626;color:#fff;border-radius:3px;padding:1px 2px;z-index:2}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:12px;color:#475467;width:100%;max-width:100%}
@@ -721,9 +721,13 @@ body:not(.workbench) #longModeHint{display:inline}
   <section class="card pane" data-pane="board">
     <h2>16×16 摆放方案 <span class="sub" style="font-weight:400">带圆点的浅灰格 = 留空（既是分组隔离带，也是子代落点）</span></h2>
     <div class="tabs" id="chunkTabs"></div>
-    <div class="row" id="compareBar" style="margin:8px 0;display:none">
+    <div class="row" id="compareBar" style="margin:8px 0;display:none;flex-wrap:nowrap;overflow-x:auto;gap:8px">
       <button class="btn sm" id="compareToggle">切换新旧对比</button>
-      <span class="sub" id="compareHint"></span>
+      <span class="sub" id="compareHint" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px"></span>
+      <span style="flex:1;min-width:8px"></span>
+      <button class="btn sm" id="cmpZoomOut" title="缩小新旧对比图">缩小</button>
+      <button class="btn sm" id="cmpZoomIn" title="放大新旧对比图">放大</button>
+      <button class="btn sm" id="cmpFit" title="按容器宽度自适应新旧对比图">自适应</button>
     </div>
     <div class="tip" style="margin:0 0 10px">照着摆：每个 16×16 网格对应游戏里的一个区块，行号列号一一对应；带圆点的浅灰格<b>必须留空</b>（既是组间隔离带，也是子代落点）。鼠标悬停花朵可看名字与品质。<b>直接点击浅灰空格</b>可登记今天实际杂交出的花朵类型，自动同步到「库存与录入」→「当日新杂交出的花」，并保留当前区块父本记录供导出。角标 <b>新</b> = 已登记的实际杂交产出；<b>苞</b> = 花苞（仍可参与杂交，次日开花）；<b>摘</b> = 今日已摘、当场变花苞、明日开花；<b>退</b> = 已退化为同品种白品质花。每天只浇自己的水，次日结算后新苗占格并计入负载，次日再参与配对。</div>
     <div class="grid-wrap">
@@ -752,7 +756,7 @@ body:not(.workbench) #longModeHint{display:inline}
   <section class="card pane" id="fullFieldCard" data-pane="board">
     <h2>全田地预览 <span class="sub" style="font-weight:400">按区块相对位置拼成的大地图 · 显示本株（亲本）与图上登记的新杂交花</span></h2>
     <div class="sub">这里把已选的所有 16×16 区块按「库存与录入 → 区块相对位置」拼在一起，直观看到整片田的亲本布局与当天实际杂交落点（绿色「新」角标）。点绿色格可修改/清除登记，点区块角标 <b>#N</b> 可跳到对应单块摆放图。</div>
-    <div class="row" style="margin:10px 0">
+    <div class="row" style="margin:10px 0;flex-wrap:nowrap;overflow-x:auto;gap:8px">
       <button class="btn sm" id="fullZoomOut">缩小</button>
       <button class="btn sm" id="fullZoomIn">放大</button>
       <button class="btn sm" id="fullFit">自适应</button>
@@ -1634,6 +1638,9 @@ function openUpstreamModal(){
 }
 function closeUpstreamModal(){ document.getElementById('upstreamMask').style.display='none'; }
 document.getElementById('compareToggle').addEventListener('click',()=>{compareOn=!compareOn;if(currentPlan)renderChunks(currentPlan);});
+document.getElementById('cmpZoomIn').addEventListener('click',()=>{cmpCell=Math.min(32,cmpCellShown+2);if(currentPlan)renderChunks(currentPlan);});
+document.getElementById('cmpZoomOut').addEventListener('click',()=>{cmpCell=Math.max(8,cmpCellShown-2);if(currentPlan)renderChunks(currentPlan);});
+document.getElementById('cmpFit').addEventListener('click',()=>{cmpCell=0;if(currentPlan)renderChunks(currentPlan);});
 document.getElementById('exportUpstream').addEventListener('click',openUpstreamModal);
 document.getElementById('fullZoomIn').addEventListener('click',()=>{fullCell=Math.min(32,fullCellShown+2);renderFullField();});
 document.getElementById('fullZoomOut').addEventListener('click',()=>{fullCell=Math.max(6,fullCellShown-2);renderFullField();});
@@ -3203,7 +3210,7 @@ function renderKPI(plan,p,q){
   document.getElementById('diagnosis').innerHTML=diag.join('<br>');
   document.getElementById('simInfo').textContent=`每次方案模拟 ${plan.reps} 轮，含新花负载与每日上限截断；布局策略：${plan.airy?'疏朗 1+1':'密集 ABBA / 2×2'} · ${plan.profile==='goldFirst'?'金花优先':'均衡配比'} · ${document.getElementById('fillExtra').checked?'补空候选参与评分（自动择优）':'仅按够用即停'}。`;
 }
-let compareOn=true;
+let compareOn=true, cmpCell=0, cmpCellShown=20;
 function renderChunks(plan){
   if(activeChunk>=plan.chunks.length) activeChunk=0;
   document.getElementById('chunkTabs').innerHTML=plan.chunks.map((c,i)=>
@@ -3218,6 +3225,23 @@ function renderChunks(plan){
     return `${FLOWER_BOOK[sp].name}·${cname(sp,cc)}（${DEPTH_NAME[cdepth(sp,cc)]}品质）· 第${r+1}行第${col+1}列${extra||''}`;};
   const hasCompare=plan.mode==='minimal' && plan.oldGrids && plan.oldGrids[activeChunk];
   const showCmp=!!hasCompare && compareOn;
+  const cmpCol=document.getElementById('cmpGrid').parentElement;
+  if(showCmp){
+    const wrap=document.querySelector('.grid-wrap');
+    const availW=Math.min(1100,Math.max(360,(wrap&&wrap.clientWidth||1000)-230));
+    const cell=cmpCell>0?cmpCell:Math.min(24,Math.max(8,Math.floor((availW-16)/32)));
+    cmpCellShown=cell;
+    const bw=16*cell+15+14;
+    cmpCol.style.setProperty('--cell',cell+'px');
+    cmpCol.style.setProperty('--cell-gap','1px');
+    cmpCol.style.setProperty('--board-w',(2*bw+16)+'px');
+    cmpCol.style.setProperty('--cmp-board-w',bw+'px');
+  } else {
+    cmpCol.style.removeProperty('--cell');
+    cmpCol.style.removeProperty('--cell-gap');
+    cmpCol.style.removeProperty('--board-w');
+    cmpCol.style.removeProperty('--cmp-board-w');
+  }
   document.getElementById('compareBar').style.display=hasCompare?'flex':'none';
   document.getElementById('compareHead').style.display=showCmp?'flex':'none';
   document.getElementById('cmpGrid').classList.toggle('compare',showCmp);
@@ -3259,6 +3283,7 @@ function renderChunks(plan){
     }
   }
   board.innerHTML=html;
+  board.querySelectorAll('[data-tip],[data-tip] [title]').forEach(x=>x.removeAttribute('title'));
   if(showCmp){
     let oldHtml='';
     const oldG=plan.oldGrids[activeChunk];
@@ -3275,6 +3300,7 @@ function renderChunks(plan){
       }
     }
     boardOld.innerHTML=oldHtml;
+    boardOld.querySelectorAll('[data-tip],[data-tip] [title]').forEach(x=>x.removeAttribute('title'));
     const cd=plan.chunkDiff?plan.chunkDiff[activeChunk]:{};
     const entries=Object.entries(cd).sort((a,b)=>b[1]-a[1]);
     const pills=entries.map(([tok,n])=>{
@@ -4002,6 +4028,7 @@ function renderFullField(){
     }
   }
   box.innerHTML=html;
+  box.querySelectorAll('[data-tip],[data-tip] [title]').forEach(x=>x.removeAttribute('title'));
   box.querySelectorAll('.ff-cell.new').forEach(el=>el.addEventListener('click',()=>openResultModal(Number(el.dataset.ci),Number(el.dataset.r),Number(el.dataset.c))));
   box.querySelectorAll('.ff-block-tag').forEach(el=>el.addEventListener('click',()=>{
     activeChunk=Number(el.dataset.ci); renderChunks(currentPlan);
