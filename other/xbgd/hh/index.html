@@ -149,6 +149,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .cmp-row{display:flex;gap:16px;margin-bottom:6px;font-size:12px;font-weight:700;color:#344054}
 .cmp-row span{flex:0 0 var(--cmp-board-w,336px);max-width:var(--cmp-board-w,336px)}
 .cmp-grid{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.cmp-grid.compare{flex-wrap:nowrap}
 .cmp-grid.compare .board .cell .chip{width:var(--cell);height:var(--cell)}
 .cell.removed-plant{box-shadow:inset 0 0 0 2px #dc2626;background:#fef2f2}
 .cell.removed-plant::before{content:"移";position:absolute;right:-3px;top:-4px;font-size:9px;line-height:1;background:#dc2626;color:#fff;border-radius:3px;padding:1px 2px;z-index:2}
@@ -729,7 +730,7 @@ body:not(.workbench) #longModeHint{display:inline}
       <button class="btn sm" id="cmpZoomIn" title="放大新旧对比图">放大</button>
       <button class="btn sm" id="cmpFit" title="按容器宽度自适应新旧对比图">自适应</button>
     </div>
-    <div class="tip" style="margin:0 0 10px">照着摆：每个 16×16 网格对应游戏里的一个区块，行号列号一一对应；带圆点的浅灰格<b>必须留空</b>（既是组间隔离带，也是子代落点）。鼠标悬停花朵可看名字与品质。<b>直接点击浅灰空格</b>可登记今天实际杂交出的花朵类型，自动同步到「库存与录入」→「当日新杂交出的花」，并保留当前区块父本记录供导出。角标 <b>新</b> = 已登记的实际杂交产出；<b>苞</b> = 花苞（仍可参与杂交，次日开花）；<b>摘</b> = 今日已摘、当场变花苞、明日开花；<b>退</b> = 已退化为同品种白品质花。每天只浇自己的水，次日结算后新苗占格并计入负载，次日再参与配对。</div>
+    <div class="tip" style="margin:0 0 10px">照着摆：每个 16×16 网格对应游戏里的一个区块，行号列号一一对应；带圆点的浅灰格<b>必须留空</b>（既是组间隔离带，也是子代落点）。鼠标悬停花朵可看名字与品质。<b>直接点击浅灰空格</b>可登记今天实际杂交出的花朵类型，自动同步到「库存与录入」→「当日新杂交出的花」，并保留当前区块父本记录供导出。手动登记的实际杂交花（绿色「新」）是昨日结算产物，不画在摆放图上（需重新摆），请到「全田地预览」查看 / 修改；<b>苞</b> = 花苞（仍可参与杂交，次日开花）；<b>摘</b> = 今日已摘、当场变花苞、明日开花；<b>退</b> = 已退化为同品种白品质花。每天只浇自己的水，次日结算后新苗占格并计入负载，次日再参与配对。</div>
     <div class="grid-wrap">
       <div>
         <div class="cmp-row" id="compareHead" style="display:none"><span>更新前（旧）</span><span>更新后（新） · 橙框新增 / 红框移除</span></div>
@@ -3248,7 +3249,7 @@ function renderChunks(plan){
   boardOld.style.display=showCmp?'grid':'none';
   document.getElementById('compareToggle').textContent=showCmp?'收起旧图对比':'显示新旧对比';
   document.getElementById('compareHint').textContent=showCmp
-    ? '左：更新前 · 右：更新后（橙框=新增/变动，红×=移除）；下方单独列出本区块每种花的增减数量'
+    ? '左：更新前 · 右：更新后（橙框=新增/变动，红×=移除）；下方列出本区块每种花的增减；已登记的实际杂交花见「全田地预览」'
     : '当前为最少改动更新结果，可展开旧图对比';
   let html='';
   for(let r=0;r<16;r++) for(let col=0;col<16;col++){
@@ -3269,13 +3270,8 @@ function renderChunks(plan){
     if(isRem){
       html+=`<div class="cell empty removed" title="第${r+1}行 第${col+1}列 · 本次移除" data-tip="第${r+1}行第${col+1}列 · 本次移除"></div>`;
     } else if(tok==='.'){
-      const cr=crossResults[id];
-      if(cr){
-        const t=`实际杂交产出 ${FLOWER_BOOK[cr.sp].name}${cname(cr.sp,cr.color)} ×${cr.n}（${cr.state==='bud'?'花苞':'花朵'}，已同步当日新花）· 点击修改或清除`;
-        html+=`<div class="cell empty result" data-r="${r}" data-c="${col}" title="第${r+1}行 第${col+1}列 · ${t}" data-tip="${t}">${chip(cr.sp,cr.color)}</div>`;
-      } else {
-        html+=`<div class="cell empty${cls}" data-r="${r}" data-c="${col}" title="第${r+1}行 第${col+1}列 · 留空/落点，点击登记今天实际杂交出的花${cls?'（本次变动）':''}" data-tip="第${r+1}行第${col+1}列 · 留空/落点${cls?'（本次变动）':''}"></div>`;
-      }
+      // 新图只画需要重新摆放的亲本；手动登记的「实际杂交出的花」是昨日结算产物，不画在摆放图上
+      html+=`<div class="cell empty${cls}" data-r="${r}" data-c="${col}" title="第${r+1}行 第${col+1}列 · 留空/落点，点击登记今天实际杂交出的花${cls?'（本次变动）':''}" data-tip="第${r+1}行第${col+1}列 · 留空/落点${cls?'（本次变动）':''}"></div>`;
     } else {
       const extra=`${st.picks?' · 已采摘'+st.picks+'次':''}${stateTxt}${cls.includes('changed')?'（本次变动）':''}`;
       const t=tipOf(tok,r,col,extra);
