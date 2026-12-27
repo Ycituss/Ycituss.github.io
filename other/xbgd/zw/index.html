@@ -306,6 +306,24 @@ body.workbench .rule b{color:#b45309}
 .diff-pill.del{background:var(--wb-red-soft);color:#991b1b}
 .pick-scroll{max-height:210px;overflow:auto;border:1px solid var(--wb-line);border-radius:8px}
 .pick-scroll thead th{position:sticky;top:0;z-index:1}
+.geo-bad{outline:2px solid #e11d48;outline-offset:-2px}
+.score-grid,.mutant-grid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(320px,1fr);gap:16px;align-items:start}
+.kpi-line{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.kpi-mini{flex:1;min-width:110px;border:1px solid var(--wb-line);border-radius:8px;padding:8px 10px;background:#fafbfc}
+.kpi-mini .k{font-size:11px;color:var(--wb-muted)}
+.kpi-mini .v{font-size:17px;font-weight:800;color:#1e293b;margin-top:2px}
+.geo-4x4{display:grid;grid-template-columns:repeat(4,56px);gap:4px;margin:10px 0}
+.geo-4x4 .c{width:56px;height:56px;border-radius:8px;border:1px solid var(--wb-line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;text-align:center;line-height:1.25}
+.geo-4x4 .c.ring{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.geo-4x4 .c.ring.bad{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.geo-4x4 .c.core{background:#f8fafc;color:#334155;border-color:#cbd5e1}
+.geo-4x4 .c.core.mother{background:#fef3c7;color:#92400e}
+.geo-4x4 .c.core.test{background:#f3e8ff;color:#6b21a8}
+.bar-row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px}
+.bar-row .bar-bg{flex:1;height:14px;background:#eef2f6;border-radius:7px;overflow:hidden}
+.bar-row .bar-fill{height:100%;border-radius:7px}
+.bar-row .bar-name{width:96px;color:#475467}
+.bar-row .bar-val{width:48px;text-align:right;font-weight:700}
 .rules-list{display:flex;flex-wrap:wrap;gap:7px}
 .rules-list .rule{background:#f2f4f7;border-color:var(--wb-line);color:#344054}
 .rules-list .rule b{color:#b45309}
@@ -316,7 +334,7 @@ body.workbench .rule b{color:#b45309}
 <body class="workbench">
 <header class="top">
   <div class="top-inner">
-    <h1>星布谷地 · 作物规划摆放方案 <span class="badge">90 格毕业农田 · 稻草人全覆盖</span></h1>
+    <h1>星布谷地 · 果王与焕彩果王规划 <span class="badge">PC live_1.0 静态配置实证 · 17 作物 / 68 变体</span></h1>
     <div class="topbar">
       <span class="day-chip" id="dayBadge">第 1 天</span>
       <span class="view-name" id="viewName">今日摆田</span>
@@ -327,12 +345,10 @@ body.workbench .rule b{color:#b45309}
     </div>
   </div>
   <div class="rules" id="rulesBox">
-    <span class="rule">耕地上限 <b>90 格</b>（露卡树升级解锁）</span>
-    <span class="rule">精准浇水 <b>横向 3 × 纵深 2 = 6 格</b></span>
-    <span class="rule">守耕稻草人 <b>最多看守相连 30 格</b></span>
-    <span class="rule">丰硕 = <b>同种相邻 + 每日浇水</b></span>
-    <span class="rule">奇异 = <b>异种混种 + 每日浇水</b></span>
-    <span class="rule">梦幻果王 = <b>同品种 1 奇异 + 1 丰硕 + 2 幼苗（2×2）</b></span>
+    <span class="rule">耕地上限 <b>90 格</b> · 守耕稻草人 <b>≤30 连通格</b> · 浇水 <b>横向 3×2</b></span>
+    <span class="rule">2×2 硬门槛 <b>ALL_OR_NOTHING</b>：全周期同品种 1 丰 + 1 奇</span>
+    <span class="rule">评分 <b>1000/2000</b> → 果王 <b>4%</b>，提质肥 <b>+100 → 8%</b>（无保底）</span>
+    <span class="rule">焕彩 <b>5 档硬保底</b> 10→20→50→60→100%，围花 <b>searchrange=1</b> 定色</span>
   </div>
 </header>
 
@@ -341,6 +357,9 @@ body.workbench .rule b{color:#b45309}
   <button type="button" class="nav-item active" data-pane="board"><span class="nav-ico">▦</span><span class="nav-txt">今日摆田</span></button>
   <button type="button" class="nav-item" data-pane="nextday"><span class="nav-ico">✎</span><span class="nav-txt">下一天标记</span></button>
   <button type="button" class="nav-item" data-pane="stock"><span class="nav-ico">▤</span><span class="nav-txt">库存与调整</span></button>
+  <div class="nav-group">机制测算</div>
+  <button type="button" class="nav-item" data-pane="score"><span class="nav-ico">◉</span><span class="nav-txt">评分与肥料</span></button>
+  <button type="button" class="nav-item" data-pane="mutant"><span class="nav-ico">✿</span><span class="nav-txt">焕彩与围花</span></button>
   <div class="nav-group">方案设置</div>
   <button type="button" class="nav-item" data-pane="setup"><span class="nav-ico">◫</span><span class="nav-txt">布局与目标</span></button>
   <button type="button" class="nav-item" data-pane="verify"><span class="nav-ico">◈</span><span class="nav-txt">校验与清单</span></button>
@@ -438,7 +457,8 @@ body.workbench .rule b{color:#b45309}
         <h3>果王 4 格选择 <span class="wb-sub" id="kingPickStatus">未选择</span></h3>
         <div class="diff-box" id="kingPickBox"></div>
 
-        <div class="wb-row" style="margin-top:14px">
+        <label class="diff-pill gold" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px"><input type="checkbox" id="chkKingCrystal"> 本次果王含焕彩（命中则保底计数清零）</label>
+        <div class="wb-row" style="margin-top:10px">
           <button type="button" class="wb-btn primary" id="btnCommitDay">✓ 确认标记 · 同步库存并重算第 <span id="nextDayNo">2</span> 天</button>
           <button type="button" class="wb-btn" id="btnClearMarks">清空标记</button>
         </div>
@@ -446,6 +466,7 @@ body.workbench .rule b{color:#b45309}
 
         <h3>历史天数记录</h3>
         <div class="pick-scroll"><table class="wb-table" id="dayLogTable"></table></div>
+        <div class="pick-scroll" id="dayDetailBox" style="margin-top:8px;display:none"></div>
       </div>
     </div>
   </section>
@@ -483,6 +504,73 @@ body.workbench .rule b{color:#b45309}
     <div class="note">变异株别直接采摘：用铲子<b>整株挖起保留</b>，再移栽进融合阵。果王成熟会吸走周围作物，每合成一次都要重新备料。</div>
   </section>
 
+  <!-- ============ 评分与肥料 ============ -->
+  <section class="card wb-pane" data-pane="score">
+    <h2>rankpoint 评分引擎与肥料 <span class="wb-sub">BCropGradeCfg / BCropRankCfg · 普通果王静态表无保底</span></h2>
+    <div class="wb-note info" style="margin:0 0 12px">1 阶段作物（5 种：小麦/水稻/辣椒/大蒜/火龙果）门槛 <b>1000</b>；2 阶段三轮作物（12 种）门槛 <b>2000</b>。满浇水 +1000/阶、生虫未除 −50/阶、精品提质肥全周期 +100（唯一把果王从 4% 翻倍到 8% 的手段）、速生促根肥 +1000（补偿 2 阶段少浇 1 天）。</div>
+    <div class="score-grid">
+      <div>
+        <h3>① 培育操作模拟</h3>
+        <div class="wb-row"><label for="scoreCrop">作物</label><select id="scoreCrop" style="width:220px"></select></div>
+        <div class="rules-list" style="margin-top:10px">
+          <label class="diff-pill"><input type="checkbox" id="scWater"> 每阶段按时浇水</label>
+          <label class="diff-pill del"><input type="checkbox" id="scInsect"> 生虫未除</label>
+          <label class="diff-pill gold"><input type="checkbox" id="scSuperFert"> 精品提质肥 +100</label>
+          <label class="diff-pill add"><input type="checkbox" id="scFastFert"> 速生促根肥 +1000</label>
+        </div>
+        <div class="wb-row" style="margin-top:8px">
+          <label for="scFriendWater">好友帮浇 ×</label><input type="number" id="scFriendWater" min="0" max="3" value="0" style="width:64px">
+          <label for="scFriendInsect">好友帮除虫</label><input type="checkbox" id="scFriendInsect">
+        </div>
+        <div id="scoreResult"></div>
+      </div>
+      <div>
+        <h3>② 评分档位与品质权重</h3>
+        <div class="pick-scroll" id="scoreTable"></div>
+        <h3>③ 配肥与虫害要点</h3>
+        <div class="wb-note" style="margin-top:8px">
+          <b>精品提质肥配方：</b>id=20081，基础产出权重 25%，满足 <b>N ≥ 8 且 K ≥ 2</b> 时额外 +20% 最高优先级（蘑菇/果实/水果食品/花/木供 N，树/灌木/草供 K）。<br>
+          <b>生虫红线：</b>本阶段生虫未除 −50，裸浇水 1 阶 950 / 2 阶 1950 直接跌破门槛、果王 0%；施提质肥后 1050 / 2050 仍能守住档位。<br>
+          <b>好友帮忙：</b>帮浇 +20 / 帮除虫 +10 仅推高稀有（rank2）4%→8%→12%，<b>无法</b>把果王从 4% 推到 8%。
+        </div>
+        <h3>④ 期望与累计命中</h3>
+        <div id="scoreExpect"></div>
+      </div>
+    </div>
+    <h3 style="margin-top:14px">⑤ 施肥方案推荐（随当前摆放方案联动）</h3>
+    <div id="fertPlan"></div>
+  </section>
+
+  <!-- ============ 焕彩与围花 ============ -->
+  <section class="card wb-pane" data-pane="mutant">
+    <h2>焕彩 5 档硬保底与 4×4 围花 <span class="wb-sub">BCropMutantCheckCfg / MutantTemplate · searchrange=1</span></h2>
+    <div class="wb-note info" style="margin:0 0 12px">种植 Lv.13 满级后，每出 1 个普通果王 <b>commonnum +1</b>，命中焕彩后清零：10% → 20% → 50% → 60% → <b>第 5 次 100% 必出</b>（E[X]=3.124 果王/焕彩）。天气与生态表 0 关联，颜色与水晶只由周围 1 格活体植物的色系标签计数决定。</div>
+    <div class="mutant-grid">
+      <div>
+        <h3>① 5 档硬保底计数器</h3>
+        <div class="wb-row">
+          <label for="commonnum">连续普通果王 commonnum</label>
+          <input type="number" id="commonnum" min="0" max="4" value="0" style="width:72px;text-align:center">
+          <button type="button" class="wb-btn sm" id="btnCommonInc">＋ 收 1 个普通果王</button>
+          <button type="button" class="wb-btn sm" id="btnCommonReset">焕彩命中 · 清零</button>
+        </div>
+        <div id="mutantPity"></div>
+        <h3>② 目标变体与 4×4 围花规划</h3>
+        <div class="wb-row">
+          <select id="targetCrop" style="width:150px"></select>
+          <select id="targetVar" style="width:170px"></select>
+        </div>
+        <div id="flowerPlan"></div>
+      </div>
+      <div>
+        <h3>③ 全 17 作物果王 / 焕彩速查</h3>
+        <div class="pick-scroll" id="cropTable"></div>
+        <h3>④ 六色活体植物来源（家具与幼苗 = 0）</h3>
+        <div id="colorSources" class="pick-scroll"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ 布局与目标 ============ -->
   <section class="card wb-pane" data-pane="setup">
     <h2>布局与预期目标 <span class="wb-sub">4 套布局全部通过稻草人全覆盖校验</span></h2>
@@ -506,6 +594,16 @@ body.workbench .rule b{color:#b45309}
         <button type="button" class="pill" data-focusform="harvest">收成快一点</button>
       </div>
     </div>
+    <div class="focus-box" style="margin-top:12px">
+      <label class="label">果王阵型（均通过 2×2 ALL_OR_NOTHING 几何校验）</label>
+      <div class="pill-row" id="unitModeRow">
+        <button type="button" class="pill active" data-unitmode="share3x2">3×2 共享母株阵 · 1 丰+1 奇驱动 4 格（报告推荐）</button>
+        <button type="button" class="pill" data-unitmode="band3x3">3×3 双母株高效带 · 2 丰+1 奇驱动 6 格</button>
+      </div>
+      <div class="toggles" style="margin-top:8px">
+        <label><input type="checkbox" id="optFertilizer" checked> 全程施「精品提质肥」（+100 → 果王率 8%，N≥8 且 K≥2）</label>
+      </div>
+    </div>
     <h3>④ 视图选项</h3>
     <div class="toggles">
       <label><input type="checkbox" id="optZoneTint" checked> 按稻草人看守区着色</label>
@@ -522,16 +620,16 @@ body.workbench .rule b{color:#b45309}
       <button type="button" class="wb-btn sm" id="btnCopy">复制摆放清单</button>
     </div>
     <div id="verifyBox" style="display:none"></div>
-    <h3>规则依据</h3>
+    <h3>规则依据（PC live_1.0 静态配置实证）</h3>
     <div class="rules-list">
-      <span class="rule">耕地上限 <b>90 格</b>（露卡树升级解锁）</span>
-      <span class="rule">精准浇水 <b>横向 3 × 纵深 2 = 6 格</b></span>
-      <span class="rule">守耕稻草人 <b>最多看守相连 30 格</b></span>
-      <span class="rule">丰硕 = <b>同种相邻 + 每日浇水</b></span>
-      <span class="rule">奇异 = <b>异种混种 + 每日浇水</b></span>
-      <span class="rule">梦幻果王 = <b>同品种 1 奇异 + 1 丰硕 + 2 幼苗（2×2）</b></span>
+      <span class="rule">BOpenStateCfg：<b>Lv.2</b> 丰/奇 · <b>Lv.7</b> 果王 · <b>Lv.13</b> 焕彩</span>
+      <span class="rule">BCropGradeCfg Row22：<b>2×2 ALL_OR_NOTHING</b>（同品种 1 丰 + 1 奇全周期在位）</span>
+      <span class="rule">BCropRankCfg：<b>1000/2000 → 4%</b>，提质肥 <b>1100/2100 → 8%</b>，静态表无保底</span>
+      <span class="rule">BCropMutantCheckCfg：<b>10→20→50→60→100%</b> 五次硬保底（E[X]=3.124）</span>
+      <span class="rule">BCropMutant*：<b>searchrange=1</b> 六色活体标签；阈值 2 / 4 / 6；天气 0 关联</span>
+      <span class="rule">布局：90 格 · 守耕稻草人 ≤30 连通格 · 浇水横向 3×2</span>
     </div>
-    <div class="wb-note">布局 C 参考社区 90 格蓝图「6 个 3×4 + 3 个 2×3」改造，蓝图码 CN-ruX076kRdS36d5I4（来源：米游社 @张天天在摸鱼）。变异与果王均为概率事件，请以游戏内实际显示为准。</div>
+    <div class="wb-note"><b>数据边界：</b>本规划全部数值来自《星布谷地_果王与炫彩果王种植机制分析报告》（dataRevision 1885934 / resRevision 1882322，17 作物、68 变体、722 张静态表交叉核验）。已实证项：等级解锁、2×2 硬门槛、rankpoint 与 4%/8% 权重、5 档焕彩保底、68 变体标签/售价、6 色活体植物名录、天气表 0 关联。<b>服务端黑盒边界：</b>最终随机抽签在服务端执行，tagboostweight 叠加/替换两口径已并列标注；普通果王是否存在未下发软保底、commonnum 是否跨作物共享计数、服务端是否附加隐藏权重，均无法仅凭静态表证实。布局 C 沿用社区 90 格蓝图「6 个 3×4 + 3 个 2×3」改造（CN-ruX076kRdS36d5I4，米游社 @张天天在摸鱼）。</div>
   </section>
 </div>
 
@@ -545,21 +643,81 @@ window.addEventListener("error",function(ev){
   box.textContent+=(ev.message||"error")+" @ line "+ev.lineno+":"+ev.colno+"\n";
 });
 
-/* ---------- 基础数据 ---------- */
+/* ---------- 基础数据：PC live_1.0 静态配置实证（dataRevision 1885934）----------
+   字段：stages=成熟阶段数，point=果王评分门槛，price=[普通果王/普通变色/水晶]
+   self=自身成熟株色标签，normal=3个普通变色（tpl3阈值4），crystal=水晶变体与模板阈值 */
 const CROPS = {
-  rice:     {name:"水稻",   tag:"水", days:1},
-  chili:    {name:"辣椒",   tag:"辣", days:1},
-  wheat:    {name:"小麦",   tag:"麦", days:1},
-  garlic:   {name:"大蒜",   tag:"蒜", days:1},
-  dragon:   {name:"火龙果", tag:"龙", days:1},
-  tomato:   {name:"番茄",   tag:"番", days:2},
-  melon:    {name:"甜瓜",   tag:"瓜", days:2},
-  eggplant: {name:"茄子",   tag:"茄", days:2},
-  corn:     {name:"玉米",   tag:"玉", days:2},
-  cabbage:  {name:"卷心菜", tag:"菜", days:2}
+  rice:     {name:"水稻",   tag:"水", stages:1, point:1000, price:[150,225,270], self:["黄"],
+    normal:[{name:"莲紫",tags:["紫"]},{name:"芝粉",tags:["红"]},{name:"春翠",tags:["绿","青"]}],
+    crystal:{name:"青云",tags:["绿","青"],tpl:2,threshold:4,collide:"春翠",rate:18.8,rateAlt:16.7}},
+  chili:    {name:"辣椒",   tag:"辣", stages:1, point:1000, price:[150,225,270], self:["红"],
+    normal:[{name:"莲紫",tags:["紫"]},{name:"春翠",tags:["绿","青"]},{name:"芝粉",tags:["红"],tpl:3,threshold:4}],
+    crystal:{name:"蓝霜",tags:["蓝"],tpl:2,threshold:4,collide:"独享",rate:25.0,rateAlt:18.2}},
+  garlic:   {name:"大蒜",   tag:"蒜", stages:1, point:1000, price:[150,225,270], self:["黄"],
+    normal:[{name:"春翠",tags:["绿","青"]},{name:"湖青",tags:["绿","青"]},{name:"莲紫",tags:["紫"]}],
+    crystal:{name:"黄雾",tags:["黄"],tpl:4,threshold:6,collide:"独享",rate:25.0,rateAlt:18.2}},
+  wheat:    {name:"小麦",   tag:"麦", stages:1, point:1000, price:[150,225,270], self:["黄"],
+    normal:[{name:"湖青",tags:["绿","青"]},{name:"芝粉",tags:["红"]},{name:"春翠",tags:["绿","青"]}],
+    crystal:{name:"青云",tags:["绿","青"],tpl:5,threshold:4,collide:"湖青、春翠",rate:19.0,rateAlt:21.4}},
+  dragon:   {name:"火龙果", tag:"龙", stages:1, point:1000, price:[150,225,270], self:["红"],
+    normal:[{name:"莲紫",tags:["紫"]},{name:"晴蓝",tags:["蓝"]},{name:"春翠",tags:["绿","青"]}],
+    crystal:{name:"紫霓",tags:["紫"],tpl:5,threshold:4,collide:"莲紫",rate:23.5,rateAlt:23.1}},
+  tomato:   {name:"番茄",   tag:"番", stages:2, point:2000, price:[300,450,540], self:["红"],
+    normal:[{name:"芝粉",tags:["红"],tpl:3,threshold:4},{name:"瑰黄",tags:["黄"]},{name:"春翠",tags:["绿","青"]}],
+    crystal:{name:"紫霓",tags:["紫"],tpl:2,threshold:4,collide:"独享",rate:25.0,rateAlt:18.2}},
+  melon:    {name:"甜瓜",   tag:"瓜", stages:2, point:2000, price:[300,450,540], self:["绿","黄"],
+    normal:[{name:"芝粉",tags:["红"]},{name:"湖青",tags:["绿","青"]},{name:"莲紫",tags:["紫"]}],
+    crystal:{name:"蓝霜",tags:["蓝"],tpl:2,threshold:4,collide:"独享",rate:25.0,rateAlt:18.2}},
+  potato:   {name:"土豆",   tag:"薯", stages:2, point:2000, price:[300,450,540], self:["黄"],
+    normal:[{name:"芝粉",tags:["红"]},{name:"瑰黄",tags:["黄"],tpl:3,threshold:4},{name:"春翠",tags:["绿","青"]}],
+    crystal:{name:"紫霓",tags:["紫"],tpl:2,threshold:4,collide:"独享",rate:25.0,rateAlt:18.2}},
+  corn:     {name:"玉米",   tag:"玉", stages:2, point:2000, price:[300,450,540], self:["黄"],
+    normal:[{name:"莲紫",tags:["紫"]},{name:"晴蓝",tags:["蓝"]},{name:"春翠",tags:["绿","青"]}],
+    crystal:{name:"青云",tags:["绿","青"],tpl:2,threshold:4,collide:"春翠",rate:18.8,rateAlt:16.7}},
+  eggplant: {name:"茄子",   tag:"茄", stages:2, point:2000, price:[300,450,540], self:["紫"],
+    normal:[{name:"瑰黄",tags:["黄"]},{name:"湖青",tags:["绿","青"]},{name:"春翠",tags:["绿","青"]}],
+    crystal:{name:"炽阳",tags:["红"],tpl:2,threshold:4,collide:"独享",rate:25.0,rateAlt:18.2}},
+  blueberry:{name:"蓝莓",   tag:"莓", stages:2, point:2000, price:[300,450,540], self:["蓝"],
+    normal:[{name:"湖青",tags:["绿","青"]},{name:"瑰黄",tags:["黄"]},{name:"莲紫",tags:["紫"]}],
+    crystal:{name:"翠雨",tags:["绿","青"],tpl:2,threshold:4,collide:"湖青",rate:18.8,rateAlt:16.7}},
+  carrot:   {name:"胡萝卜", tag:"萝", stages:2, point:2000, price:[300,450,540], self:["黄"],
+    normal:[{name:"湖青",tags:["绿","青"]},{name:"春翠",tags:["绿","青"]},{name:"莲紫",tags:["紫"]}],
+    crystal:{name:"黄雾",tags:["黄"],tpl:4,threshold:6,collide:"独享",rate:25.0,rateAlt:18.2}},
+  passion:  {name:"百香果", tag:"香", stages:2, point:2000, price:[300,450,540], self:["紫"],
+    normal:[{name:"芝粉",tags:["红"]},{name:"春翠",tags:["绿","青"]},{name:"晴蓝",tags:["蓝"]}],
+    crystal:{name:"翠雨",tags:["绿","青"],tpl:5,threshold:4,collide:"春翠",rate:23.5,rateAlt:23.1}},
+  pineapple:{name:"菠萝",   tag:"菠", stages:2, point:2000, price:[300,450,540], self:["黄"],
+    normal:[{name:"芝粉",tags:["红"]},{name:"晴蓝",tags:["蓝"]},{name:"春翠",tags:["绿","青"]}],
+    crystal:{name:"翠雨",tags:["绿","青"],tpl:5,threshold:4,collide:"春翠",rate:23.5,rateAlt:23.1}},
+  cabbage:  {name:"卷心菜", tag:"菜", stages:2, point:2000, price:[300,450,540], self:["绿"],
+    normal:[{name:"芝粉",tags:["红"]},{name:"瑰黄",tags:["黄"]},{name:"晴蓝",tags:["蓝"]}],
+    crystal:{name:"黄雾",tags:["黄"],tpl:5,threshold:4,collide:"瑰黄",rate:23.5,rateAlt:23.1}},
+  strawberry:{name:"草莓",  tag:"草", stages:2, point:2000, price:[300,450,540], self:["红"],
+    normal:[{name:"瑰黄",tags:["黄"]},{name:"晴蓝",tags:["蓝"]},{name:"莲紫",tags:["紫"]}],
+    crystal:{name:"蓝霜",tags:["蓝"],tpl:5,threshold:4,collide:"晴蓝",rate:23.5,rateAlt:23.1}},
+  cucumber: {name:"黄瓜",   tag:"黄", stages:2, point:2000, price:[300,450,540], self:["绿"],
+    normal:[{name:"晴蓝",tags:["蓝"]},{name:"芝粉",tags:["红"]},{name:"瑰黄",tags:["黄"]}],
+    crystal:{name:"炽阳",tags:["红"],tpl:5,threshold:4,collide:"芝粉",rate:23.5,rateAlt:23.1}}
 };
-const ONE_DAY = ["rice","chili","wheat","garlic","dragon"];
+const ONE_DAY = ALL_CROPS_ONE(); function ALL_CROPS_ONE(){return Object.keys(CROPS).filter(c=>CROPS[c].stages===1);}
 const ALL_CROPS = Object.keys(CROPS);
+const COLOR_TAGS = ["红","黄","绿","紫","蓝","青"];
+const COLOR_INFO = {
+  红:{count:110, flowers:"粉月季、粉紫罗兰、红向日葵、红帝王花、红朱顶红、红矮牵牛", crops:"成熟番茄/辣椒/草莓/火龙果株", trees:"杜鹃花丛、沙漠玫瑰丛、南天鹤望兰丛、南天竹丛", cheap:"红向日葵 / 杜鹃花丛"},
+  黄:{count:103, flowers:"黄百合、黄雏菊、黄/橙小丽花、黄风铃草、黄向日葵", crops:"成熟小麦/水稻/土豆/菠萝/玉米/胡萝卜/大蒜株", trees:"银杏树及树苗、塔法花树、异绿竹丛、禾夏花树", cheap:"黄雏菊 / 银杏树苗"},
+  绿:{count:96,  flowers:"绿向日葵、青夏雏菊、青夏朱顶红", crops:"成熟甜瓜/卷心菜/黄瓜株", trees:"杉树/苹果树/竹子（含树苗）、山莓丛、各类灌木丛（最廉价）", cheap:"杉树 / 苹果树 / 竹子"},
+  紫:{count:54,  flowers:"紫罗兰、紫帝王花、紫大花马齿苋、紫百子莲、紫矮牵牛及花苞", crops:"成熟百香果/茄子株、奇异卷心菜/玉米/大蒜株", trees:"无", cheap:"紫罗兰株/花苞（占地小、最易铺满）"},
+  蓝:{count:32,  flowers:"蓝月季、蓝百子莲、浅蓝冰凌花、淡蓝风铃草、蓝白百子莲、堇紫雏菊", crops:"仅成熟普通/丰硕蓝莓株（瘦小/奇异蓝莓属变异红）", trees:"无", cheap:"蓝月季 / 蓝百子莲"},
+  青:{count:22,  flowers:"青风铃草、青百合、青雏菊、青月季、青小丽花及花苞", crops:"湖青甜瓜等 9 种", trees:"无", cheap:"青风铃草 / 青百合"}
+};
+/* BCropMutantCheckCfg 5 档硬保底：连续普通果王 commonnum 0→4 */
+const MUTANT_CHECK = [
+  {n:0,common:9000,mutant:1000,p:10,exact:10,cum:10},
+  {n:1,common:8000,mutant:2000,p:20,exact:18,cum:28},
+  {n:2,common:5000,mutant:5000,p:50,exact:36,cum:64},
+  {n:3,common:4000,mutant:6000,p:60,exact:21.6,cum:85.6},
+  {n:4,common:0,   mutant:10000,p:100,exact:14.4,cum:100}
+];
 const key = (x,y) => x + "," + y;
 const parse = k => k.split(",").map(Number);
 
@@ -666,6 +824,31 @@ function verifyLayout(layout){
   return {ok, total:global.size, dup, cross, scareOnField, report};
 }
 
+/* 几何指标：满 8 邻格数、各区可排 3×2 共享母株阵上限（只由田块形状决定，与面积大小无关） */
+function geometryStats(layout){
+  const g=new Set(); layout.zones.forEach(z=>z.cells.forEach(c=>g.add(c)));
+  let full8=0, sumN=0;
+  g.forEach(k=>{
+    const [x,y]=parse(k); let n=0;
+    for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){
+      if(!dx&&!dy) continue;
+      if(g.has(key(x+dx,y+dy))) n++;
+    }
+    sumN+=n; if(n===8) full8++;
+  });
+  let units32=0;
+  layout.zones.forEach(z=>{
+    let minX=99,maxX=-99,minY=99,maxY=-99;
+    z.cells.forEach(c=>{const [x,y]=parse(c);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);});
+    const occ=new Set();
+    for(let y=minY;y+1<=maxY;y++) for(let x=minX;x+2<=maxX;x++){
+      const r=rect(x,y,3,2);
+      if([...r].every(c=>z.cells.has(c)&&!occ.has(c))){r.forEach(c=>occ.add(c));units32++;}
+    }
+  });
+  return {full8, avgN:(sumN/g.size).toFixed(2), units32, judgeCap:units32*4};
+}
+
 /* ---------- 规划算法 ---------- */
 function findBlocks(cells, size, occupied, gap){
   // 扫描所有 size×size 且完全落在 cells 内、不与 occupied 相邻(gap 格)的方块
@@ -694,243 +877,214 @@ function findBlocks(cells, size, occupied, gap){
   return out;
 }
 
-/* 高概率融合带：中间一排 丰/奇 交替，上下两排铺未成熟同种幼苗。
-   3×N 占 3N 格，2N 株幼苗成熟瞬间各触发 1 次判定；N=3 即「苗苗苗 / 丰奇丰 / 苗苗苗」。 */
-function findBand(cells, occupied, L){
-  if(L<2) return null;
+/* ---------- 果王 2×2 几何硬门槛（BCropGradeCfg Row22 · ALL_OR_NOTHING）----------
+   待测幼苗全成长阶段的每次结算，必须持续落在至少一个「同品种 1 成熟丰硕 + 1 成熟奇异」的 2×2 内。
+   两种经此规则校验的阵型：
+   A. 3×2 共享母株阵（报告推荐）：中列 1 丰 + 1 奇，左右各 2 待测 → 1 对母株驱动 4 格判定
+      [待测 丰 待测] / [待测 奇 待测]
+   B. 3×3 双母株高效带：中排 丰 奇 丰（2 丰 1 奇），上下各 3 待测 → 驱动 6 格判定
+      [苗 苗 苗] / [丰 奇 丰] / [苗 苗 苗] */
+function findUnit(cells, occupied, w, h){
   const xs=[],ys=[];
   cells.forEach(k=>{const [x,y]=parse(k);xs.push(x);ys.push(y);});
   const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
-  for(let y=minY;y+2<=maxY;y++) for(let x=minX;x+L-1<=maxX;x++){
-    const r=rect(x,y,L,3);
-    if([...r].every(c=>cells.has(c)&&!occupied.has(c))) return {rect:r,horizontal:true,x,y,L};
-  }
-  for(let y=minY;y+L-1<=maxY;y++) for(let x=minX;x+2<=maxX;x++){
-    const r=rect(x,y,3,L);
-    if([...r].every(c=>cells.has(c)&&!occupied.has(c))) return {rect:r,horizontal:false,x,y,L};
-  }
-  return null;
+  const tryPlace=(gap)=>{
+    for(let y=minY;y+h-1<=maxY;y++) for(let x=minX;x+w-1<=maxX;x++){
+      const r=rect(x,y,w,h);
+      if(![...r].every(c=>cells.has(c)&&!occupied.has(c))) continue;
+      if(gap){
+        let hit=false;
+        for(const k of occupied){
+          const [ox,oy]=parse(k);
+          if(ox>=x-gap && ox<x+w+gap && oy>=y-gap && oy<y+h+gap){hit=true;break;}
+        }
+        if(hit) continue;
+      }
+      return {rect:r,x,y,w,h};
+    }
+    return null;
+  };
+  return tryPlace(1) || tryPlace(0);
 }
 
-function buildBands(layout, stock){
-  const byZone = new Map();
-  const occByZone = new Map();
+function buildUnits(layout, stock, unitMode){
+  const byZone=new Map(), occByZone=new Map(), units=[];
   layout.zones.forEach((z,zi)=>occByZone.set(zi,new Set()));
-  const usedAbByCrop={}, usedMuByCrop={};
+  const usedAbByCrop={},usedMuByCrop={};
   ALL_CROPS.forEach(c=>{usedAbByCrop[c]=0;usedMuByCrop[c]=0;});
-  let usedAb=0, usedMu=0, bandCount=0, judgeTotal=0;
-  const bands=[];
-  // 按可配对数量降序，先给材料多的品种排高概率带；每个品种内部独立交替，绝不跨品种配对
-  const cropOrder = ALL_CROPS.slice().sort((x,y)=>
-    Math.min(stock.byCrop[y].mutant,stock.byCrop[y].abundant) - Math.min(stock.byCrop[x].mutant,stock.byCrop[x].abundant));
+  let usedAb=0,usedMu=0,judgeTotal=0,unitCount=0;
+  const isBand=(unitMode==="band3x3");
+  const cropOrder=ALL_CROPS.slice().sort((x,y)=>
+    Math.min(stock.byCrop[y].mutant,stock.byCrop[y].abundant)-Math.min(stock.byCrop[x].mutant,stock.byCrop[x].abundant));
   cropOrder.forEach(crop=>{
     const a=stock.byCrop[crop].abundant, m=stock.byCrop[crop].mutant;
-    if(a<1 || m<1) return;
-    const major = a>=m ? "abundant" : "mutant";
-    const minor = major==="abundant" ? "mutant" : "abundant";
-    const minN=Math.min(a,m), maxN=Math.max(a,m);
-    const seq=[];
-    for(let i=0;i<minN;i++){seq.push(major,minor);}
-    if(maxN>minN) seq.push(major);
+    if(a<1||m<1) return;
+    let pairs=Math.min(a,m), spareAb=a-pairs, spareMu=m-pairs;
     layout.zones.forEach((z,zi)=>{
       const occ=occByZone.get(zi);
       let guard=0;
-      while(seq.length>=2 && guard++<12){
-        let placed=false;
-        for(let L=seq.length;L>=2;L--){
-          const seg=seq.slice(0,L);
-          if(!seg.includes("abundant")||!seg.includes("mutant")) continue;
-          const b=findBand(z.cells,occ,L);
-          if(!b) continue;
-          const variantCells=[], seedlingCells=[];
-          if(b.horizontal){
-            for(let i=0;i<L;i++){
-              variantCells.push(key(b.x+i,b.y+1));
-              seedlingCells.push(key(b.x+i,b.y), key(b.x+i,b.y+2));
-            }
-          }else{
-            for(let i=0;i<L;i++){
-              variantCells.push(key(b.x+1,b.y+i));
-              seedlingCells.push(key(b.x,b.y+i), key(b.x+2,b.y+i));
-            }
-          }
-          const band={id:++bandCount, crop, zone:zi, cells:b.rect, seq:seg, variantCells, seedlingCells,
-            horizontal:b.horizontal, judge:2*L, usedAb:seg.filter(s=>s==="abundant").length,
-            usedMu:seg.filter(s=>s==="mutant").length};
-          if(!byZone.has(zi)) byZone.set(zi,[]);
-          byZone.get(zi).push(band);
-          bands.push(band);
-          b.rect.forEach(c=>occ.add(c));
-          usedAbByCrop[crop]+=band.usedAb; usedMuByCrop[crop]+=band.usedMu;
-          usedAb+=band.usedAb; usedMu+=band.usedMu; judgeTotal+=band.judge;
-          seq.splice(0,L);
-          placed=true; break;
+      while(pairs>0 && guard++<8){
+        // 3×3 带需要额外 1 株同品种丰（或奇）作第 2 母株；不足则退化为 3×2 共享阵
+        const canBand=isBand && (spareAb>0||spareMu>0);
+        const u=findUnit(z.cells,occ,3,canBand?3:2);
+        if(!u) break;
+        const unit={id:++unitCount,crop,zone:zi,band:canBand,x:u.x,y:u.y,w:u.w,h:u.h,
+          variantCells:[],seedlingCells:[],judge:0,usedAb:1,usedMu:1};
+        if(canBand){
+          const extraAb=spareAb>0;
+          if(extraAb) spareAb--; else spareMu--;
+          unit.usedAb+=extraAb?1:0; unit.usedMu+=extraAb?0:1;
+          // 中排 y+1 放 丰 奇（或 奇 丰），上下两排 6 格待测
+          unit.variantCells.push(key(u.x,u.y+1),key(u.x+1,u.y+1),key(u.x+2,u.y+1));
+          for(let dx=0;dx<3;dx++) unit.seedlingCells.push(key(u.x+dx,u.y),key(u.x+dx,u.y+2));
+          unit.judge=6;
+        }else{
+          // 中列 x+1 竖排 丰/奇，左右两列 4 格待测
+          unit.variantCells.push(key(u.x+1,u.y),key(u.x+1,u.y+1));
+          for(let dy=0;dy<2;dy++) unit.seedlingCells.push(key(u.x,u.y+dy),key(u.x+2,u.y+dy));
+          unit.judge=4;
         }
-        if(!placed) break;
+        u.rect.forEach(c=>occ.add(c));
+        if(!byZone.has(zi)) byZone.set(zi,[]);
+        byZone.get(zi).push(unit); units.push(unit);
+        pairs--; usedAb+=unit.usedAb; usedMu+=unit.usedMu; judgeTotal+=unit.judge;
+        usedAbByCrop[crop]+=unit.usedAb; usedMuByCrop[crop]+=unit.usedMu;
       }
     });
   });
-  return {byZone, usedAb, usedMu, usedAbByCrop, usedMuByCrop, bandCount, judgeTotal, bands};
+  return {byZone,usedAb,usedMu,usedAbByCrop,usedMuByCrop,unitCount,judgeTotal,units};
 }
 
-function buildPlan(layout, goal, stock, mainCrop, focusForm){
-  const plan = new Map(); // key -> {crop, form, zone, role, note, kingId}
-  let kingSlots = 0, activeKings = 0, abundantCells = 0, mutantCells = 0, seedlingCells = 0;
+/* 逐格校验：待测格所有可能覆盖它的 2×2 中，至少一个含同品种 1 丰 + 1 奇 */
+function kingSquareCheck(plan,k){
+  if(!plan.has(k)) return null;
+  const p=plan.get(k);
+  if(p.form!=="seedling") return null;
+  const [x,y]=parse(k);
+  for(let dy=-1;dy<=0;dy++) for(let dx=-1;dx<=0;dx++){
+    let ab=0,mu=0,other=false;
+    for(let j=0;j<2;j++) for(let i=0;i<2;i++){
+      const q=plan.get(key(x+dx+i,y+dy+j));
+      if(!q) {other=true;break;}
+      if(q.crop!==p.crop) other=true;
+      else if(q.form==="abundant") ab++;
+      else if(q.form==="mutant") mu++;
+    }
+    if(!other && ab>=1 && mu>=1) return {ok:true,ab,mu};
+  }
+  return {ok:false,ab:0,mu:0};
+}
+
+function buildPlan(layout, goal, stock, mainCrop, focusForm, unitMode){
+  const plan = new Map(); // key -> {crop, form, zone, role, note, kingId, judge}
+  let abundantCells = 0, mutantCells = 0, seedlingCells = 0, kingSlots = 0, activeKings = 0;
   const zoneMeta = [];
-  const bands = (goal==="dual" || goal==="king") ? buildBands(layout, stock)
-    : {byZone:new Map(),usedAb:0,usedMu:0,usedAbByCrop:{},usedMuByCrop:{},bandCount:0,judgeTotal:0,bands:[]};
-  const pairQueue = [];
-  ALL_CROPS.forEach(c=>{
-    const a=Math.max(0, stock.byCrop[c].abundant - (bands.usedAbByCrop[c]||0));
-    const m=Math.max(0, stock.byCrop[c].mutant - (bands.usedMuByCrop[c]||0));
-    for(let i=0;i<Math.min(a,m);i++) pairQueue.push(c);
-  });
+  const units = (goal==="dual" || goal==="king")
+    ? buildUnits(layout, stock, unitMode)
+    : {byZone:new Map(),usedAb:0,usedMu:0,usedAbByCrop:{},usedMuByCrop:{},unitCount:0,judgeTotal:0,units:[]};
   const mixCrops = ONE_DAY.filter(c=>c!==mainCrop).slice(0,3);
-  const mixSet = [mainCrop, ...mixCrops]; // 4 种 1 天熟作物
-  const max2 = (goal==="dual" && focusForm==="king") ? 8 : 4;
+  const mixSet = [mainCrop, ...mixCrops];
   const fastCrop = ONE_DAY.includes(mainCrop) ? mainCrop : "rice";
 
   layout.zones.forEach((z, zi)=>{
     const cells = z.cells;
-    const zoneBands = bands.byZone.get(zi) || [];
-    const bandOcc = new Set();
-    zoneBands.forEach(b=>b.cells.forEach(c=>bandOcc.add(c)));
-    const occ = new Set(bandOcc);
-    const blocks3A = findBlocks(cells,3,occ,0);
-    const blockA = blocks3A[0] || null;
+    const zoneUnits = units.byZone.get(zi) || [];
+    const occ = new Set();
+    zoneUnits.forEach(u=>[...u.variantCells,...u.seedlingCells].forEach(c=>occ.add(c)));
+    const blockA = findBlocks(cells,3,occ,1)[0] || findBlocks(cells,3,occ,0)[0] || null;
     if(blockA) blockA.cells.forEach(c=>occ.add(c));
-    const blocks3B = findBlocks(cells,3,occ,1);
-    const blockB = blocks3B[0] || findBlocks(cells,3,occ,0)[0] || null;
+    const blockB = findBlocks(cells,3,occ,1)[0] || findBlocks(cells,3,occ,0)[0] || null;
     if(blockB) blockB.cells.forEach(c=>occ.add(c));
 
-    const scattered = [...cells].filter(c=>!occ.has(c)).sort((a,b)=>{
-      const [ax,ay]=parse(a),[bx,by]=parse(b); return ay-by || ax-bx;
-    });
-    const blocks2 = [];
-    const used2 = new Set();
-    scattered.forEach(k=>{
-      if(blocks2.length>=max2) return;
-      const [x,y]=parse(k);
-      const b=new Set([key(x,y),key(x+1,y),key(x,y+1),key(x+1,y+1)]);
-      if([...b].every(c=>cells.has(c) && !occ.has(c) && !used2.has(c))){
-        b.forEach(c=>used2.add(c));
-        blocks2.push({x,y,cells:b});
-      }
-    });
-
-    const zInfo = {name:z.name, index:zi, abundant3:!!blockA, mutant3:!!blockB, king2:0};
+    const zInfo = {name:z.name, index:zi, abundant3:!!blockA, mutant3:!!blockB, king2:zoneUnits.length};
     const put = (k, crop, form, role, note, kingId)=>{
-      plan.set(k,{crop,form,zone:zi,role,note,kingId,zoneName:z.name});
+      plan.set(k,{crop,form,zone:zi,role,note,kingId,zoneName:z.name,judge:false});
       if(form==="abundant") abundantCells++;
       if(form==="mutant") mutantCells++;
       if(form==="seedling") seedlingCells++;
     };
 
     if(goal==="giant"){
-      cells.forEach(k=>put(k, mainCrop, "seedling", "同植连片", "同种相邻（含斜向）+ 每日浇水，成熟时有概率结出丰硕果实；同植密集易生害虫，勤浇水并及时除虫。"));
+      cells.forEach(k=>put(k, mainCrop, "seedling", "同植连片", "同种相邻（含斜向）+ 每日浇水，每阶段同类相邻 +5、≥3 株再 +10 抬高 giantweight；同类每株 insectpoint +3，务必勤除虫。"));
       if(blockA) blockA.cells.forEach(k=>{
-        const p=plan.get(k); p.role="丰硕九宫格核心"; p.note="3×3 纯种九宫格核心：同种 ≥5 株，丰硕判定最集中；每日浇水不可断。";
+        const p=plan.get(k); p.role="丰硕九宫格核心"; p.note="3×3 纯种九宫格核心：每阶段周围每多 1 株同类 +5，周围同类 ≥3 株再 +10 抬高 giantweight；同类每株 insectpoint +3，务必每日浇水并及时除虫。";
       });
     }else if(goal==="mutant"){
       const sorted=[...cells].sort((a,b)=>{const [ax,ay]=parse(a),[bx,by]=parse(b);return ay-by||ax-bx;});
       sorted.forEach(k=>{
         const [x,y]=parse(k);
-        const idx = (x*2 + y*3 + zi) % mixSet.length;
-        put(k, mixSet[idx], "seedling", "混种棋盘", "异种相邻 + 每日浇水，周围 8 格品种越杂越容易出奇异；优先 1 天熟品种加快轮转。");
+        const idx=(x*2+y*3+zi)%mixSet.length;
+        put(k, mixSet[idx], "seedling", "混种棋盘", "异种相邻 + 每日浇水 + 施肥：每阶段周围每多 1 异种 +5，已施肥且异种 ≥1 再 +10（单阶段上限 75）；异种 ≥3 令 insectpoint −20。");
       });
       if(blockA) blockA.cells.forEach(k=>{
-        const p=plan.get(k); p.role="混种九宫格核心"; p.note="3×3 混种核心：至少 3 种不同作物交错，成熟瞬间判定奇异。";
+        const p=plan.get(k); p.role="混种九宫格核心"; p.note="3×3 混种核心：至少 3 种不同作物交错，成熟瞬间按 alienweight 判定奇异。";
       });
     }else{
-      // 先落高概率融合带：中间 丰/奇 交替，上下两排铺未成熟幼苗（3×N 共 2N 次判定）
-      zoneBands.forEach(b=>{
-        const pattern = b.seq.map(s=>s==="abundant"?"丰":"奇").join("");
-        b.variantCells.forEach((k,i)=>{
-          const form = b.seq[i]==="abundant" ? "abundant" : "mutant";
-          const nm = form==="abundant" ? "丰硕" : "奇异";
-          put(k,b.crop,form,"高概率融合带","第 "+b.id+" 条融合带（"+pattern+" · "+CROPS[b.crop].name+"）：中间排第 "+(i+1)+" 格放「"+nm+CROPS[b.crop].name+"」；与上下两排共 "+b.judge+" 株同品种未成熟幼苗相邻，幼苗成熟瞬间逐株判定，浇水施肥不可断。",b.id);
-        });
-        b.seedlingCells.forEach(k=>put(k,b.crop,"seedling","高概率融合带","第 "+b.id+" 条融合带（"+pattern+" · "+CROPS[b.crop].name+"）：同品种未成熟普通幼苗「"+CROPS[b.crop].name+"」，成熟瞬间触发 1 次果王判定；本带共 "+b.judge+" 次/轮。没出果王就正常收普通作物，保留变异株补苗再判。",b.id));
+      // 先落 3×2 共享母株阵 / 3×3 双母株高效带（均通过 2×2 ALL_OR_NOTHING 几何硬门槛）
+      zoneUnits.forEach(u=>{
+        const nm=CROPS[u.crop].name;
+        const label=u.band?"3×3 双母株高效带":"3×2 共享母株阵";
         kingSlots++; activeKings++;
-      });
-
-      // king：整区优先切 2×2 融合阵，最大化阵位；dual：丰硕九宫格 + 奇异九宫格 + 2×2 融合阵
-      const useA = goal==="dual" ? blockA : null;
-      const useB = goal==="dual" ? blockB : null;
-      let kingBlocks;
-      if(goal==="king"){
-        kingBlocks = [];
-        const usedK = new Set(bandOcc);
-        findBlocks(cells,2,bandOcc,0).forEach(b=>{
-          if([...b.cells].every(c=>!usedK.has(c))){
-            b.cells.forEach(c=>usedK.add(c));
-            kingBlocks.push(b);
-          }
+        u.variantCells.forEach((k,i)=>{
+          const form=(u.band ? (u.usedAb>=2 ? (i===1?"mutant":"abundant") : (i===1?"abundant":"mutant")) : (i===0?"abundant":"mutant"));
+          put(k,u.crop,form,"果王母株","第 "+u.id+" 组"+label+"（"+nm+"）：已成熟「"+(form==="abundant"?"丰硕":"奇异")+"」母株，须从幼苗第 1 阶段起全程在位，不可采摘或移动（ALL_OR_NOTHING）。",u.id);
         });
-      }else kingBlocks = blocks2;
-      zInfo.king2 = kingBlocks.length;
-
-      if(useA) useA.cells.forEach(k=>put(k,mainCrop,"seedling","丰硕九宫格","3×3 全种「"+CROPS[mainCrop].name+"」：同种越多，出丰硕（巨大作物）概率越高；每日浇水不可断。"));
-      if(useB) [...useB.cells].forEach((k,idx)=>{
-        const crop = idx===4 ? mainCrop : mixSet[(idx + zi) % mixSet.length];
-        put(k,crop,"seedling","奇异九宫格","3×3 混种 ≥3 种作物（中心放目标品种 "+CROPS[mainCrop].name+"）：异种相邻 + 每日浇水，成熟时判定奇异。");
+        u.seedlingCells.forEach(k=>put(k,u.crop,"seedling","果王判定格","第 "+u.id+" 组"+label+"（"+nm+"）：同品种未成熟普通幼苗，所在 2×2 全程含 1 丰硕 + 1 奇异；满浇水 1000"+(state.fertilizer?" + 精品提质肥 100 = 1100 → 8%":" → 4%")+" 果王率，无虫无断水。",u.id));
       });
-      // 剩余同品种库存按 2×2 阵依次启用（融合带已用掉一部分）
-      let zoneActive = 0;
-      kingBlocks.forEach(b=>{
-        kingSlots++;
-        const slotNo = kingSlots;
-        const flip = (slotNo % 2 === 0);
-        const coords = [key(b.x,b.y), key(b.x+1,b.y), key(b.x,b.y+1), key(b.x+1,b.y+1)];
-        if(pairQueue.length>0){
-          const slotCrop = pairQueue.shift();
-          const nm = CROPS[slotCrop].name;
-          activeKings++; zoneActive++;
-          const pos = flip
-            ? {ab:coords[1], mu:coords[0], s1:coords[2], s2:coords[3]}
-            : {ab:coords[0], mu:coords[1], s1:coords[2], s2:coords[3]};
-          put(pos.ab, slotCrop, "abundant", "果王融合阵", "移栽同品种「"+nm+"」丰硕株。与奇异株必须同品种，断水断肥可能导致判定失败。", slotNo);
-          put(pos.mu, slotCrop, "mutant", "果王融合阵", "移栽同品种「"+nm+"」奇异株。仅 1 丰硕 + 1 奇异不足以成王，还需 2 株未成熟普通幼苗。", slotNo);
-          put(pos.s1, slotCrop, "seedling", "果王融合阵", "未成熟普通幼苗（同品种「"+nm+"」）。普通作物成熟那一刻触发果王概率判定，不能放已成熟植株。", slotNo);
-          put(pos.s2, slotCrop, "seedling", "果王融合阵", "未成熟普通幼苗（同品种「"+nm+"」）。每日浇水 + 施肥不能断；未出果王则正常收普通作物，保留两株变异材料再试。", slotNo);
-        }else{
-          coords.forEach(k=>put(k,mainCrop,"fallow","果王阵 · 待补料","本组还缺同品种丰硕 / 奇异各 1 株；先用补货区刷素材，凑齐后再挖坑移栽进 2×2。",slotNo));
-        }
-      });
-      // 剩余零散格：按 3×2 作业块补货
-      const left = [...cells].filter(k=>!plan.has(k)).sort((a,b)=>{const [ax,ay]=parse(a),[bx,by]=parse(b);return ay-by||ax-bx;});
+      if(goal==="dual"){
+        if(blockA) blockA.cells.forEach(k=>put(k,mainCrop,"seedling","丰硕九宫格","3×3 全种「"+CROPS[mainCrop].name+"」：同类相邻拉高 giantweight 刷丰硕母株；注意虫值 +3/株。"));
+        if(blockB) [...blockB.cells].forEach((k,idx)=>{
+          const crop=idx===4?mainCrop:mixSet[(idx+zi)%mixSet.length];
+          put(k,crop,"seedling","奇异九宫格","3×3 混种 ≥3 种（中心 "+CROPS[mainCrop].name+"）：异种 + 施肥拉高 alienweight 并抑制虫害，刷奇异母株。");
+        });
+      }
+      // 剩余格按补货区铺设
+      const left=[...cells].filter(k=>!plan.has(k)).sort((a,b)=>{const [ax,ay]=parse(a),[bx,by]=parse(b);return ay-by||ax-bx;});
       left.forEach((k,i)=>{
         const isMix = goal==="dual" && (
           focusForm==="mutant" ? (i % 3 !== 0) :
           (focusForm==="abundant" || focusForm==="king") ? false : (Math.floor(i/6) % 2 === 1)
         );
-        const crop = isMix ? mixSet[(i + zi) % mixSet.length]
+        const crop = isMix ? mixSet[(i+zi)%mixSet.length]
           : (goal==="dual" && focusForm==="harvest" ? fastCrop : mainCrop);
         const role = isMix ? "补货 · 混种" : (goal==="king" ? "纯种补苗区" : (focusForm==="harvest" ? "快收补货区" : "补货 · 同植"));
-        const note = isMix ? "混种补货区：多种作物相邻，每日浇水刷奇异素材，优先满足「奇异多一点」。"
-          : (goal==="king" ? "全种「"+CROPS[mainCrop].name+"」：为果王阵快速提供同品种未成熟幼苗，并顺带刷丰硕与奇异素材。"
-          : (focusForm==="harvest" ? "种 1 天熟「"+CROPS[crop].name+"」：当天成熟当天收播，按 3×2 浇水最快轮转。"
-          : "同植补货区：同品种连片，每日浇水刷丰硕素材，优先满足「丰硕多一点」。"));
+        const note = isMix ? "混种补货区：多种作物相邻 + 施肥刷奇异（异种 ≥3 还抑虫）。"
+          : (goal==="king" ? "全种「"+CROPS[mainCrop].name+"」：为母株阵持续供给同品种未成熟幼苗。"
+          : (focusForm==="harvest" ? "1 天熟「"+CROPS[crop].name+"」单阶段 1000 分，按横向 3×2 浇水一天一轮转。"
+          : "同植补货区：同品种连片刷丰硕素材，优先满足「丰硕多一点」。"));
         put(k,crop,"seedling",role,note);
       });
-      zInfo.activeKings = zoneActive;
     }
     zoneMeta.push(zInfo);
   });
 
-  // 直接返回 Map，并把统计指标挂在 Map 上，兼容 plan.get(k) 与 plan.kingSlots 两种用法
-  const extra2 = Math.max(0, activeKings - bands.bandCount);
-  plan.kingSlots = kingSlots;
-  plan.activeKings = activeKings;
-  plan.bandCount = bands.bandCount;
-  plan.bands = bands.bands;
-  plan.judgeTotal = bands.judgeTotal + extra2 * 2;
-  plan.usedAb = bands.usedAb + extra2;
-  plan.usedMu = bands.usedMu + extra2;
-  plan.abundantCells = abundantCells;
-  plan.mutantCells = mutantCells;
-  plan.seedlingCells = seedlingCells;
-  plan.zoneMeta = zoneMeta;
+  // 对所有果王判定格逐一做 2×2 ALL_OR_NOTHING 几何校验
+  let judgeTotal=0, invalidJudge=0;
+  plan.forEach((p,k)=>{
+    if(p.role==="果王判定格"){
+      const chk=kingSquareCheck(plan,k);
+      p.judge=!!(chk&&chk.ok);
+      if(p.judge) judgeTotal++; else invalidJudge++;
+      p.note += p.judge ? " ✅ 2×2 几何校验通过" : " ⚠ 2×2 未同时含同品种 1 丰 + 1 奇";
+    }
+  });
+  const kingRate=state.fertilizer?8:4;
+  plan.kingSlots=kingSlots;
+  plan.activeKings=activeKings;
+  plan.bandCount=units.units.filter(u=>u.band).length;
+  plan.units=units.units;
+  plan.judgeTotal=judgeTotal;
+  plan.invalidJudge=invalidJudge;
+  plan.usedAb=units.usedAb;
+  plan.usedMu=units.usedMu;
+  plan.usedAbByCrop=units.usedAbByCrop;
+  plan.usedMuByCrop=units.usedMuByCrop;
+  plan.abundantCells=abundantCells;
+  plan.mutantCells=mutantCells;
+  plan.seedlingCells=seedlingCells;
+  plan.zoneMeta=zoneMeta;
+  plan.kingRate=kingRate;
+  plan.expKing=100/kingRate;
   return plan;
 }
 
@@ -950,17 +1104,23 @@ const STATUSES = [
 ];
 const FORM_LABEL = {abundant:"丰硕多一点", mutant:"奇异多一点", king:"果王多一点", harvest:"收成快一点"};
 const state = {
-  layoutId:"flat", goalId:"dual", mainCrop:"rice",
-  focusForm:"abundant",
-  vstock:[{crop:"rice",mutant:1,abundant:2}],
-  entries:[{crop:"rice",seed:10,seedling:8,grown:12,stage:1,status:"growing"}],
+  layoutId:"flat", goalId:"dual", mainCrop:"melon",
+  focusForm:"abundant", unitMode:"share3x2",
+  fertilizer:true, commonnum:0,
+  vstock:[{crop:"melon",mutant:1,abundant:2},{crop:"rice",mutant:1,abundant:1}],
+  entries:[{crop:"melon",seed:10,seedling:8,grown:12,stage:1,status:"growing"},
+           {crop:"rice",seed:10,seedling:8,grown:12,stage:1,status:"growing"}],
   stockTab:"vstock",
   lastCalc:"",
   showTint:true, showWater:false, showCoords:false,
   selected:null, focusZone:-1, verifyOpen:false,
   /* 工作台与「下一天」流程 */
   pane:"board", day:1, marks:[], markMode:"none", kingPick:[], dayLog:[], markWarn:"",
-  kingStock:{}, matrixCrops:[], lastChange:""
+  kingStock:{}, matrixCrops:[], lastChange:"",
+  /* 评分引擎与围花规划器 */
+  score:{watered:true,insect:false,superFert:true,fastFert:false,friendWater:0,friendInsect:0},
+  targetCrop:"melon", targetVar:"crystal", kingSeries:0,
+  scoreMsg:""
 };
 const layoutById = id => LAYOUTS.find(l=>l.id===id);
 const goalById = id => GOALS.find(g=>g.id===id);
@@ -979,7 +1139,7 @@ function renderOptions(){
       <div class="opt-head"><span class="opt-name">${g.name}</span><span class="opt-tag">${g.tag}</span></div>
       <div class="opt-desc">${g.desc}</div>
     </button>`).join("");
-  const optHtml = ALL_CROPS.map(c=>`<option value="${c}" ${c===state.mainCrop?"selected":""}>${CROPS[c].name}（${CROPS[c].days} 天熟 · ${CROPS[c].days===1?1:3} 收）</option>`).join("");
+  const optHtml = ALL_CROPS.map(c=>`<option value="${c}" ${c===state.mainCrop?"selected":""}>${CROPS[c].name}（${CROPS[c].stages} 阶段 · ${CROPS[c].point} 分）</option>`).join("");
   const fc=document.getElementById("focusCrop");
   if(fc.innerHTML!==optHtml) fc.innerHTML=optHtml;
   fc.value=state.mainCrop;
@@ -1018,7 +1178,7 @@ function renderEntryList(){
   box.innerHTML = state.entries.map((e,i)=>`
     <div class="entry">
       <div class="entry-head">
-        <select data-entry="${i}" data-field="crop">${ALL_CROPS.map(c=>`<option value="${c}" ${e.crop===c?"selected":""}>${CROPS[c].name}（${CROPS[c].days} 天熟 · ${CROPS[c].days===1?1:3} 收）</option>`).join("")}</select>
+        <select data-entry="${i}" data-field="crop">${ALL_CROPS.map(c=>`<option value="${c}" ${e.crop===c?"selected":""}>${CROPS[c].name}（${CROPS[c].stages} 阶段 · ${CROPS[c].point} 分）</option>`).join("")}</select>
         ${state.entries.length>1?`<button type="button" class="entry-del" data-entry-del="${i}">删除</button>`:""}
       </div>
       <div class="entry-grid">
@@ -1027,7 +1187,7 @@ function renderEntryList(){
         <div class="mini"><label>成株数</label><input type="number" min="0" max="999" data-entry="${i}" data-field="grown" value="${e.grown}"></div>
       </div>
       <div class="entry-row2">
-        <div><label>当前第几期</label><select data-entry="${i}" data-field="stage">${STAGES.map(s=>`<option value="${s.v}" ${e.stage===s.v?"selected":""} ${CROPS[e.crop].days===1&&s.v>1?"disabled":""}>${s.label}</option>`).join("")}</select></div>
+        <div><label>当前第几期</label><select data-entry="${i}" data-field="stage">${STAGES.map(s=>`<option value="${s.v}" ${e.stage===s.v?"selected":""} ${CROPS[e.crop].stages===1&&s.v>1?"disabled":""}>${s.label}</option>`).join("")}</select></div>
         <div><label>当前状态</label><select data-entry="${i}" data-field="status">${STATUSES.map(s=>`<option value="${s.v}" ${e.status===s.v?"selected":""}>${s.label}</option>`).join("")}</select></div>
       </div>
     </div>`).join("");
@@ -1050,20 +1210,21 @@ function calcSupport(plan){
 }
 
 function renderSummary(layout, plan, verify){
-  const st = currentStock();
-  const pair = stockPairable(st);
-  const left = st.mutant + st.abundant - plan.usedAb - plan.usedMu;
-  const byCrop = ALL_CROPS.filter(c=>st.byCrop[c].mutant||st.byCrop[c].abundant)
+  const st=currentStock();
+  const pair=stockPairable(st);
+  const left=st.mutant+st.abundant-plan.usedAb-plan.usedMu;
+  const byCrop=ALL_CROPS.filter(c=>st.byCrop[c].mutant||st.byCrop[c].abundant)
     .map(c=>CROPS[c].name+"("+st.byCrop[c].mutant+"奇/"+st.byCrop[c].abundant+"丰)").join(" · ") || "未填变异株";
-  const sup = calcSupport(plan);
+  const sup=calcSupport(plan);
+  const mc=MUTANT_CHECK[Math.min(4,Math.max(0,state.commonnum))];
   const el=document.getElementById("summary");
   el.innerHTML = `
     <div class="wb-kpi ok"><div class="k">稻草人全覆盖</div><div class="v">${verify.total}/90</div><div class="sub">${layout.zones.length} 个稻草人 · 每区 ≤30 连通格 ${verify.ok?"· ✅":"· ⚠"}</div></div>
-    <div class="wb-kpi purple"><div class="k">本轮变异株落地</div><div class="v">${plan.usedAb} 丰 + ${plan.usedMu} 奇</div><div class="sub">每轮 ${plan.judgeTotal} 次判定 · 库存：${byCrop}</div></div>
-    <div class="wb-kpi gold"><div class="k">本布局融合阵位</div><div class="v">${plan.kingSlots} 组</div><div class="sub">高概率带 ${plan.bandCount} 条 + 2×2 阵 ${plan.activeKings-plan.bandCount} 组 · 空置 ${plan.kingSlots-plan.activeKings}</div></div>
-    <div class="wb-kpi king"><div class="k">同品种可配对</div><div class="v">${pair} 组</div><div class="sub">${left>0?"另有 "+left+" 株未落地，留背包":"库存变异株全部落地"} · 果王只认同品种</div></div>
+    <div class="wb-kpi purple"><div class="k">2×2 几何判定格</div><div class="v">${plan.judgeTotal} 格</div><div class="sub">${plan.activeKings} 组阵（3×3 双母株带 ${plan.bandCount} 组）· ALL_OR_NOTHING 校验 ${plan.invalidJudge?("⚠ 失效 "+plan.invalidJudge):"✅ 全部通过"}</div></div>
+    <div class="wb-kpi gold"><div class="k">果王单格概率 / 期望</div><div class="v">${plan.kingRate}% · ${plan.expKing} 格次</div><div class="sub">${state.fertilizer?"满浇水 1000 + 精品提质肥 100 = 1100/2100":"仅满浇水 1000/2000（未施提质肥）"} · 普通果王静态表无保底</div></div>
+    <div class="wb-kpi king"><div class="k">已排母株 · 同品种配对</div><div class="v">${plan.usedAb} 丰 + ${plan.usedMu} 奇</div><div class="sub">可配对 ${pair} 组 · ${left>0?"另有 "+left+" 株未落地，留背包":"库存变异株全部落地"} · 母株须全周期在位</div></div>
     <div class="wb-kpi ok"><div class="k">可立即落地 / 缺口</div><div class="v">${sup.ready} / 缺 ${sup.short}</div><div class="sub">种子 ${sup.sumSeed} + 幼苗 ${sup.sumSeedling} + 成株 ${sup.sumGrown} · 需新播 ${sup.totalNeed} 格</div></div>
-    <div class="wb-kpi gold"><div class="k">累计收获果王</div><div class="v">${Object.values(state.kingStock).reduce((a,b)=>a+b,0)} 个</div><div class="sub">${ALL_CROPS.filter(c=>state.kingStock[c]).map(c=>CROPS[c].name+" "+state.kingStock[c]).join(" · ")||"点「推进到下一天」标记 4 格果王"}</div></div>`;
+    <div class="wb-kpi gold"><div class="k">焕彩保底进度</div><div class="v">${mc.p}% · 第 ${state.commonnum+1} 个果王</div><div class="sub">连续普通果王 ${state.commonnum} 次 · 第 5 次 100% 必出 · 累计已收果王 ${Object.values(state.kingStock).reduce((a,b)=>a+b,0)} 个</div></div>`;
 }
 
 function statusAction(e, need, seed, seedling, grown){
@@ -1083,7 +1244,7 @@ function renderStockTable(plan){
   const rows = state.entries.map(e=>{
     const c=CROPS[e.crop];
     const st=STATUSES.find(s=>s.v===e.status);
-    const stage = c.days===1 ? "1 天熟 · 1 收" : "第 "+e.stage+"/3 期 · 余 "+(3-e.stage)+" 次";
+    const stage = stageText(e.crop,e) + (c.stages>1 ? " · 余 "+(3-e.stage)+" 次" : "");
     const cls = e.status==="pest"||e.status==="dry" ? "bad" : (e.status==="mature" ? "ok" : (sup.need[e.crop]>sup.seed[e.crop]+sup.seedling[e.crop]+sup.grown[e.crop] ? "warn" : "ok"));
     return `<tr>
       <td><b>${c.name}</b></td><td>${sup.seed[e.crop]}</td><td>${sup.seedling[e.crop]}</td><td>${sup.grown[e.crop]}</td>
@@ -1093,7 +1254,7 @@ function renderStockTable(plan){
     </tr>`;
   }).join("");
   document.getElementById("stockTableBody").innerHTML =
-    `<div class="note" style="margin:0 0 8px">初始为示例数值，请按游戏内实际情况修改；「期数」对应可收获次数（1 天熟 1 收，2 天熟 3 收）。方案共需新播 <b>${sup.totalNeed}</b> 格，按作物统计缺口。</div>
+    `<div class="note" style="margin:0 0 8px">初始为示例数值，请按游戏内实际情况修改；17 种作物分 1 阶段（1000 分 / 1 收）与 2 阶段（2000 分 / 3 收）。方案共需新播 <b>${sup.totalNeed}</b> 格，按作物统计缺口。</div>
      <table><thead><tr><th>作物</th><th>种子</th><th>幼苗</th><th>成株</th><th>当前期数</th><th>当前状态</th><th>方案需求</th><th>本轮动作</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
@@ -1147,8 +1308,9 @@ function renderGrid(layout, plan){
       const formText = {seedling:"苗",abundant:"丰",mutant:"奇",king:"王",fallow:"待"}[p.form];
       const water = state.showWater ? `<span class="water-dot"></span>` : "";
       const corner = state.showCoords ? `<span class="corner">${x},${y}</span>` : "";
-      const title = `${layout.zones[zi].name} (${x},${y})｜${CROPS[p.crop].name}｜${p.role}`;
-      html+=`<div class="cell field form-${p.form} ${tint} ${focus} ${selected}" data-cell="${k}" title="${title}"><span class="crop-tag">${CROPS[p.crop].tag}</span><span class="form">${formText}</span>${corner}${water}</div>`;
+      const title = `${layout.zones[zi].name} (${x},${y})｜${CROPS[p.crop].name}｜${p.role}${p.role==="果王判定格"?(p.judge?"｜2×2 ✅":"｜2×2 ⚠"):""}`;
+      const bad = p.role==="果王判定格" && !p.judge ? " geo-bad" : "";
+      html+=`<div class="cell field form-${p.form} ${tint} ${focus} ${selected}${bad}" data-cell="${k}" title="${title}"><span class="crop-tag">${CROPS[p.crop].tag}</span><span class="form">${formText}</span>${corner}${water}</div>`;
     }
   }
   grid.innerHTML=html;
@@ -1175,31 +1337,29 @@ function renderDetail(layout, plan){
     <div class="k">看守归属</div><div class="v">守耕稻草人 ${scareNo}（本区 ${z.cells.size}/30 格）</div>
     <div class="k">种植内容</div><div class="v">${CROPS[p.crop].name} · ${{seedling:"普通幼苗",abundant:"丰硕株",mutant:"奇异株",fallow:"空置待料"}[p.form]}</div>
     <div class="k">功能</div><div class="v">${p.role}${p.kingId?" #"+p.kingId:""}</div>
-    <div class="k">成熟</div><div class="v">${CROPS[p.crop].days} 天熟 · ${CROPS[p.crop].days===1?"1 次收获":"可收获 3 次"}</div>`;
+    <div class="k">成熟与评分</div><div class="v">${CROPS[p.crop].stages} 阶段 · ${CROPS[p.crop].point} 分门槛 · 售价 ${CROPS[p.crop].price.join("/")}</div>
+    <div class="k">2×2 几何校验</div><div class="v">${p.role==="果王判定格"?(p.judge?"✅ ALL_OR_NOTHING 通过（2×2 全程含同品种 1 丰 + 1 奇）":"⚠ 未通过，请补母株"):"非判定格"}</div>`;
   note.className = "note" + (p.form==="abundant"||p.form==="mutant" ? " king-note" : "");
   note.textContent = p.note;
 }
 
 function renderGuide(layout, plan){
-  const goal=goalById(state.goalId);
   const list=[
-    `<b>稻草人全覆盖：</b>${layout.zones.length} 个守耕稻草人分别看守 ${layout.zones.map(z=>z.cells.size).join(" + ")} = 90 格，各区四向连通且 ≤30 格，区之间留道路不串区。`,
-    `<b>每日必做：</b>浇水一次最多覆盖横向 3×2 共 6 格；浇水顺带施肥，每株一个生长周期只能施一次肥。断水会退化并招虫。`,
-    `<b>优先增产：</b>已按「${CROPS[state.mainCrop].name} · ${FORM_LABEL[state.focusForm]}」重排补货区与核心九宫格${state.focusForm==="mutant"?"（混种补货占比提高到 2/3）":state.focusForm==="abundant"?"（补货区全同植主攻作物）":state.focusForm==="king"?"（单区最多排 8 组 2×2 融合阵）":"（补货区优先 1 天熟快收品种）"}。`
+    `<b>权限门槛（BOpenStateCfg）：</b>种植 Lv.2 解锁丰硕/奇异；Lv.7（累计收获 ≥60）解锁梦幻果王 rank3；Lv.13 满级（收获 ≥350 + 1 个普通果王）开启焕彩果王与 5 档硬保底。`,
+    `<b>2×2 几何硬门槛（ALL_OR_NOTHING）：</b>含待测幼苗的任意 2×2 同类方块，从幼苗第 1 阶段起每次结算都必须持续同时存在已成熟的同品种 <b>1 丰硕 + 1 奇异</b>，母株不可中途采摘或临熟补放；否则 rank3 锁死 0%。`,
+    `<b>评分与施肥（BCropGradeCfg / RankCfg）：</b>每阶段满浇水 +1000，生虫未除 −50，精品提质肥全周期 +100（1 阶 1100 / 2 阶 2100 → 果王 <b>8%</b>）；裸浇水 1000/2000 → <b>4%</b>。普通果王静态表<b>无保底</b>，期望 12.5 / 25.0 格次。`
   ];
   if(state.goalId==="giant"){
-    list.push(`<b>丰硕逻辑：</b>九宫格及整区全种「${CROPS[state.mainCrop].name}」，同种相邻（含斜向）越密、每日浇水不中断，成熟时越易结出丰硕果实。`);
-    list.push(`<b>风险：</b>同植密集更易生害虫，发现状态不佳用捕虫网除虫并补浇。`);
+    list.push(`<b>丰硕权重（giantweight）：</b>基础 1，每阶段周围每多 1 株同类 +5，同类 ≥3 株每阶段再 +10；代价是同类每株 insectpoint +3，务必及时除虫。`);
   }else if(state.goalId==="mutant"){
-    list.push(`<b>奇异逻辑：</b>4 种 1 天熟作物棋盘交错，保证每格周围 8 格尽量不同种；成熟瞬间判定，没出就正常收获重播。`);
-    list.push(`<b>省时：</b>1 天熟（水稻/辣椒/小麦/大蒜/火龙果）轮转最快，适合冲种植能力 Lv4 / Lv8 的奇异课题。`);
+    list.push(`<b>奇异权重（alienweight）：</b>每阶段周围每多 1 异种 +5，已施肥且异种 ≥1 再 +10（单阶段上限 75）；异种 ≥3 株令 insectpoint −20，混种 + 施肥既高产又抑虫。`);
   }else{
-    list.push(`<b>九宫格双线：</b>丰硕区全种「${CROPS[state.mainCrop].name}」；奇异区混种 ≥3 种、中心放目标品种，两区最好间隔 1 格避免相互干扰。`);
-    list.push(`<b>高概率果王带：</b>中间一排丰/奇交替，上下两排铺未成熟同种幼苗（任取相邻 2×2 都含 1 丰 + 1 奇 + 2 幼苗）；幼苗成熟那一刻逐株判定，需问苗 Lv6 并完成收获 60 作物课题。`);
+    list.push(`<b>当前阵型：</b>${state.unitMode==="band3x3"?"3×3 双母株高效带（中排 丰奇丰 / 奇丰奇，上下 6 待测，2~3 株母株驱动 6 次判定）":"3×2 共享母株阵（中列 1 丰 + 1 奇，左右 4 待测，1 对母株驱动 4 次判定）"}；每格判定均已用 2×2 ALL_OR_NOTHING 规则复核 ${plan.judgeTotal} 格。`);
+    list.push(`<b>围花决定焕彩颜色（searchrange=1）：</b>果王转焕彩后扫描周围 1 格活体植物色系标签；仅花/花苞、成熟作物、灌木、树有效，<b>家具与未成熟幼苗不带标签</b>。普通变色阈值 2（自色冲突 T3 为 4），水晶阈值 4（胡萝卜/大蒜黄雾为 6），天气与生态值 0 关联。`);
   }
   if(state.goalId==="dual" || state.goalId==="king"){
     const st=currentStock(), used=plan.usedAb+plan.usedMu, have=st.mutant+st.abundant;
-    list.push(`<b>库存落地：</b>投入 ${plan.usedAb} 丰硕 + ${plan.usedMu} 奇异（${used}/${have} 株，按品种：${stockDetail(st)}），高概率融合带 ${plan.bandCount} 条 + 2×2 阵 ${plan.activeKings-plan.bandCount} 组，每轮共 <b>${plan.judgeTotal} 次</b>幼苗成熟判定${have>used?`；未落地的 ${have-used} 株留在背包`:"，材料全部用上"}；只有同品种才能配果王，变异株别采摘，用铲子整株挖起保存。`);
+    list.push(`<b>库存落地：</b>投入 ${plan.usedAb} 丰硕 + ${plan.usedMu} 奇异（${used}/${have} 株，按品种：${stockDetail(st)}），形成 ${plan.activeKings} 组阵（其中 3×3 双母株带 ${plan.bandCount} 组）、<b>${plan.judgeTotal} 格有效果王判定</b>${have>used?`；未落地的 ${have-used} 株留在背包`:"，材料全部用上"}；不同品种不可互配，变异株用铲子整株挖起保存。`);
   }
   document.getElementById("guideList").innerHTML = list.map(t=>"<li>"+t+"</li>").join("");
 }
@@ -1209,51 +1369,80 @@ function renderAdvice(layout, plan){
   const st=currentStock();
   const lines=[];
   if(state.goalId==="giant"){
-    lines.push(`本轮把 <b>${layout.zones.length} 个区全部种「${main}」</b>，共 90 株同种连片；其中标「丰硕九宫格核心」的 3×3 是判定最集中的位置。`);
-    lines.push(`每天用洒水桶按 3×2 走一遍（15 次可浇完 90 格），同时施一次肥；出丰硕后整株挖起存背包，用于后续果王合成或交课题。`);
+    lines.push(`本轮 <b>${layout.zones.length} 个区全种「${main}」</b>共 90 株同种连片；3×3 核心区同类 ≥5 株，每阶段 +5×同类数、≥3 再 +10，是刷丰硕母株的最高权重位。`);
+    lines.push(`注意同植每株 insectpoint +3：每天按 3×2 走一遍（15 次浇完 90 格）并勤用捕虫网；生虫未除 −50 会直接把 2 阶 2000 压到 1950、果王归 0。`);
   }else if(state.goalId==="mutant"){
-    lines.push(`按棋盘混种 1 天熟的「水稻 / 辣椒 / 小麦 / 大蒜 / 火龙果」，<b>不用等 2 天作物</b>，每天成熟、每天判定奇异。`);
-    lines.push(`刷出「${main}」的奇异株时先挖起保留；若奇异与丰硕凑成同品种各 1 株，随时可切回「双线囤积」或「果王冲刺」开 2×2 融合阵。`);
+    lines.push(`按棋盘混种 5 种 1 天熟作物（水稻/辣椒/小麦/大蒜/火龙果）轮转最快；每阶段异种相邻 +5、施肥且异种 ≥1 再 +10，异种 ≥3 株还让虫值 −20。`);
+    lines.push(`刷出目标品种奇异株后整株挖起保留；与同品种丰硕各 1 株配对后即可切回「双线囤积」开 3×2 共享母株阵。`);
   }else{
-    if(plan.bands.length){
-      plan.bands.forEach(b=>{
-        const cname=CROPS[b.crop].name;
-        const row=b.seq.map(s=>s==="abundant"?"丰":"奇");
-        lines.push(`<b>高概率融合带 #${b.id}（${cname} · ${b.horizontal?row.join(" ")+" 横排":"竖排 "+row.join(" / ")}）：</b>中间一排移栽 ${b.usedAb} 株丰硕${cname} + ${b.usedMu} 株奇异${cname}，丰/奇交替；上下两排共 ${b.judge} 格全补「${cname}」<b>未成熟普通幼苗</b>。每株幼苗成熟瞬间各触发 1 次判定 → 本带 <b>${b.judge} 次/轮</b>，比只摆 1 组 2×2（1 丰 1 奇、2 次判定）多 ${b.judge-2} 次，且 ${b.usedAb+b.usedMu} 株同品种变异全用上。`);
-      });
-      lines.push(`每天浇水 + 施肥不中断；没出果王就正常收普通作物，用铲子把丰/奇整株挖起，补一批即将成熟的幼苗继续判。不同品种的奇异与丰硕<b>不能互配</b>。`);
-    }
+    plan.units.forEach(u=>{
+      const c=CROPS[u.crop];
+      const shape=u.band?"3×3 双母株带（"+(u.usedAb>=2?"丰 奇 丰":"奇 丰 奇")+"）":"3×2 共享母株阵（中列 丰/奇）";
+      lines.push(`<b>阵 #${u.id} · ${c.name} ${shape}：</b>投入 ${u.usedAb} 丰 + ${u.usedMu} 奇（成熟母株），驱动 <b>${u.judge} 格</b>同品种未成熟幼苗判定；单格 ${plan.kingRate}%，本阵每轮至少出 1 果王的概率 ${(100*(1-Math.pow(1-plan.kingRate/100,u.judge))).toFixed(1)}%。母株从第 1 阶段持续在位，不可采收移动。`);
+    });
+    if(!plan.units.length) lines.push(`当前无同品种 1 丰 + 1 奇可配对，<b>所有 2×2 果王判定均锁死 0%</b>；请先用补货九宫格刷母株（同种刷丰、异种+施肥刷奇）。`);
     const landed={}; ALL_CROPS.forEach(c=>landed[c]={a:0,m:0});
     plan.forEach(v=>{ if(v.form==="abundant") landed[v.crop].a++; if(v.form==="mutant") landed[v.crop].m++; });
     const leftovers=ALL_CROPS.filter(c=>st.byCrop[c].abundant>landed[c].a || st.byCrop[c].mutant>landed[c].m)
       .map(c=>CROPS[c].name+"（奇异 "+(st.byCrop[c].mutant-landed[c].m)+" / 丰硕 "+(st.byCrop[c].abundant-landed[c].a)+"）");
     if(leftovers.length){
-      const cross = st.mutant>0 && st.abundant>0 && stockPairable(st)===0;
-      lines.push(`未落地变异株：${leftovers.join("、")}${cross?"。<b>注意：现有奇异与丰硕分属不同品种，按规则不能配成果王</b>，需先刷出同品种的另一类":"。同一品种内两类数量差 ≤1 才能全部排进交替带，多出的同类留在背包先刷另一类"}。`);
-    }else if(!plan.bands.length){
-      lines.push(`当前库存奇异 ${st.mutant} / 丰硕 ${st.abundant} <b>无法同品种配对</b>（果王需同品种各 1 株）。本轮先把融合位留空，全力跑「丰硕九宫格 + 奇异九宫格」刷素材。`);
+      const cross=st.mutant>0 && st.abundant>0 && stockPairable(st)===0;
+      lines.push(`未落地变异株：${leftovers.join("、")}${cross?"。<b>注意：现有奇异与丰硕分属不同品种，按规则不能配成果王</b>":"。多出的同类留在背包，先刷同品种另一类再开阵"}。`);
     }
-    lines.push(`没出变异的普通作物正常收获；已刷到的变异株一律<b>铲起保留</b>，不直接采摘。`);
+    const mc=MUTANT_CHECK[Math.min(4,state.commonnum)];
+    lines.push(`<b>焕彩保底与收割顺序：</b>当前连续普通果王 ${state.commonnum} 次，下一次出果王有 <b>${mc.p}%</b> 概率转焕彩（第 5 次 100% 必出，E[X]=3.124）。当 commonnum ≥3 时，优先让已围好目标色花圈、高价值的 2 阶作物（300/450/540）完成成熟结算。`);
+    lines.push(`<b>围花避坑：</b>换到「焕彩与围花」页选目标水晶色后，在 4×4 外圈 12 格堆足目标色活体植物（水晶 ≥4，胡萝卜/大蒜黄雾 ≥6），并清空周围杂色树/灌木/花，避免普通变色阈值 ≥2 被误激活稀释权重。`);
   }
   const sup=calcSupport(plan);
   const urgent=state.entries.filter(e=>e.status==="pest"||e.status==="dry"||e.status==="mature");
-  if(urgent.length){
-    lines.push(`<b>先处理田间状态：</b>${urgent.map(e=>CROPS[e.crop].name+"（"+(STATUSES.find(s=>s.v===e.status)||{}).label+"）").join("、")}——缺水先浇、有虫先除、已熟先收再按图补种。`);
-  }
-  lines.push(`<b>库存落地：</b>方案共需新播 ${sup.totalNeed} 格；当前种子 ${sup.sumSeed} + 幼苗 ${sup.sumSeedling} + 成株 ${sup.sumGrown}，可直接落地 ${sup.ready} 格，还缺 <b>${sup.short} 格</b>${sup.short>0?"（格连商店种子 2 碎钱/个，补足后再按图播种）":"，库存已够铺满"}。`);
+  if(urgent.length) lines.push(`<b>先处理田间状态：</b>${urgent.map(e=>CROPS[e.crop].name+"（"+(STATUSES.find(s=>s.v===e.status)||{}).label+"）").join("、")}——缺水浇、有虫除、已熟收后按图补种；生虫 −50 会直接锁死果王。`);
+  lines.push(`<b>库存落地：</b>方案共需新播 ${sup.totalNeed} 格；当前种子 ${sup.sumSeed} + 幼苗 ${sup.sumSeedling} + 成株 ${sup.sumGrown}，可直接落地 ${sup.ready} 格，还缺 <b>${sup.short} 格</b>。`);
+  lines.push(`<b>施肥推荐：</b>${state.fertilizer
+    ? `本轮按<b>精品提质肥</b>（id=20081，N≥8 K≥2，+100 → 8%）计算，优先给 ${plan.judgeTotal} 个判定格全周期保供；原料 N 用蘑菇/果实/水果食品/花/木，K 用树/灌木/草。`
+    : `当前裸浇水档 4%；给 ${plan.judgeTotal} 个判定格改施<b>精品提质肥</b>（N≥8 K≥2）可翻倍到 8%、期望 25.0 → 12.5 格次，详见「评分与肥料 → ⑤ 施肥方案推荐」。`}生虫未除 −50 会锁死无肥果王，提质肥可兜底；好友帮忙只推稀有、不推果王。`);
   document.getElementById("adviceBody").innerHTML = lines.map(t=>"<p>"+t+"</p>").join("");
 }
 
 function renderVerify(layout, verify){
   if(!state.verifyOpen){document.getElementById("verifyBox").style.display="none";return;}
+  const plan=currentPlan();
   const rows=verify.report.map((r,i)=>`
     <tr><td><b>${i+1}</b> ${r.name}</td><td>${r.size} 格</td><td>${r.conn===r.size?"✅ 连通":"⚠ 断开 "+r.conn}</td><td>${r.within?"≤30 ✅":"超 30 ⚠"}</td><td>(${r.scare.x},${r.scare.y})</td></tr>`).join("");
   document.getElementById("verifyBox").innerHTML=`
     <div class="note ${verify.ok?"":"warn"}" style="margin-top:10px">
-      <b>${verify.ok?"校验通过":"校验异常"}：</b>田格总计 ${verify.total}/90，重复 ${verify.dup}，跨区相邻 ${verify.cross}，稻草人压田 ${verify.scareOnField}；每区四向连通且不超过 30 格，区间由道路隔断。
+      <b>${verify.ok?"覆盖校验通过":"覆盖校验异常"}：</b>田格总计 ${verify.total}/90，重复 ${verify.dup}，跨区相邻 ${verify.cross}，稻草人压田 ${verify.scareOnField}；每区四向连通且不超过 30 格，区间由道路隔断。
       <table class="check-table"><thead><tr><th>稻草人区</th><th>田格</th><th>连通</th><th>上限</th><th>摆放坐标</th></tr></thead><tbody>${rows}</tbody></table>
-    </div>`;
+    </div>
+    <div class="note ${plan.invalidJudge?"warn":"ok"}" style="margin-top:8px">
+      <b>2×2 几何硬门槛校验（ALL_OR_NOTHING）：</b>${plan.activeKings} 组阵、<b>${plan.judgeTotal} 格有效判定</b>，失效 ${plan.invalidJudge} 格；每个待测幼苗格均检查其覆盖的全部 2×2，须至少一个持续含同品种 1 成熟丰硕 + 1 成熟奇异。单格果王率 ${plan.kingRate}%（普通果王静态表无保底）。
+    </div>
+    ${renderBlockClaim()}`;
   document.getElementById("verifyBox").style.display="block";
+}
+
+/* 「9×10 一大块变异最好」传言核查：以 PC live_1.0 静态配置为唯一依据 */
+function renderBlockClaim(){
+  const block9={
+    name:"9×10 整块（3 条 3×10 无缝并排）",
+    zones:[
+      {name:"A",cells:rect(0,0,3,10),scare:{x:1,y:10}},
+      {name:"B",cells:rect(3,0,3,10),scare:{x:4,y:10}},
+      {name:"C",cells:rect(6,0,3,10),scare:{x:7,y:10}}
+    ]
+  };
+  const items=LAYOUTS.concat([block9]).map(l=>{
+    const s=geometryStats(l), v=verifyLayout(l);
+    return `<tr><td>${l.name}${l.id==="strip"?" ★":""}</td><td>${s.full8}/90</td><td>${s.avgN}</td><td>${s.units32} 组 / ${s.judgeCap} 格</td><td>${v.ok?"✅ 通过":"⚠ 跨区 "+v.cross}</td></tr>`;
+  }).join("");
+  return `
+    <div class="note" style="margin-top:8px">
+      <b>「9×10 一大块地变异效果最好」核查：静态配置不成立。</b>报告全量 17 张 BCrop* 表中没有任何「整块连片面积 / 单区格数」加成变量：
+      ① 丰硕/奇异（rank2）只看每株<b>周围邻株</b>（同类每株 +5、≥3 再 +10；异种每株 +5、施肥且异种≥1 再 +10，单阶段上限 75）；
+      ② 梦幻果王（rank3）只由 <b>2×2 ANY_SQUARE / ALL_OR_NOTHING</b> 几何门槛 + rankpoint（4%/8%）决定；
+      ③ 焕彩只扫果王<b>周围 1 格（searchrange=1）</b>活体植株色系标签。三者都是局部邻域判定，所以 8 邻格种满即可拿满公式收益，不需要 90 格连成一块。
+      <table class="check-table"><thead><tr><th>结构</th><th>满 8 邻格</th><th>平均邻格</th><th>分区内 3×2 阵上限 / 判定格</th><th>覆盖校验</th></tr></thead><tbody>${items}</tbody></table>
+      <span class="wb-sub">9×10 唯一真实差异是「满 8 邻格」更多（56/90），但现有「三田竖列 · 3×2 浇水流」的 3×2 阵容量与 9×10 同为 <b>15 组 / 60 判定格</b>（90÷6 的理论上限），且中间留道、跨区相邻为 0；9×10 无缝并排会产生 20 处跨区相邻（此项为工作台保守约束，非报告条目），若合成 1 个稻草人区则 90 格超出 ≤30 上限（稻草人口径沿用社区/游戏内说明，报告未涉及）。</span>
+    </div>`;
 }
 
 function currentStock(){
@@ -1279,7 +1468,7 @@ function stockPairable(st){
 function refreshCalc(layout, plan, verify){
   layout = layout || layoutById(state.layoutId);
   verify = verify || verifyLayout(layout);
-  plan = plan || buildPlan(layout,state.goalId,currentStock(),state.mainCrop,state.focusForm);
+  plan = plan || buildPlan(layout,state.goalId,currentStock(),state.mainCrop,state.focusForm,state.unitMode);
   renderSummary(layout,plan,verify);
   renderGrid(layout,plan);
   renderDetail(layout,plan);
@@ -1290,8 +1479,188 @@ function refreshCalc(layout, plan, verify){
   renderRecalcMsg(plan);
 }
 
+/* ---------- 评分引擎与焕彩围花（静态配置实证） ---------- */
+function calcScore(){
+  const c=CROPS[state.scoreCrop]||CROPS.melon, s=state.score, per=c.stages;
+  let rp=0;
+  if(s.watered) rp+=1000*per; else rp+=50*per;
+  if(s.insect) rp-=50*per;
+  rp+=s.friendWater*20+(s.friendInsect?10:0);
+  if(s.superFert) rp+=100;
+  if(s.fastFert) rp+=1000;
+  const pass=rp>=c.point;
+  let w;
+  if(!pass){w={rank0:20,rank1:60,rank2:20,rank3:0};}
+  else if(s.superFert){w={rank0:0,rank1:77,rank2:15,rank3:8};}
+  else{const rare=4+s.friendWater*4+(s.friendInsect?2:0);w={rank0:0,rank1:96-rare,rank2:rare,rank3:4};}
+  const rate=w.rank3/100;
+  return {c,s,rp,pass,w,rate,expKing:rate?Math.round(100/(rate*100)*10)/10:null,
+    cum25:rate?100*(1-Math.pow(1-rate,25)):0};
+}
+function renderScore(){
+  const r=calcScore(), c=r.c, s=r.s;
+  const sel=document.getElementById("scoreCrop");
+  const opts=ALL_CROPS.map(k=>`<option value="${k}" ${k===state.scoreCrop?"selected":""}>${CROPS[k].name}（${CROPS[k].stages} 阶段 · ${CROPS[k].point} 分）</option>`).join("");
+  if(sel.innerHTML!==opts) sel.innerHTML=opts;
+  sel.value=state.scoreCrop;
+  document.getElementById("scWater").checked=!!s.watered;
+  document.getElementById("scInsect").checked=!!s.insect;
+  document.getElementById("scSuperFert").checked=!!s.superFert;
+  document.getElementById("scFastFert").checked=!!s.fastFert;
+  document.getElementById("scFriendWater").value=s.friendWater;
+  document.getElementById("scFriendInsect").checked=!!s.friendInsect;
+  const bars=[["瘦小 rank0",r.w.rank0,"#94a3b8"],["普通 rank1",r.w.rank1,"#60a5fa"],["稀有 rank2（丰/奇）",r.w.rank2,"#a78bfa"],["梦幻果王 rank3",r.w.rank3,"#f59e0b"]];
+  document.getElementById("scoreResult").innerHTML=`
+    <div class="kpi-line">
+      <div class="kpi-mini"><div class="k">累计 rankpoint</div><div class="v" style="color:${r.pass?"#065f46":"#b91c1c"}">${r.rp} / ${c.point}</div></div>
+      <div class="kpi-mini"><div class="k">果王门槛</div><div class="v">${r.pass?"✅ 达标":"⛔ 锁死 0%"}</div></div>
+      <div class="kpi-mini"><div class="k">单格果王率</div><div class="v">${r.rate*100}%</div></div>
+      <div class="kpi-mini"><div class="k">期望格次</div><div class="v">${r.expKing||"—"}</div></div>
+    </div>
+    <div style="margin-top:10px">${bars.map(([nm,v,col])=>`<div class="bar-row"><span class="bar-name">${nm}</span><div class="bar-bg"><div class="bar-fill" style="width:${v}%;background:${col}"></div></div><span class="bar-val">${v}%</span></div>`).join("")}</div>
+    <div class="wb-note ${r.pass?"ok":""}" style="margin-top:10px">${r.pass
+      ? `${c.name}为 ${c.stages} 阶段 / ${c.point} 分作物：当前 ${r.rp} 分过线，${s.superFert?"已施精品提质肥 → 果王 8%（12.5 格次期望）":"裸浇水档 → 果王 4%（25.0 格次期望）"}。普通果王静态表无保底，每次成熟独立抽签。`
+      : `${c.name}需 ${c.point} 分，当前仅 ${r.rp} 分；漏浇（+50/阶）或生虫未除（−50/阶）会直接跌破门槛，rank3 锁死 0%。${s.fastFert&&c.stages===1?"速生促根肥 +1000 是补偿 2 阶段作物少浇 1 天的，1 阶段不需要。":""}`}</div>`;
+  const rows=[
+    ["浇水但生虫未除","950 / 1950","80% 普通 · 20% 稀有","0%","生虫 −50 直接锁死"],
+    ["满浇水无虫 / 速生肥","1000 / 2000","92% 普通 · 4% 稀有","4%","基础档，期望 25.0 格次"],
+    ["满浇水 + 好友浇水×1","1020 / 2020","88% 普通 · 8% 稀有","4%","仅推稀有，不推果王"],
+    ["满浇水 + 好友浇水×2","1040 / 2040","84% 普通 · 12% 稀有","4%","仅推稀有，不推果王"],
+    ["满浇水 + 精品提质肥","1100 / 2100","77% 普通 · 15% 稀有","8%","★最优，期望 12.5 格次"]
+  ];
+  document.getElementById("scoreTable").innerHTML=`<table class="wb-table"><thead><tr><th>操作组合</th><th>rankpoint（1阶/2阶）</th><th>普通 / 稀有</th><th>果王</th><th>说明</th></tr></thead><tbody>`+
+    rows.map((a,i)=>`<tr${i===4?' style="background:#fffbeb"':""}><td><b>${a[0]}</b></td><td>${a[1]}</td><td>${a[2]}</td><td><b>${a[3]}</b></td><td>${a[4]}</td></tr>`).join("")+`</tbody></table>`;
+  document.getElementById("scoreExpect").innerHTML=`
+    <div class="pick-scroll"><table class="wb-table"><thead><tr><th>判定次数 n</th><th>4%（裸浇水）累计至少 1 果王</th><th>8%（提质肥）累计至少 1 果王</th></tr></thead><tbody>`+
+    [1,5,10,13,20,25,30].map(n=>`<tr><td>${n} 次</td><td>${(100*(1-Math.pow(.96,n))).toFixed(1)}%</td><td>${(100*(1-Math.pow(.92,n))).toFixed(1)}%</td></tr>`).join("")+`</tbody></table></div>
+    <div class="wb-sub" style="margin-top:6px">提质肥把期望从 25.0 格次压到 12.5 格次；25 次累计命中率 64.0% → 87.6%。</div>`;
+  renderFertPlan();
+}
+
+/* ---------- 施肥方案推荐（跟随当前布局/目标/库存动态联动，依据 PDF 静态配置） ---------- */
+function renderFertPlan(){
+  const box=document.getElementById("fertPlan");
+  if(!box) return;
+  const plan=currentPlan(), layout=layoutById(state.layoutId), goal=goalById(state.goalId);
+  const n=plan.judgeTotal, rate=state.fertilizer?8:4, exp=state.fertilizer?"12.5":"25.0";
+  const hasKing=(state.goalId==="dual"||state.goalId==="king");
+  const cnt=state.commonnum, nextPct=cnt>=4?100:[10,20,50,60][cnt];
+  const rows=[
+    ["★ 首选 · 精品提质肥（SUPERIOR，id=20081）","N ≥ 8 且 K ≥ 2；基础产出权重 25% + 最高优先级额外 +20%","全周期 +100 → 1100 / 2100","<b>8%</b>（12.5 格次）","果王 / 焕彩冲刺唯一翻倍手段；生虫 −50 后仍 1050 / 2050 守住档位"],
+    ["备选 · 速生促根肥（FASTER）","2 阶段作物跳过 1 天生长时补 1 次浇水缺口","全周期 +1000 → 1000 / 2000","4%（25.0 格次）","赶进度或提质肥不足时保 4% 档；1 阶段作物本身满浇 1000，不需要"],
+    ["素材辅助 · 保持施肥 + 混种","已施肥且周围不同类 ≥1 每阶段额外 +10（单阶段上限 75）","配合异种每株 +5；异种 ≥3 虫值 −20","刷 rank2（丰/奇）","Row18 奇异加成 + 抑虫；提质肥/速生肥均属已施肥状态"]
+  ];
+  const steps=hasKing
+    ? `<li>本轮有 <b>${n} 个果王判定格</b>：逐格全周期保供<b>精品提质肥</b>（N≥8、K≥2），按 ${state.fertilizer?"8%":"4%"} 果王率、期望 ${exp} 格次计算。</li>
+       <li>母株从幼苗第 1 阶段起全程在位（ALL_OR_NOTHING），期间不采摘、不移动；先浇水再查虫，见虫即除。</li>
+       <li>提质肥不够时优先覆盖 2 阶段三轮作物（2000 分门槛，生虫 −50 的兜底价值更高）与已围目标色花的判定格。</li>`
+    : `<li>当前目标「${goal.name}」不铺果王阵（判定格 0）：施肥服务于 rank2 权重，不产生 8% 果王档。</li>
+       <li>${state.goalId==="giant"?"同植每株虫值 +3/株，同植连片（同类每株 +5、≥3 再 +10）务必配提质肥并勤除虫。":"混种 + 施肥同时吃 Row18 每阶段 +10 与异种 ≥3 虫值 −20，优先 1 天熟作物加快轮转。"}</li>`;
+  box.innerHTML=`
+    <div class="note ${state.fertilizer?"ok":"warn"}" style="margin:0 0 10px">
+      <b>当前方案联动：</b>${layout.name} / ${goal.name} / 主作物 ${CROPS[state.mainCrop].name} · ${hasKing
+        ? `果王判定格 <b>${n}</b> · 果王率 <b>${rate}%</b>（期望 ${exp} 格次）。`
+        : "不铺果王阵（果王档不适用），施肥作用于 rank2 权重。"}
+      ${state.fertilizer
+        ? "已开启精品提质肥（N≥8 K≥2）推荐口径。"
+        : (hasKing
+          ? `当前为裸浇水 4% 档；<button type="button" class="wb-btn primary sm" id="btnApplyFertPlan" style="margin-left:6px">★ 一键切换精品提质肥方案 → 8%</button>`
+          : `<button type="button" class="wb-btn primary sm" id="btnApplyFertPlan" style="margin-left:6px">★ 开启精品提质肥（提 rank2 + 抗虫兜底）</button>`)}
+    </div>
+    <div class="pick-scroll"><table class="check-table"><thead><tr><th>方案</th><th>配肥条件（BFertilizerTypeCfg / NPKCfg）</th><th>rankpoint</th><th>果王率</th><th>适用与依据</th></tr></thead><tbody>
+      ${rows.map((r,i)=>`<tr${i===0?' style="background:#fffbeb"':""}><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}
+    </tbody></table></div>
+    <div class="wb-note" style="margin-top:10px">
+      <b>配肥原料：</b>N ← 蘑菇 / 作物果实 / 水果食品 / 花 / 木；K ← 树 / 灌木 / 草（BFertilizerNPKCfg）。<br>
+      <b>本轮执行清单：</b><ol style="margin:4px 0 0 18px;padding:0">${steps}</ol>
+      <b>红线：</b>漏浇 +50/阶、生虫未除 −50/阶；裸浇水遇虫 950 / 1950 直接锁死 0%，提质肥可兜底。好友帮浇 +20 / 帮除虫 +10 仅推稀有（4%→8%→12%），<b>不能</b>替代提质肥把果王推到 8%。
+      ${cnt>=3?`<br><b>与焕彩保底衔接：</b>当前 commonnum = ${cnt}，下一次果王焕彩概率 <b>${nextPct}%</b>${cnt>=4?"（硬保底必出）":""}；把围好目标色花、已施提质肥的成熟结算优先排到这一轮。`:""}
+      <br><span class="wb-sub">边界：产出权重与 NPK 配方为静态表 100% 实证；最终抽签在服务端，服务端未下发的隐藏加成不作臆断。</span>
+    </div>`;
+}
+function targetVariantInfo(){
+  const c=CROPS[state.targetCrop]||CROPS.melon;
+  if(state.targetVar==="crystal"){
+    const k=c.crystal;
+    return {name:k.name,tags:k.tags,threshold:k.threshold,tpl:k.tpl,collide:k.collide,rate:k.rate,rateAlt:k.rateAlt,isCrystal:true};
+  }
+  const n=c.normal[Number(state.targetVar)||0];
+  return {name:n.name,tags:n.tags,threshold:n.tpl===3?4:2,tpl:n.tpl||1,collide:tplCollide(c,n),rate:null,rateAlt:null,isCrystal:false};
+}
+function tplCollide(c,n){
+  return c.crystal.tags.every(t=>n.tags.includes(t)) ? "与水晶撞色" : "—";
+}
+function renderMutant(){
+  const n=Math.min(4,Math.max(0,state.commonnum)), row=MUTANT_CHECK[n];
+  document.getElementById("commonnum").value=n;
+  document.getElementById("mutantPity").innerHTML=`
+    <div class="kpi-line">
+      <div class="kpi-mini"><div class="k">第 ${n+1} 个果王 · 焕彩率</div><div class="v" style="color:${row.p===100?"#b91c1c":"#1d4ed8"}">${row.p}%</div></div>
+      <div class="kpi-mini"><div class="k">普通 / 焕彩权重</div><div class="v" style="font-size:14px">${row.common?row.common:"0"} : ${row.mutant}</div></div>
+      <div class="kpi-mini"><div class="k">恰好第 ${n+1} 次命中</div><div class="v">${row.exact}%</div></div>
+      <div class="kpi-mini"><div class="k">前 ${n+1} 次累计</div><div class="v">${row.cum}%</div></div>
+    </div>
+    <div class="wb-note ${row.p===100?"":"ok"}" style="margin-top:8px">${row.p===100
+      ? "<b>硬保底触发：</b>已连续 4 个普通果王，下一个果王 100% 转焕彩！优先让已围好目标色花圈、高价值 2 阶作物成熟结算。命中后 commonnum 清零。"
+      : `当前连续普通果王 ${n} 次，再出 ${4-n} 个普通果王即触发 100% 硬保底；长期期望 <b>3.124 个果王出 1 个焕彩</b>（等效 32.01%）。`}</div>`;
+  const tc=document.getElementById("targetCrop"), tv=document.getElementById("targetVar");
+  const cropOpts=ALL_CROPS.map(c=>`<option value="${c}" ${c===state.targetCrop?"selected":""}>${CROPS[c].name}</option>`).join("");
+  if(tc.innerHTML!==cropOpts) tc.innerHTML=cropOpts;
+  tc.value=state.targetCrop;
+  const c=CROPS[state.targetCrop], varOpts=[
+    `<option value="crystal" ${state.targetVar==="crystal"?"selected":""}>水晶 · ${c.crystal.name}（${c.crystal.tags.join("/")} · T${c.crystal.tpl}/≥${c.crystal.threshold}）</option>`,
+    ...c.normal.map((v,i)=>`<option value="${i}" ${state.targetVar===String(i)?"selected":""}>${v.tpl===3?"T3 ":""}普通变色 · ${v.name}（${v.tags.join("/")} · ≥${v.tpl===3?4:2}）</option>`)
+  ].join("");
+  if(tv.innerHTML!==varOpts) tv.innerHTML=varOpts;
+  tv.value=String(state.targetVar);
+  const t=targetVariantInfo();
+  const primary=t.tags.find(x=>COLOR_INFO[x])||"绿";
+  const ci=COLOR_INFO[primary];
+  const need=t.tags.length>1 ? Math.max(t.threshold,4) : (t.threshold>=6?8:(t.threshold>=4?6:4));
+  const outer=[];
+  for(let y=0;y<4;y++) for(let x=0;x<4;x++){
+    if(x>=1&&x<=2&&y>=1&&y<=2) continue;
+    outer.push({x,y});
+  }
+  const ring=new Map(outer.slice(0,need).map(p=>[key(p.x,p.y),true]));
+  const cells=[];
+  for(let y=0;y<4;y++) for(let x=0;x<4;x++){
+    const k=key(x,y);
+    if(x>=1&&x<=2&&y>=1&&y<=2){
+      const core=[["丰硕","mother"],["奇异","mother"],["待测①","test"],["待测②","test"]][(y-1)*2+(x-1)];
+      cells.push(`<div class="c core ${core[1]}" title="2×2 母株阵">${core[0]}</div>`);
+    }else if(ring.has(k)){
+      cells.push(`<div class="c ring" title="目标色活体植物">✿${primary}<br>目标色</div>`);
+    }else cells.push(`<div class="c" title="留空，禁止杂色植物">空地<br>清杂色</div>`);
+  }
+  document.getElementById("flowerPlan").innerHTML=`
+    <div class="diff-box" style="margin:10px 0 2px">
+      <span class="diff-pill purple">${c.name} → ${t.name}</span>
+      <span class="diff-pill gold">目标标签 ${t.tags.join(" / ")}</span>
+      <span class="diff-pill">T${t.tpl} · 阈值 ≥${t.threshold} 株</span>
+      ${t.rate?`<span class="diff-pill add">定向水晶率 ${t.rate}%（替换制 ${t.rateAlt}%）</span>`:`<span class="diff-pill">普通变色</span>`}
+    </div>
+    <div class="geo-4x4">${cells.join("")}</div>
+    <div class="wb-note">
+      <b>4×4 围花规则（searchrange=1）：</b>外圈 12 格内放 <b>≥${t.threshold} 株</b>带「${t.tags.join("/")}」的活体植物（建议 ${need} 株留余量），其余格与田边 1 格<b>清空杂色</b>——普通变色只需 ≥2 株就激活，杂色会膨胀权重分母腰斩水晶率。<br>
+      <b>廉价平替：</b>${ci.cheap}（该色共 ${ci.count} 种有效活体植物；花株：${ci.flowers}；成熟作物：${ci.crops}；树/灌木：${ci.trees}）。<br>
+      <b>撞车与特例：</b>${t.collide&&t.collide!=="—"?"撞车变色 "+t.collide+"；":"独享色；"}家具与<b>未成熟幼苗不带色系标签</b>；湖青甜瓜独认变异青，胡萝卜/大蒜黄雾需 ≥6 株；番茄/辣椒芝粉、土豆瑰黄为 T3 ≥4 株；天气与生态 0 关联。
+    </div>`;
+  document.getElementById("cropTable").innerHTML=`<table class="wb-table"><thead><tr><th>作物</th><th>阶段·线</th><th>自身色</th><th>3 普通变色</th><th>水晶材质</th><th>模板/阈值</th><th>撞车</th><th>定向水晶率</th><th>售价</th></tr></thead><tbody>`+
+    ALL_CROPS.map(k=>{
+      const x=CROPS[k];
+      return `<tr><td><b>${x.name}</b></td><td>${x.stages}阶·${x.point}</td><td>${x.self.join("/")}</td><td>${x.normal.map(v=>v.name+(v.tpl===3?"<sup>T3</sup>":"")).join(" ")}</td><td style="color:#6b21a8"><b>${x.crystal.name}</b></td><td>T${x.crystal.tpl}/≥${x.crystal.threshold}</td><td>${x.crystal.collide}</td><td>${x.crystal.rate}%<span class="wb-sub"> (${x.crystal.rateAlt}%)</span></td><td>${x.price.join("/")}</td></tr>`;
+    }).join("")+`</tbody></table>`;
+  document.getElementById("colorSources").innerHTML=`<table class="wb-table"><thead><tr><th>色标签</th><th>种数</th><th>花株/花苞</th><th>成熟作物</th><th>树/灌木</th><th>廉价平替</th></tr></thead><tbody>`+
+    COLOR_TAGS.map(tg=>{const v=COLOR_INFO[tg];return `<tr><td><b>${tg}</b></td><td>${v.count}</td><td>${v.flowers}</td><td>${v.crops}</td><td>${v.trees}</td><td><b>${v.cheap}</b></td></tr>`;}).join("")+`</tbody></table>`;
+}
+function renderSetupExtras(){
+  document.querySelectorAll("[data-unitmode]").forEach(b=>b.classList.toggle("active",b.dataset.unitmode===state.unitMode));
+  document.getElementById("optFertilizer").checked=!!state.fertilizer;
+}
+
 /* ---------- 工作台导航 ---------- */
-const PANE_NAMES={board:"今日摆田",nextday:"下一天标记",stock:"库存与调整",setup:"布局与目标",verify:"校验与清单"};
+const PANE_NAMES={board:"今日摆田",nextday:"下一天标记",stock:"库存与调整",score:"评分与肥料",mutant:"焕彩与围花",setup:"布局与目标",verify:"校验与清单"};
 function setPane(pane){
   if(!PANE_NAMES[pane]) return;
   state.pane=pane;
@@ -1300,6 +1669,9 @@ function setPane(pane){
   document.querySelectorAll(".nav-item[data-pane]").forEach(b=>b.classList.toggle("active",b.dataset.pane===pane));
   if(pane==="nextday") renderMarkPanel();
   if(pane==="stock") renderStockMatrix();
+  if(pane==="score") renderScore();
+  if(pane==="mutant") renderMutant();
+  if(pane==="setup") renderSetupExtras();
 }
 
 /* ---------- 库存矩阵（手动调整） ---------- */
@@ -1326,7 +1698,7 @@ function renderStockMatrix(){
     const e=state.entries.find(x=>x.crop===c)||{seed:0,seedling:0,grown:0};
     const v=state.vstock.find(x=>x.crop===c)||{mutant:0,abundant:0};
     return `<tr>
-      <td><b>${CROPS[c].name}</b> <span class="wb-sub">${CROPS[c].days} 天熟</span></td>
+      <td><b>${CROPS[c].name}</b> <span class="wb-sub">${CROPS[c].stages} 阶段</span></td>
       <td class="num">${stepHtml("e",c,"seed",e.seed)}</td>
       <td class="num">${stepHtml("e",c,"seedling",e.seedling)}</td>
       <td class="num">${stepHtml("e",c,"grown",e.grown)}</td>
@@ -1346,8 +1718,131 @@ function applyMatrixChange(kind,crop,field,val){
   render();
 }
 
+/* ---------- 下一天自动结算：多天熟状态推进 + 一天熟苗扣减 ---------- */
+const STATUS_LABELS = {}; STATUSES.forEach(s=>{STATUS_LABELS[s.v]=s.label;});
+const NEXT_STATUS = {seed:"growing", growing:"mature", mature:"harvested", harvested:"seed"};
+function stageText(crop, entry){
+  const c=CROPS[crop];
+  if(c.stages===1) return "1 阶段 · 1000 分";
+  const day = (entry.status==="seed"||entry.status==="harvested") ? 0 : (entry.status==="mature" ? 2 : 1);
+  return "第 "+entry.stage+"/3 期 · 第 "+day+"/2 天";
+}
+function sumObj(o){return Object.keys(o).reduce((s,k)=>s+o[k],0);}
+function computeDayEffects(){
+  const oldPlan=currentPlan();
+  const need={}; ALL_CROPS.forEach(c=>{need[c]=0;});
+  oldPlan.forEach(p=>{if(p.form==="seedling") need[p.crop]++;});
+  const ab={},mu={},kg={};
+  state.marks.forEach(m=>{
+    if(m.type==="abundant") ab[m.crop]=(ab[m.crop]||0)+1;
+    else if(m.type==="mutant") mu[m.crop]=(mu[m.crop]||0)+1;
+    else if(m.type==="king") kg[m.crop]=(kg[m.crop]||0)+1;
+  });
+  /* 模拟标记入库，保证果王消耗与正式提交同口径 */
+  const simAb={},simMu={};
+  ALL_CROPS.forEach(c=>{
+    const v=state.vstock.find(x=>x.crop===c);
+    simAb[c]=(v?v.abundant:0)+(ab[c]||0);
+    simMu[c]=(v?v.mutant:0)+(mu[c]||0);
+  });
+  const markSeedUse={},markKingCost={};
+  ALL_CROPS.forEach(c=>{
+    markSeedUse[c]=(ab[c]||0)+(mu[c]||0);
+    markKingCost[c]=kg[c] ? Math.min(kg[c],simAb[c],simMu[c]) : 0;
+    if(markKingCost[c]){simAb[c]-=markKingCost[c];simMu[c]-=markKingCost[c];markSeedUse[c]+=markKingCost[c]*2;}
+  });
+  /* 一天熟：按今日方案新播格数自动扣减剩余幼苗（已标记格不重复扣） */
+  const autoDeduct={},autoShort={};
+  ONE_DAY.forEach(c=>{
+    const e=state.entries.find(x=>x.crop===c);
+    const used=markSeedUse[c]||0;
+    const have=Math.max(0,(e?e.seedling:0)-used);
+    const want=Math.max(0,need[c]-used);
+    autoDeduct[c]=Math.min(have,want);
+    autoShort[c]=Math.max(0,want-autoDeduct[c]);
+  });
+  /* 状态推进：1 天熟当天走完一轮（有苗扣减则直接到已采收待补种）；2 天熟第 1 天生长、第 2 天成熟、采收后进入下一期 */
+  const seedUse1Day = crop => (autoDeduct[crop]||0)+(markSeedUse[crop]||0);
+  const transitions=[];
+  state.entries.forEach(e=>{
+    const c=CROPS[e.crop], from=e.status;
+    let to;
+    if(c.stages===1){
+      if(from==="mature") to="harvested";
+      else if(from==="harvested") to="seed";
+      else to=seedUse1Day(e.crop)>0?"harvested":"mature";
+    }else to=NEXT_STATUS[from];
+    if(!to) return;
+    const hold=(from==="dry"||from==="pest");
+    if(!hold && from===to) return;
+    const stage=(!hold && c.stages>1 && from==="mature") ? (e.stage<3?e.stage+1:1) : e.stage;
+    transitions.push({crop:e.crop,stages:c.stages,from,to:hold?from:to,stage,hold});
+  });
+  return {
+    need,ab,mu,kg,markSeedUse,markKingCost,autoDeduct,autoShort,transitions,
+    totals:{ab:sumObj(ab),mu:sumObj(mu),kg:sumObj(kg),markSeed:sumObj(markSeedUse),deduct:sumObj(autoDeduct),short:sumObj(autoShort)}
+  };
+}
+function applyDayEffects(eff){
+  const rows=[];
+  new Set([...Object.keys(eff.ab),...Object.keys(eff.mu),...Object.keys(eff.kg)]).forEach(c=>{
+    const v=ensureVstock(c),e=ensureEntry(c);
+    const a=eff.ab[c]||0,m=eff.mu[c]||0,k=eff.kg[c]||0,cost=eff.markKingCost[c]||0;
+    v.abundant+=a; v.mutant+=m;
+    e.grown+=a+m; e.seedling=Math.max(0,e.seedling-(a+m));
+    if(a||m) rows.push({kind:"mark",crop:c,text:`标记入库：丰硕 +${a}、奇异 +${m}（幼苗 −${a+m}、成株 +${a+m}）`});
+    if(k){
+      v.abundant-=cost; v.mutant-=cost;
+      e.seedling=Math.max(0,e.seedling-cost*2);
+      state.kingStock[c]=(state.kingStock[c]||0)+k;
+      rows.push({kind:"king",crop:c,text:`收获果王 +${k}：扣同品种 1 丰 + 1 奇 ×${cost}、幼苗 −${cost*2}`});
+    }
+  });
+  ONE_DAY.forEach(c=>{
+    const d=eff.autoDeduct[c]||0;
+    if(!d) return;
+    const e=ensureEntry(c);
+    const real=Math.min(e.seedling,d);
+    e.seedling-=real; e.grown+=real;
+    rows.push({kind:"seed",crop:c,text:`1 天熟成熟：幼苗 −${real} → 成株 +${real}（今日方案需苗 ${eff.need[c]} 格）`});
+  });
+  eff.transitions.forEach(t=>{
+    if(t.hold){rows.push({kind:"hold",crop:t.crop,text:`状态暂停：${STATUS_LABELS[t.from]}（需先浇水/除虫）`});return;}
+    const e=state.entries.find(x=>x.crop===t.crop);
+    if(!e) return;
+    e.status=t.to; e.stage=t.stage;
+    rows.push({kind:"status",crop:t.crop,text:`${t.stages} 天熟推进：${STATUS_LABELS[t.from]} → ${STATUS_LABELS[t.to]}${t.stages>1?"（第 "+t.stage+"/3 期）":""}`});
+  });
+  return rows;
+}
+function renderDayDetail(){
+  const box=document.getElementById("dayDetailBox");
+  const last=state.dayLog[0];
+  if(!last || !last.details || !last.details.length){box.style.display="none";return;}
+  box.style.display="block";
+  box.innerHTML=`<table class="wb-table"><thead><tr><th>第 ${last.from} → ${last.to} 天 · 自动结算明细</th></tr></thead><tbody>`+
+    last.details.map(r=>`<tr><td><b>${CROPS[r.crop].name}</b> <span class="wb-sub">${r.text}</span></td></tr>`).join("")+`</tbody></table>`;
+}
+function renderCommitPreview(eff){
+  const pv=document.getElementById("commitPreview");
+  const lines=[];
+  lines.push(`<b>标记结算：</b>丰硕 +${eff.totals.ab}、奇异 +${eff.totals.mu}、果王 +${eff.totals.kg}（含标记苗扣减 ${eff.totals.markSeed}）`);
+  const seedLines=ALL_CROPS.filter(c=>eff.autoDeduct[c]||eff.autoShort[c]).map(c=>
+    CROPS[c].name+" −"+eff.autoDeduct[c]+(eff.autoShort[c]?"（缺 "+eff.autoShort[c]+"）":""));
+  lines.push(`<b>1 天熟苗自动扣减：</b>${seedLines.length?seedLines.join("、"):"今日无 1 天熟新播苗"} · 合计 −${eff.totals.deduct} 苗（→ 成株）`);
+  const slow=eff.transitions.filter(t=>t.stages>1);
+  lines.push(`<b>多天熟状态自动推进：</b>${slow.length?slow.map(t=>CROPS[t.crop].name+" "+STATUS_LABELS[t.from]+"→"+STATUS_LABELS[t.to]+(t.hold?"（暂停）":"")).join("、"):"暂无 2 天熟盘点"}`);
+  if(eff.totals.kg){
+    const next=state.commonnum+(document.getElementById("chkKingCrystal").checked?0:eff.totals.kg);
+    lines.push(`<b>焕彩保底：</b>${document.getElementById("chkKingCrystal").checked?"勾选命中焕彩 → commonnum 清零":"commonnum "+state.commonnum+" → "+Math.min(4,next)+"，下次焕彩率 "+MUTANT_CHECK[Math.min(4,next)].p+"%"}`);
+  }
+  lines.push(`确认后将按新库存<b>自动重算第 ${state.day+1} 天摆放图</b>。`);
+  pv.style.display="block";
+  pv.innerHTML=lines.join("<br>");
+}
+
 /* ---------- 下一天结果标记 ---------- */
-function currentPlan(){return buildPlan(layoutById(state.layoutId),state.goalId,currentStock(),state.mainCrop,state.focusForm);}
+function currentPlan(){return buildPlan(layoutById(state.layoutId),state.goalId,currentStock(),state.mainCrop,state.focusForm,state.unitMode);}
 function markQuick(crop,type,count){
   const plan=currentPlan();
   const used=new Set(); state.marks.forEach(m=>(m.cells||[]).forEach(k=>used.add(k)));
@@ -1427,7 +1922,7 @@ function renderMarkPanel(){
   document.getElementById("nextDaySub").textContent="第 "+state.day+" 天 → 第 "+(state.day+1)+" 天";
   document.getElementById("nextDayNo").textContent=state.day+1;
   document.getElementById("nextDayHint").innerHTML=
-    `<b>操作流程：</b>先选笔刷点田格（或在右侧按作物快捷标记）→ 标出今天实际结出的<b>丰硕 / 奇异</b>与<b>4 格果王</b> → 点「确认标记」同步库存、天数 +1 并<b>重算第 ${state.day+1} 天新布局</b>。全部按游戏内实况标记，不自动猜测概率结果。`;
+    `<b>操作流程：</b>先选笔刷点田格（或在右侧按作物快捷标记）→ 标出今天实际结出的<b>丰硕 / 奇异</b>与<b>4 格果王</b> → 点「确认标记」同步库存、天数 +1 并<b>重算第 ${state.day+1} 天新布局</b>。<br><b>自动结算：</b>一天熟作物按今日方案新播格数扣减幼苗库存并转为成株（已标记格不重复扣）；多天熟作物自动推进「第几期 / 当前状态」（缺水/虫害暂停）。全部按游戏内实况标记，不自动猜测概率结果。`;
   const fc=document.getElementById("quickCrop");
   const opts=ALL_CROPS.map(c=>`<option value="${c}" ${c===state.mainCrop?"selected":""}>${CROPS[c].name}</option>`).join("");
   if(fc.innerHTML!==opts) fc.innerHTML=opts;
@@ -1445,45 +1940,29 @@ function renderMarkPanel(){
     : `<div class="wb-sub">暂无标记。选笔刷点田格，或用上方快捷标记。</div>`;
   document.getElementById("kingPickStatus").textContent=state.markWarn || (state.kingPick.length?`已选 ${state.kingPick.length}/4 · ${state.kingPick.map(k=>CROPS[plan.get(k).crop].name).join(" / ")}`:"未选择");
   document.getElementById("kingPickBox").innerHTML=state.kingPick.map(k=>`<span class="diff-pill gold">${k} ${CROPS[plan.get(k).crop].name}</span>`).join("") || `<span class="wb-sub">选「标果王」笔刷后连点 4 个同品种田格</span>`;
-  const pv=document.getElementById("commitPreview");
-  if(ab+mu+kg){
-    pv.style.display="block";
-    pv.innerHTML=`<b>确认后同步：</b>丰硕 +${ab}、奇异 +${mu} 计入对应品种库存；收获果王 ${kg} 个（每个消耗同品种 1 丰 + 1 奇，不足按实际扣）；天数 +1 并自动重算第 ${state.day+1} 天摆放图。`;
-  }else pv.style.display="none";
+  renderCommitPreview(computeDayEffects());
   document.getElementById("dayLogTable").innerHTML=state.dayLog.length
-    ? `<thead><tr><th>推进</th><th>丰硕</th><th>奇异</th><th>果王</th><th>时间</th></tr></thead><tbody>`+
-      state.dayLog.map(r=>`<tr><td>第 ${r.from} → ${r.to} 天</td><td>+${r.ab}</td><td>+${r.mu}</td><td>+${r.kings}</td><td>${r.time}</td></tr>`).join("")+`</tbody>`
+    ? `<thead><tr><th>推进</th><th>丰硕</th><th>奇异</th><th>果王</th><th>扣苗</th><th>时间</th></tr></thead><tbody>`+
+      state.dayLog.map(r=>`<tr><td>第 ${r.from} → ${r.to} 天</td><td>+${r.ab}</td><td>+${r.mu}</td><td>+${r.kings}</td><td>−${r.seed||0}</td><td>${r.time}</td></tr>`).join("")+`</tbody>`
     : `<tbody><tr><td class="wb-sub">暂无推进记录</td></tr></tbody>`;
+  renderDayDetail();
   document.querySelectorAll("[data-markmode]").forEach(b=>b.classList.toggle("active",b.dataset.markmode===state.markMode));
 }
 function commitNextDay(){
-  const ab={},mu={},kg={};
-  state.marks.forEach(m=>{
-    if(m.type==="abundant") ab[m.crop]=(ab[m.crop]||0)+1;
-    else if(m.type==="mutant") mu[m.crop]=(mu[m.crop]||0)+1;
-    else if(m.type==="king") kg[m.crop]=(kg[m.crop]||0)+1;
-  });
-  let totAb=0,totMu=0,totKg=0;
-  new Set([...Object.keys(ab),...Object.keys(mu),...Object.keys(kg)]).forEach(c=>{
-    const v=ensureVstock(c),e=ensureEntry(c);
-    const a=ab[c]||0,m=mu[c]||0,k=kg[c]||0;
-    v.abundant+=a; v.mutant+=m;
-    e.grown+=a+m; e.seedling=Math.max(0,e.seedling-(a+m));
-    totAb+=a; totMu+=m;
-    if(k){
-      const cost=Math.min(k,v.abundant,v.mutant);
-      v.abundant-=cost; v.mutant-=cost;
-      e.seedling=Math.max(0,e.seedling-cost*2);
-      state.kingStock[c]=(state.kingStock[c]||0)+k;
-      totKg+=k;
-    }
-  });
+  const eff=computeDayEffects();
+  const details=applyDayEffects(eff);
+  const crystal=!!document.getElementById("chkKingCrystal").checked;
+  if(eff.totals.kg){
+    if(crystal){state.commonnum=0;details.push({kind:"king",crop:state.mainCrop,text:"焕彩命中：连续普通果王 commonnum 清零"});}
+    else state.commonnum=Math.min(4,state.commonnum+eff.totals.kg);
+  }
   const from=state.day;state.day++;
   const n=new Date(),time=[n.getHours(),n.getMinutes(),n.getSeconds()].map(x=>String(x).padStart(2,"0")).join(":");
-  state.dayLog.unshift({from,to:state.day,ab:totAb,mu:totMu,kings:totKg,time});
+  state.dayLog.unshift({from,to:state.day,ab:eff.totals.ab,mu:eff.totals.mu,kings:eff.totals.kg,seed:eff.totals.markSeed+eff.totals.deduct,details,time});
   state.lastCalc=time;
-  state.lastChange=`第 ${from} → ${state.day} 天：丰硕 +${totAb}、奇异 +${totMu}、果王 +${totKg}；库存已同步，下面是重算后的新布局`;
+  state.lastChange=`第 ${from} → ${state.day} 天：丰硕 +${eff.totals.ab}、奇异 +${eff.totals.mu}、果王 +${eff.totals.kg}；一天熟扣苗 −${eff.totals.deduct}、状态推进 ${eff.transitions.filter(t=>!t.hold).length} 项、焕彩保底进度 ${state.commonnum}/4；已按新库存重算第 ${state.day} 天新布局`;
   state.marks=[];state.kingPick=[];state.markMode="none";state.markWarn="";
+  document.getElementById("chkKingCrystal").checked=false;
   render();
   setPane("board");
 }
@@ -1491,11 +1970,14 @@ function commitNextDay(){
 function render(){
   const layout=layoutById(state.layoutId);
   const verify=verifyLayout(layout);
-  const plan=buildPlan(layout,state.goalId,currentStock(),state.mainCrop,state.focusForm);
+  const plan=buildPlan(layout,state.goalId,currentStock(),state.mainCrop,state.focusForm,state.unitMode);
   renderOptions();
   refreshCalc(layout,plan,verify);
   renderStockMatrix();
   renderMarkPanel();
+  renderScore();
+  renderMutant();
+  renderSetupExtras();
   document.getElementById("dayBadge").textContent="第 "+state.day+" 天";
   document.getElementById("boardDaySub").textContent="第 "+state.day+" 天 · 按当前库存生成";
   const chg=document.getElementById("dayChangeBox");
@@ -1507,10 +1989,11 @@ function render(){
 /* ---------- 清单导出 ---------- */
 function makeList(){
   const layout=layoutById(state.layoutId);
-  const plan=buildPlan(layout,state.goalId,currentStock(),state.mainCrop,state.focusForm);
+  const plan=buildPlan(layout,state.goalId,currentStock(),state.mainCrop,state.focusForm,state.unitMode);
   const sup=calcSupport(plan);
-  const lines=["【星布谷地 · "+layout.name+" / "+goalById(state.goalId).name+"】",
+  const lines=["【星布谷地 · "+layout.name+" / "+goalById(state.goalId).name+" · 第 "+state.day+" 天】",
     "变异株库存："+stockDetail(currentStock())+" | 优先增产 "+CROPS[state.mainCrop].name+"（"+FORM_LABEL[state.focusForm]+"）",
+    "几何判定："+plan.judgeTotal+" 格通过 2×2 ALL_OR_NOTHING | 果王单格率 "+plan.kingRate+"%（期望 "+plan.expKing+" 格次）| 焕彩保底 commonnum "+state.commonnum+"/4（下次 "+MUTANT_CHECK[Math.min(4,state.commonnum)].p+"%）",
     "可立即落地 "+sup.ready+"/90 · 缺 "+sup.short+" 格；盘点："+state.entries.map(e=>CROPS[e.crop].name+" 种"+e.seed+"/苗"+e.seedling+"/株"+e.grown+" 第"+e.stage+"期·"+(STATUSES.find(s=>s.v===e.status)||{}).label).join("；"), ""];
   layout.zones.forEach((z,zi)=>{
     lines.push("■ "+z.name+"（守耕稻草人 "+(zi+1)+"，"+z.cells.size+"/30 格，摆放于 ("+z.scare.x+","+z.scare.y+")）");
@@ -1525,13 +2008,14 @@ function makeList(){
     Object.keys(groups).forEach(g=>lines.push("  "+g+" ×"+groups[g].length+"："+groups[g].join(" ")));
     lines.push("");
   });
-  lines.push("提示：奇异与丰硕须同品种；高概率融合带为中间排丰/奇交替、上下两排铺未成熟同种幼苗，每日浇水施肥不中断；未落地材料按 2×2 阵补位。");
+  lines.push("提示：母株须从幼苗第 1 阶段起全周期在位（ALL_OR_NOTHING），不可中途采摘；满浇水 1000/2000 分 + 精品提质肥 100 分 → 果王 8%（无保底）；Lv.13 后焕彩 5 档硬保底 10→20→50→60→100%，颜色由周围 1 格活体植物色系标签决定，家具与幼苗无效，天气无关。");
   return lines.join("\n");
 }
 
 /* ---------- 事件 ---------- */
 document.addEventListener("click",e=>{
   /* 工作台导航与「下一天」流程 */
+  if(e.target.closest("#btnApplyFertPlan")){state.fertilizer=true;render();return;}
   const nav=e.target.closest(".nav-item[data-pane]");
   if(nav){setPane(nav.dataset.pane);return;}
   if(e.target.closest("#navToggle")){
@@ -1601,6 +2085,10 @@ document.addEventListener("click",e=>{
   }
   const ff=e.target.closest("[data-focusform]");
   if(ff){state.focusForm=ff.dataset.focusform;render();return;}
+  const um=e.target.closest("[data-unitmode]");
+  if(um){state.unitMode=um.dataset.unitmode;render();return;}
+  if(e.target.closest("#btnCommonInc")){state.commonnum=Math.min(4,state.commonnum+1);render();return;}
+  if(e.target.closest("#btnCommonReset")){state.commonnum=0;render();return;}
   const ed=e.target.closest("[data-entry-del]");
   if(ed){
     if(state.entries.length>1){state.entries.splice(Number(ed.dataset.entryDel),1);render();}
@@ -1670,13 +2158,24 @@ document.addEventListener("change",e=>{
     const f=t.dataset.field, entry=state.entries[Number(t.dataset.entry)];
     if(!entry || (f!=="crop" && f!=="stage" && f!=="status")) return;
     entry[f]=(f==="stage")?Number(t.value):t.value;
-    if(f==="crop" && CROPS[entry.crop].days===1) entry.stage=1;
+    if(f==="crop" && CROPS[entry.crop].stages===1) entry.stage=1;
     render();return;
   }
-  if(t.id==="focusCrop"){
-    state.mainCrop=t.value;
-    render();
+  if(t.id==="focusCrop"){state.mainCrop=t.value;render();return;}
+  if(t.id==="optFertilizer"){state.fertilizer=t.checked;render();return;}
+  if(t.id==="chkKingCrystal"){renderMarkPanel();return;}
+  if(t.id==="scoreCrop"){state.scoreCrop=t.value;renderScore();return;}
+  if(["scWater","scInsect","scSuperFert","scFastFert","scFriendInsect"].includes(t.id)){
+    const map={scWater:"watered",scInsect:"insect",scSuperFert:"superFert",scFastFert:"fastFert",scFriendInsect:"friendInsect"};
+    state.score[map[t.id]]=t.checked;renderScore();return;
   }
+  if(t.id==="targetCrop"){state.targetCrop=t.value;state.targetVar="crystal";renderMutant();return;}
+  if(t.id==="targetVar"){state.targetVar=t.value;renderMutant();return;}
+  if(t.id==="commonnum"){state.commonnum=Math.max(0,Math.min(4,parseInt(t.value,10)||0));render();return;}
+});
+document.getElementById("scFriendWater").addEventListener("input",e=>{
+  state.score.friendWater=Math.max(0,Math.min(3,parseInt(e.target.value,10)||0));
+  renderScore();
 });
 document.getElementById("optZoneTint").addEventListener("change",e=>{state.showTint=e.target.checked;render();});
 document.getElementById("optWaterBlock").addEventListener("change",e=>{state.showWater=e.target.checked;render();});
