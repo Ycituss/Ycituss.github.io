@@ -232,8 +232,9 @@ body.workbench .wrap[data-active-pane="score"] > [data-pane="score"],
 body.workbench .wrap[data-active-pane="mutant"] > [data-pane="mutant"],
 body.workbench .wrap[data-active-pane="setup"] > [data-pane="setup"],
 body.workbench .wrap[data-active-pane="verify"] > [data-pane="verify"]{display:block}
-.wb-pane > h2{font-size:16px;margin:0 0 13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:default}
-.wb-pane > h2::before{content:none}
+.wb-pane > h2,#markStage > h2{font-size:16px;margin:0 0 13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:default}
+.wb-pane > h2::before,#markStage > h2::before{content:none}
+#markStage{background:var(--wb-card);border:1px solid #fca5a5;border-radius:var(--wb-radius);box-shadow:var(--wb-shadow);padding:18px;margin:0 0 12px}
 .wb-pane h3{font-size:13.5px;margin:14px 0 8px;color:var(--wb-ink)}
 .wb-sub{color:var(--wb-muted);font-size:12.5px;font-weight:400}
 .wb-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#f2f4f7;color:#344054;font-size:11.5px;border:1px solid var(--wb-line);font-weight:600}
@@ -278,7 +279,7 @@ body.workbench .rules.open{display:flex;flex-wrap:wrap}
 body.workbench .rule{background:#f2f4f7;border-color:var(--wb-line);color:#344054}
 body.workbench .rule b{color:#b45309}
 /* 库存矩阵表 / 标记笔刷 */
-.inv-scroll{overflow-x:auto;border:1px solid var(--wb-line);border-radius:8px}
+.inv-scroll{max-height:560px;overflow:auto;border:1px solid var(--wb-line);border-radius:8px;background:#fff}
 .wb-table{border-collapse:collapse;width:100%;font-size:12.5px}
 .wb-table th,.wb-table td{padding:6px 9px;border-bottom:1px solid var(--wb-line);text-align:left;vertical-align:middle;white-space:nowrap}
 .wb-table th{color:#475467;font-weight:600;background:#fafbfc}
@@ -295,15 +296,34 @@ body.workbench .rule b{color:#b45309}
 .inv-sel{height:25px;border:1px solid #d0d5dd;border-radius:6px;background:#fff;color:var(--wb-ink);font:inherit;font-size:11.5px;padding:0 3px;outline:none;max-width:72px}
 .inv-sel-wide{max-width:118px}
 .inv-sel:focus{border-color:var(--wb-accent)}
-/* 逐状态独立录入（参照花朵杂交页 .inv-cell 卡片式样式） */
-.inv-cell{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;background:#fff;border:1px solid #e4e7ec;border-radius:7px;padding:2px 5px 2px 3px}
-.inv-cell:focus-within{border-color:var(--wb-accent);box-shadow:0 0 0 2px var(--wb-accent-soft)}
-.inv-cell .inv-img{width:17px;height:17px}
-.inv-cell .inv-lbl{font-size:10px;color:#475467;min-width:22px}
-.inv-cell input{width:38px;padding:2px 3px;font:inherit;font-size:12px;text-align:right;border:0;outline:none;background:transparent;color:var(--wb-ink);-moz-appearance:textfield}
+/* 库存矩阵（行=作物 · 列=状态，参照花朵杂交库存表 .inv-cell 风格） */
+.inv-matrix{border-collapse:collapse;width:100%;font-size:12px;min-width:880px}
+.inv-matrix th,.inv-matrix td{padding:7px 10px;border-bottom:1px solid var(--wb-line);text-align:left;vertical-align:middle}
+.inv-matrix th{color:#475467;font-weight:600;background:#fafbfc;position:sticky;top:0;z-index:2;white-space:nowrap}
+.inv-matrix tbody tr:hover td{background:#fcfdfc}
+.inv-matrix tbody tr:last-child td{border-bottom:0}
+.inv-matrix .inv-crop-cell{white-space:nowrap;position:sticky;left:0;background:#fff;z-index:1;border-right:1px solid var(--wb-line)}
+.inv-matrix tbody tr:hover .inv-crop-cell{background:#fcfdfc}
+.inv-crop-img{width:26px;height:26px;object-fit:contain;border:1px solid #e4e7ec;border-radius:7px;background:#f8fafc;padding:1px;margin-right:6px;vertical-align:middle}
+.inv-crop-cell b{font-size:12.5px;color:var(--wb-ink)}
+.inv-crop-cell .tag-pill{margin-left:4px}
+.inv-crop-cell .inv-crop-sum{font-size:10.5px;color:var(--wb-muted);margin-left:5px}
+.inv-empty{color:#98a2b3;font-size:11px}
+.inv-cell-list{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.inv-cell{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;background:transparent;border:1px solid transparent;border-radius:8px;padding:2px 4px 2px 1px}
+.inv-cell:hover,.inv-cell:focus-within{background:#f8fafc;border-color:#d1fae5}
+.inv-cell .inv-ico{width:25px;height:25px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #e4e7ec;border-radius:7px;background:#f8fafc;flex:none}
+.inv-cell .inv-img{width:19px;height:19px;object-fit:contain}
+.inv-cell input{width:46px;height:24px;padding:2px 6px;font:inherit;font-size:12px;font-weight:600;text-align:right;border:1px solid #d1fae5;border-radius:6px;background:#f0fdf4;color:#065f46;outline:none;-moz-appearance:textfield}
 .inv-cell input::-webkit-outer-spin-button,.inv-cell input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.inv-stage-cell{min-width:310px;white-space:normal}
-.inv-stage-cell .inv-cells{display:flex;flex-wrap:wrap;gap:3px}
+.inv-cell .inv-day-sel{height:24px;max-width:112px;border:0;background:transparent;color:#475467;font:inherit;font-size:11px;cursor:pointer;padding:0 1px;outline:none}
+.inv-cell .inv-day-sel:disabled{cursor:default;color:#667085}
+.inv-tools{display:inline-flex;align-items:center;gap:2px;opacity:0;transition:opacity .12s}
+.inv-cell:hover .inv-tools,.inv-cell:focus-within .inv-tools{opacity:1}
+.inv-tools button{border:1px solid var(--wb-line);background:#fff;color:#475467;border-radius:5px;width:19px;height:20px;line-height:1;font-size:12px;font-weight:700;cursor:pointer;padding:0}
+.inv-tools button:hover{border-color:var(--wb-accent);color:var(--wb-accent)}
+.inv-tools button.del{border:0;background:transparent;color:var(--wb-red);font-size:14px}
+.inv-tools .inv-crop-sel{max-width:72px;height:20px;font:inherit;font-size:10px;border:1px solid var(--wb-line);border-radius:5px;background:#fff;color:#475467;padding:0 2px}
 .inv-cells{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .cycle-pill{display:inline-flex;align-items:center;gap:2px;background:#f8fafc;border:1px solid var(--wb-line);border-radius:7px;padding:2px 5px;font-size:10.5px;color:#475467;white-space:nowrap}
 .cycle-pill b{color:var(--wb-accent);font-size:11.5px}
@@ -322,18 +342,20 @@ body.workbench .rule b{color:#b45309}
 .batch-add label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#475467;font-weight:600}
 .batch-add select,.batch-add input{height:28px;border:1px solid #d0d5dd;border-radius:7px;background:#fff;color:var(--wb-ink);font:inherit;font-size:12px;padding:0 6px}
 .batch-add input{width:72px;text-align:right}
+.shop-seed{padding:10px 12px;border:1px solid #d1fae5;border-radius:9px;background:#f6fef9;margin-bottom:10px}
+.shop-seed-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:12.5px;font-weight:700;color:#065f46}
+.shop-seed-grid{display:flex;flex-wrap:wrap;gap:6px}
+.shop-seed-item{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;cursor:pointer;user-select:none}
+.shop-seed-item input{margin:0}
+.shop-seed-item .inv-img{width:16px;height:16px}
 .batch-summary{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .batch-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--wb-line);border-radius:8px;padding:3px 8px;background:#fff;font-size:11px;color:#475467}
 .batch-chip b{color:var(--wb-ink)}
 .batch-chip .inline-img{width:16px;height:16px}
 .batch-chip.sync{border-color:#a7f3d0;background:#ecfdf5;color:#065f46}
 .batch-chip.off{border-color:#fde68a;background:#fffbeb;color:#92400e}
-.batch-row select{height:26px;font-size:11.5px;border:1px solid var(--wb-line);border-radius:6px;padding:0 4px;background:#fff;color:var(--wb-ink)}
-.batch-row .qty{display:inline-flex;align-items:center;gap:2px}
-.batch-row .qty button{border:1px solid var(--wb-line);background:#fff;border-radius:5px;width:20px;height:22px;cursor:pointer;font-weight:700;color:#475467;line-height:1}
-.batch-row .qty button:hover{border-color:var(--wb-accent);color:var(--wb-accent)}
-.batch-row .qty input{width:46px;height:22px;border:1px solid var(--wb-line);border-radius:5px;text-align:right;font-size:12px;padding:0 3px}
-.batch-row .del{border:0;background:transparent;color:var(--wb-red);cursor:pointer;font-size:14px;font-weight:700}
+#stockMatrix > .loc-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 10px;background:#f8fafc;border-bottom:1px solid var(--wb-line);font-size:12.5px;font-weight:700;color:#344054}
+#stockMatrix > .loc-head .wb-sub{font-weight:400}
 /* 同步提示与田格周期角标 */
 .sync-box{display:flex;flex-direction:column;gap:6px}
 .sync-line{font-size:11.5px;color:#475467}
@@ -364,6 +386,30 @@ body.workbench .rule b{color:#b45309}
 .mark-cell.mark-mutant::after{background:var(--wb-purple)}
 .mark-cell.mark-king::after{background:var(--wb-red)}
 .mark-cell.king-picking::after{background:#64748b}
+/* 果王 2×2 整块悬停预览 */
+#markGrid{position:relative}
+.king-hover-box{position:absolute;pointer-events:none;z-index:8;border:3px solid var(--wb-red);border-radius:8px;background:rgba(220,38,38,.14);box-shadow:0 0 0 2px rgba(255,255,255,.85) inset,0 3px 10px rgba(220,38,38,.22);display:flex;align-items:flex-start;justify-content:center}
+.king-hover-box::before{content:"👑 果王 2×2 · 点击标记";position:absolute;top:2px;left:2px;right:2px;text-align:center;white-space:nowrap;background:rgba(220,38,38,.92);color:#fff;font-size:9.5px;font-weight:800;padding:2px 0;border-radius:4px 4px 0 0}
+.king-hover-box.exists{border-color:var(--wb-gold);background:rgba(245,158,11,.14);box-shadow:0 0 0 2px rgba(255,255,255,.85) inset}
+.king-hover-box.exists::before{content:"👑 已标果王 2×2 · 点击取消";background:#b45309}
+.king-hover-box.invalid{border-color:#94a3b8;border-style:dashed;background:rgba(148,163,184,.12);box-shadow:none}
+.king-hover-box.invalid::before{content:"✖ 不可组成 2×2 果王";background:#64748b}
+#cellTip .tip-king{margin-top:5px;padding-top:5px;border-top:1px solid #374151;color:#fcd34d;font-weight:700}
+#cellTip .tip-king.bad{color:#fca5a5}
+/* 在田 / 在背包分区 + 新成熟标记态 */
+.loc-section{margin-bottom:12px;border:1px solid var(--wb-line);border-radius:9px;overflow:hidden}
+.loc-section > .loc-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 11px;background:#f1f7f2;border-bottom:1px solid var(--wb-line);font-size:12.5px;font-weight:800;color:#14532d}
+.loc-section.bag > .loc-head{background:#f5f3ff;color:#5b21b6}
+.loc-section .loc-head .wb-sub{font-weight:500}
+.loc-section table{width:100%;border-collapse:collapse}
+.loc-toggle{border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:3px 7px;font:inherit;font-size:11px;font-weight:700;color:#334155;cursor:pointer;white-space:nowrap}
+.loc-toggle:hover{border-color:var(--wb-accent);color:var(--wb-accent)}
+.cell.fresh-cell{box-shadow:inset 0 0 0 2px rgba(220,38,38,.85)!important;background-image:linear-gradient(135deg,rgba(254,240,138,.5),transparent 65%)}
+.cell.fresh-cell::before{content:"新熟";position:absolute;left:1px;bottom:1px;font-size:7px;font-weight:800;line-height:1;padding:1px 2px;border-radius:3px;background:#dc2626;color:#fff;z-index:4}
+.mark-cell.not-mature{cursor:not-allowed;opacity:.42;filter:grayscale(.55)}
+.mark-cell.mother-pickable{cursor:pointer;opacity:1;filter:none;box-shadow:inset 0 0 0 1px rgba(180,83,9,.5)}
+.mark-cell.fresh-cell{cursor:pointer}
+.mark-legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:7px 10px;border:1px solid #fecaca;border-radius:8px;background:#fff5f5;margin-bottom:10px;font-size:12px;color:#991b1b;font-weight:700}
 .entry-list{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;padding-right:3px}
 .mark-entry{display:flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid var(--wb-line);border-radius:8px;background:#fafbfc;font-size:12px}
 .mark-entry .m-del{border:0;background:transparent;color:var(--wb-red);cursor:pointer;font-weight:700;margin-left:auto;font-size:14px}
@@ -399,6 +445,33 @@ body.workbench .rule b{color:#b45309}
 .rules-list{display:flex;flex-wrap:wrap;gap:7px}
 .rules-list .rule{background:#f2f4f7;border-color:var(--wb-line);color:#344054}
 .rules-list .rule b{color:#b45309}
+/* 云端同步弹窗 */
+.cloud-mask{position:fixed;inset:0;z-index:10000;background:rgba(20,32,24,.48);display:flex;align-items:flex-start;justify-content:center;padding:5vh 16px 24px;overflow:auto}
+.cloud-mask[hidden]{display:none}
+.cloud-modal{width:min(680px,100%);background:#fff;border-radius:14px;box-shadow:0 18px 50px rgba(16,24,40,.28);overflow:hidden}
+.cloud-head{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;background:linear-gradient(120deg,#2F6849,#4D8C66);color:#fff}
+.cloud-head h2{font-size:15px}
+.cloud-x{border:0;background:transparent;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:0 4px}
+.cloud-body{padding:13px 16px 16px;max-height:80vh;overflow:auto}
+.cloud-section{margin-top:12px}
+.cloud-section[hidden]{display:none}
+.cloud-confirm{border:1px solid var(--line);border-radius:10px;background:#FAFCF9;padding:9px 12px;font-size:12.5px}
+.cloud-confirm .row{display:flex;gap:8px;margin:3px 0}
+.cloud-confirm .k{color:var(--ink3);min-width:76px;flex:none}
+.cloud-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cloud-form label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:700;color:var(--ink2)}
+.cloud-form label:first-child{grid-column:1/-1}
+.cloud-form input{padding:7px 9px;border:1px solid #d0d5dd;border-radius:8px;font:inherit;font-size:12.5px;color:var(--ink)}
+.cloud-status{display:flex;flex-wrap:wrap;gap:7px 16px;border:1px solid var(--line);border-radius:10px;background:#FAFCF9;padding:9px 12px;font-size:12px}
+.cloud-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px;background:#94a3b8}
+.cloud-dot.on{background:#22c55e}.cloud-dot.dirty{background:#f59e0b}.cloud-dot.err{background:#ef4444}
+.cloud-hist-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cloud-hist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.cloud-hist .hrow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:12px;background:#fff}
+.cloud-hist .hrow:first-child{background:#F4FAF5;border-color:#BFD8C5}
+.cloud-hist .hts{font-weight:800;color:var(--green);font-family:ui-monospace,monospace}
+.cloud-hist .hmeta{color:var(--ink3);flex:1}
+@media(max-width:640px){.cloud-form{grid-template-columns:1fr}}
 @media(max-width:1020px){body.workbench{display:block;height:auto;overflow:auto}body.workbench .top{position:sticky;top:0}.sidenav{position:sticky;top:55px;height:auto;display:flex;flex-wrap:nowrap;overflow-x:auto;border-right:0;border-bottom:1px solid var(--wb-line);padding:6px 8px;gap:4px;z-index:40}.nav-group,.nav-foot{display:none}.nav-item{width:auto;flex:none;padding:7px 11px;margin:0}.mark-layout{grid-template-columns:1fr}}
 @media(max-width:640px){body.workbench .wrap{padding:12px}.grid{--cell:27px}.summary{grid-template-columns:1fr 1fr}}
 </style>
@@ -410,9 +483,10 @@ body.workbench .rule b{color:#b45309}
     <div class="topbar">
       <span class="day-chip" id="dayBadge">第 1 天</span>
       <span class="view-name" id="viewName">今日摆田</span>
-      <button type="button" class="wb-btn primary sm" id="btnNextDayTop" title="进入下一天结果标记">⏭ 推进到下一天</button>
+      <button type="button" class="wb-btn primary sm" id="btnNextDayTop" title="计算成熟状态 → 在本轮成熟格上标丰硕/奇异/果王 → 结算并重算布局">⏭ 推进到下一天</button>
       <button type="button" class="wb-btn sm" id="btnRecalcTop" title="按当前库存重算布局">↻ 重算布局</button>
       <span class="sep"></span>
+      <button type="button" class="wb-btn sm" id="btnCloud" title="云端同步设置、立即同步与近 5 次版本回退"><span class="cloud-dot" id="cloudDot"></span>☁️ 云端同步</button>
       <button type="button" class="wb-btn sm" id="navToggle" title="收起 / 展开侧栏">⇤</button>
     </div>
   </div>
@@ -427,7 +501,6 @@ body.workbench .rule b{color:#b45309}
 <nav class="sidenav" id="sidenav">
   <div class="nav-group">日常流程</div>
   <button type="button" class="nav-item active" data-pane="board"><span class="nav-ico">🗺️</span><span class="nav-txt">今日摆田</span></button>
-  <button type="button" class="nav-item" data-pane="nextday"><span class="nav-ico">📅</span><span class="nav-txt">下一天标记</span></button>
   <button type="button" class="nav-item" data-pane="stock"><span class="nav-ico">📦</span><span class="nav-txt">库存与调整</span></button>
   <div class="nav-group">机制测算</div>
   <button type="button" class="nav-item" data-pane="score"><span class="nav-ico">🧪</span><span class="nav-txt">评分与肥料</span></button>
@@ -449,6 +522,54 @@ body.workbench .rule b{color:#b45309}
     <div class="summary wb-kpis" id="summary"></div>
     <div class="wb-note ok" id="unusedBox" style="margin:0 0 10px"></div>
     <div class="wb-note info sync-box" id="syncBox" style="margin:0 0 12px"></div>
+
+    <!-- ============ 推进下一天：成熟状态 → 变异标记 → 结算重算（同页内嵌） ============ -->
+    <section class="card" id="markStage" style="display:none">
+      <h2>📅 第 <span id="markDayNum"></span> 天 · 新成熟与变异标记 <span class="wb-sub" id="nextDaySub"></span></h2>
+      <div class="wb-note info" id="nextDayHint"></div>
+      <div class="mark-legend" id="markFreshBar"></div>
+
+      <div class="brush-row" style="margin-top:12px">
+        <button type="button" class="wb-btn sm brush active" data-markmode="none">✖ 取消笔刷</button>
+        <button type="button" class="wb-btn sm gold brush" data-markmode="abundant">🟨 标丰硕（点新熟格）</button>
+        <button type="button" class="wb-btn sm purple brush" data-markmode="mutant">🟪 标奇异（点新熟格）</button>
+        <button type="button" class="wb-btn sm danger brush" data-markmode="king">🟥 标果王（2×2：1丰+1奇+同种成熟株）</button>
+      </div>
+
+      <div class="mark-layout">
+        <div>
+          <div class="wb-sub" style="margin-bottom:6px">红框 = 本轮新熟成熟株；丰/奇母株为非新熟但可参与 2×2 果王判定。选「标果王」笔刷后悬停即显示 2×2 整块预览</div>
+          <div class="canvas-wrap"><div class="grid" id="markGrid"></div></div>
+        </div>
+        <div>
+          <h3>🖌️ 按作物快捷标记（仅新熟格 → 丰 / 奇母株）</h3>
+          <div class="wb-row">
+            <select id="quickCrop" style="width:150px"></select>
+            <input type="number" id="quickCount" min="1" max="30" value="1" style="width:68px;text-align:center;font:inherit;padding:6px;border:1px solid #d0d5dd;border-radius:8px">
+            <button type="button" class="wb-btn sm gold" id="btnMarkAbundant">＋ 标丰硕</button>
+            <button type="button" class="wb-btn sm" id="btnMarkMutant" style="background:var(--wb-purple-soft);border-color:#ddd6fe;color:#5b21b6">＋ 标奇异</button>
+          </div>
+          <div class="wb-sub" style="margin-top:5px">按本轮新熟格逐格标记：丰硕 / 奇异 = 该格留田转母株。<b>果王 2×2 硬门槛</b>：四格必须同品种，且同时含 <b>≥1 丰硕母株 + ≥1 奇异母株 + ≥1 本轮新熟成熟株</b>（母株稳定在位、不是新熟格，照样能参与果王判定）；选果王笔刷悬停任意格即可预览 2×2，单击标记 1 个果王（收起来即消耗、不计库存）。其余新熟成熟株在「完成变异标记」时整批收起来扣减 → 再生下一轮幼苗或枯萎消失。</div>
+
+          <h3>✅ 本轮已标记结果 <span class="wb-sub" id="markSummary"></span></h3>
+          <div class="entry-list" id="markList"></div>
+
+          <h3>👑 果王 2×2 悬停预览 <span class="wb-sub" id="kingPickStatus">未选择</span></h3>
+          <div class="diff-box" id="kingPickBox"></div>
+
+          <label class="diff-pill gold" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px"><input type="checkbox" id="chkKingCrystal"> 本次果王含焕彩（命中则保底计数清零）</label>
+          <div class="wb-row" style="margin-top:10px">
+            <button type="button" class="wb-btn primary" id="btnCommitDay">✓ 完成变异标记 · 结算并重算布局</button>
+            <button type="button" class="wb-btn" id="btnClearMarks">清空标记</button>
+          </div>
+          <div class="wb-note ok" id="commitPreview" style="display:none"></div>
+
+          <h3>🕒 历史天数记录</h3>
+          <div class="pick-scroll"><table class="wb-table" id="dayLogTable"></table></div>
+          <div class="pick-scroll" id="dayDetailBox" style="margin-top:8px;display:none"></div>
+        </div>
+      </div>
+    </section>
 
     <section class="card board">
       <div class="board-head">
@@ -499,57 +620,10 @@ body.workbench .rule b{color:#b45309}
     </div>
   </section>
 
-  <!-- ============ 下一天标记 ============ -->
-  <section class="card wb-pane" data-pane="nextday">
-    <h2>📅 推进到下一天 · 结果标记 <span class="wb-sub" id="nextDaySub"></span></h2>
-    <div class="wb-note info" id="nextDayHint"></div>
-
-    <div class="brush-row" style="margin-top:12px">
-      <button type="button" class="wb-btn sm brush active" data-markmode="none">✖ 取消笔刷</button>
-      <button type="button" class="wb-btn sm gold brush" data-markmode="abundant">🟨 标丰硕（点田格）</button>
-      <button type="button" class="wb-btn sm purple brush" data-markmode="mutant">🟪 标奇异（点田格）</button>
-      <button type="button" class="wb-btn sm danger brush" data-markmode="king">🟥 标果王（连点 4 格）</button>
-    </div>
-
-    <div class="mark-layout">
-      <div>
-        <div class="wb-sub" style="margin-bottom:6px">点田格标记实际结果（果王需同品种 4 格）</div>
-        <div class="canvas-wrap"><div class="grid" id="markGrid"></div></div>
-      </div>
-      <div>
-        <h3>🖌️ 按作物快捷标记</h3>
-        <div class="wb-row">
-          <select id="quickCrop" style="width:150px"></select>
-          <input type="number" id="quickCount" min="1" max="30" value="1" style="width:68px;text-align:center;font:inherit;padding:6px;border:1px solid #d0d5dd;border-radius:8px">
-          <button type="button" class="wb-btn sm gold" id="btnMarkAbundant">＋ 标丰硕</button>
-          <button type="button" class="wb-btn sm" id="btnMarkMutant" style="background:var(--wb-purple-soft);border-color:#ddd6fe;color:#5b21b6">＋ 标奇异</button>
-        </div>
-        <div class="wb-sub" style="margin-top:5px">自动从当前方案挑该品种的普通幼苗格标记，数量超出可用格时按实际可用数标记。</div>
-
-        <h3>✅ 已标记结果 <span class="wb-sub" id="markSummary"></span></h3>
-        <div class="entry-list" id="markList"></div>
-
-        <h3>👑 果王 4 格选择 <span class="wb-sub" id="kingPickStatus">未选择</span></h3>
-        <div class="diff-box" id="kingPickBox"></div>
-
-        <label class="diff-pill gold" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px"><input type="checkbox" id="chkKingCrystal"> 本次果王含焕彩（命中则保底计数清零）</label>
-        <div class="wb-row" style="margin-top:10px">
-          <button type="button" class="wb-btn primary" id="btnCommitDay">✓ 确认标记 · 同步库存并重算第 <span id="nextDayNo">2</span> 天</button>
-          <button type="button" class="wb-btn" id="btnClearMarks">清空标记</button>
-        </div>
-        <div class="wb-note ok" id="commitPreview" style="display:none"></div>
-
-        <h3>🕒 历史天数记录</h3>
-        <div class="pick-scroll"><table class="wb-table" id="dayLogTable"></table></div>
-        <div class="pick-scroll" id="dayDetailBox" style="margin-top:8px;display:none"></div>
-      </div>
-    </div>
-  </section>
-
   <!-- ============ 库存与调整 ============ -->
   <section class="card wb-pane" data-pane="stock">
-    <h2>📦 批次库存与调整 <span class="wb-sub">按「作物 × 状态 × 周期日」独立批次录入 · 同作物不同步分开记 · 自动本机保存</span></h2>
-    <div class="wb-note info" style="margin:0 0 10px">布局变更后同一作物常同时存在 <b>Day1 新苗 + Day4 二茬 + Day6 三茬</b>，因此库存按<b>独立批次</b>录入：每行自带作物、状态、周期日与株数，相同作物不同进度互不覆盖、各自推进。<b>瘦小 / 果王 / 枯萎不记库存</b>（果王收获即消耗并累计保底，枯萎收起作肥料材料，只在天数日志留痕）。丰硕 / 奇异母株视为长期在位，不随周期日流转。</div>
+    <h2>📦 库存与调整 <span class="wb-sub">按「作物 × 状态 × 周期日」独立批次录入 · 自动本机保存</span></h2>
+    <div class="wb-note info" style="margin:0 0 10px">按「作物 × 状态 × 周期日」独立批次录入，每行自带作物、状态、周期日与株数，相同作物不同进度互不覆盖；推进下一天时各自按周期日生长、结果、原地转苗或枯萎。<b>成熟株「结果采摘收起来」即库存扣减</b>：2 天熟 D3 / D5 采后原株免种子<b>原地转「已采再生」下一轮幼苗</b>（D4 / D6 生长），D7 第 3 茬采后枯萎、1 天熟 D2 采后田空都<b>不再生、不计入库存</b>；<b>瘦小 / 果王不记库存</b>（果王收起来即消耗并累计焕彩保底），枯萎只留天数日志、不另建枯萎库存条目。丰硕 / 奇异母株稳定在位，不随周期日流转。</div>
     <div class="io-bar">
       <span class="wb-sub">💾 全量数据自动保存在本机浏览器（localStorage），刷新 / 重开不丢：</span>
       <button type="button" class="wb-btn sm primary" id="btnExportJson">⬇ 完整导出数据 JSON</button>
@@ -567,17 +641,26 @@ body.workbench .rule b{color:#b45309}
       <button type="button" class="wb-btn sm primary" id="btnBatchAdd">＋ 新增 / 合并批次</button>
       <span class="wb-sub" id="batchAddMsg">同一「作物 + 状态 + 周期日」自动合并数量</span>
     </div>
+    <div class="shop-seed">
+      <div class="shop-seed-head">🛒 商店买种 · 勾选作物，每种 +20 种子
+        <button type="button" class="wb-btn sm" id="btnSeedAll">全选</button>
+        <button type="button" class="wb-btn sm" id="btnSeedNone">清空勾选</button>
+        <button type="button" class="wb-btn sm primary" id="btnShopSeeds">＋ 给勾选作物每种加 20 种子</button>
+        <span class="wb-sub" id="shopSeedMsg"></span>
+      </div>
+      <div class="shop-seed-grid" id="shopSeedGrid"></div>
+    </div>
     <div class="batch-summary" id="batchSummary"></div>
     <div class="wb-row" style="margin-bottom:8px">
-      <label class="diff-pill"><input type="checkbox" id="optOnlyUsed"> 👀 只看有库存的批次</label>
-      <button type="button" class="wb-btn sm" id="btnClearStock">🧹 全部清零</button>
+      <label class="diff-pill"><input type="checkbox" id="optOnlyUsed"> 👀 只看有库存的作物</label>
+      <button type="button" class="wb-btn sm" id="btnClearStock" title="只清空库存与摆田，保留天数与历史；录入后点「重算布局」才开始">🧹 全部清零</button>
       <button type="button" class="wb-btn sm" id="btnDemoStock">📋 恢复示例库存</button>
       <button type="button" class="wb-btn primary sm" id="btnRecalc">↻ 重新计算摆放方案</button>
       <span class="wb-sub" id="recalcMsg"></span>
     </div>
-    <div class="inv-scroll"><table class="wb-table" id="stockMatrix"></table></div>
+    <div class="inv-scroll" id="stockMatrix"></div>
     <div class="note" id="invSummary" style="margin-top:8px"></div>
-    <div class="note" style="margin-top:10px">💡 <b>同步规则：</b>只有<b>幼苗 · Day1</b> 的批次可进入果王阵当「全周期判定格」；Day2 及以后（含「已采再生」二/三茬苗）属错峰，只能作普通补货格，不会被误算进 2×2 判定。成熟株须先采摘，摘完自动回下一波幼苗（免种子），第 3 茬采后枯萎不计库存。变异株用铲子整株挖起保留，丰硕与奇异必须<b>同品种</b>才能配对。</div>
+    <div class="note" style="margin-top:10px">💡 <b>判定格规则（PDF Row22 + 成熟同步）：</b>2×2 同类方块内全程同时有同品种 1 成熟丰硕 + 1 成熟奇异，且同阵判定格必须<b>同天成熟</b>：按剩余天数分组 —— <b>D2 / D4 / D6 均为剩余 1 天成熟可同阵</b>（优先用大天数 D6&gt;D4&gt;D2），<b>D1 / D3 / D5（再生苗）均为剩余 2 天成熟可互相匹配</b>，不足才用库存种子补播 D1。结果采摘收起来先库存扣减：2 天熟 D3 / D5 原株免种子<b>原地转下一轮已采再生苗</b>（D4 / D6 生长），D7 第 3 茬采后枯萎与 1 天熟 D2 采后田空都<b>不计入库存</b>。变异株用铲子整株挖起保留，丰硕与奇异必须<b>同品种</b>才能配对。</div>
   </section>
 
   <!-- ============ 评分与肥料 ============ -->
@@ -710,6 +793,66 @@ body.workbench .rule b{color:#b45309}
   </section>
 </div>
 <div id="cellTip" role="tooltip" aria-hidden="true"></div>
+
+<!-- ============ 云端同步弹窗（JsonSync /api/*） ============ -->
+<div id="cloudMask" class="cloud-mask" hidden>
+  <div class="cloud-modal" role="dialog" aria-modal="true" aria-labelledby="cloudTitle">
+    <div class="cloud-head">
+      <h2 id="cloudTitle">☁️ 云端同步 · JsonSync</h2>
+      <button type="button" class="cloud-x" id="btnCloudClose" title="关闭弹窗">×</button>
+    </div>
+    <div class="cloud-body">
+      <div class="wb-note info" id="cloudIntro" style="margin:0"></div>
+
+      <div class="cloud-section" id="cloudConfirmBox">
+        <div class="cloud-confirm" id="cloudConfirmInfo"></div>
+        <div class="wb-row" style="margin-top:10px">
+          <button type="button" class="wb-btn primary" id="btnCloudYes">☁️ 开启并同步</button>
+          <button type="button" class="wb-btn" id="btnCloudLocalOnly">💻 本次仅本地使用</button>
+          <button type="button" class="wb-btn" id="btnCloudEditCred">⚙️ 修改凭据 / 服务地址</button>
+        </div>
+      </div>
+
+      <div class="cloud-section" id="cloudCredBox" hidden>
+        <h3>连接设置</h3>
+        <div class="cloud-form">
+          <label>服务地址 BASE<input type="text" id="cloudBase" placeholder="https://sync.ycitus.top" autocomplete="off"></label>
+          <label>用户名 X-Username<input type="text" id="cloudUser" placeholder="alice" autocomplete="off"></label>
+          <label>授权 token<input type="password" id="cloudToken" placeholder="管理员发放的授权 token" autocomplete="off"></label>
+        </div>
+        <div class="wb-sub" style="margin-top:5px">用户名与 token 仅保存在本机浏览器 localStorage，云端按用户完全隔离、只存 token sha256；明文 token 丢失需联系管理员重置。</div>
+        <div class="wb-row" style="margin-top:9px">
+          <button type="button" class="wb-btn primary sm" id="btnCloudSaveCred">保存并连接</button>
+          <button type="button" class="wb-btn sm" id="btnCloudTest">测试连接</button>
+          <button type="button" class="wb-btn sm" id="btnCloudCancelCred" hidden>← 返回确认</button>
+          <button type="button" class="wb-btn sm" id="btnCloudLocalOnly2">💻 本次仅本地使用</button>
+        </div>
+      </div>
+
+      <div class="cloud-section" id="cloudStatusBox" hidden>
+        <div class="cloud-status" id="cloudStatus"></div>
+        <div class="wb-row" style="margin-top:9px">
+          <button type="button" class="wb-btn primary sm" id="btnCloudSyncNow">↑ 立即同步</button>
+          <button type="button" class="wb-btn sm" id="btnCloudPull">↓ 拉取云端</button>
+          <button type="button" class="wb-btn sm" id="btnCloudToggleAuto">⏸ 暂停自动同步</button>
+          <button type="button" class="wb-btn sm" id="btnCloudForget">清除本机凭据</button>
+          <button type="button" class="wb-btn primary sm" id="btnCloudDone">完成 · 关闭弹窗</button>
+        </div>
+      </div>
+
+      <div class="cloud-section" id="cloudHistoryBox" hidden>
+        <div class="cloud-hist-head">
+          <h3>🕒 近 5 次服务端版本回退</h3>
+          <button type="button" class="wb-btn sm" id="btnCloudRefreshHist">↻ 刷新版本</button>
+        </div>
+        <div class="wb-sub">回退会生成一条新提交，旧历史全部保留；确认后本机摆田与库存同步恢复为该版本。</div>
+        <div class="cloud-hist" id="cloudHistoryList"></div>
+      </div>
+
+      <div class="wb-note ok" id="cloudMsg" style="margin-top:10px;display:none"></div>
+    </div>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -1007,7 +1150,14 @@ function buildUnits(layout, stock, unitMode){
   const byZone=new Map(), occByZone=new Map(), units=[];
   layout.zones.forEach((z,zi)=>occByZone.set(zi,new Set()));
   const usedAbByCrop={},usedMuByCrop={},usedSyncByCrop={},syncPool={};
-  ALL_CROPS.forEach(c=>{usedAbByCrop[c]=0;usedMuByCrop[c]=0;usedSyncByCrop[c]=0;syncPool[c]=stock.byCrop[c].syncSeed||0;});
+  /* 按「剩余成熟天数」建池：2 天熟 D2/D4/D6 → 1 天组（优先大天数 D6>D4>D2），
+     D1（及 D3/D5 原地转再生苗）→ 2 天组；库存种子播 D1 归 2 天组。同阵必须同组同天成熟。 */
+  ALL_CROPS.forEach(c=>{
+    usedAbByCrop[c]=0;usedMuByCrop[c]=0;usedSyncByCrop[c]=0;
+    const rm=stock.byCrop[c].remain||{};
+    syncPool[c+"|1"]=rm[1]||0;
+    syncPool[c+"|2"]=(rm[2]||0)+(stock.byCrop[c].seed||0);
+  });
   let usedAb=0,usedMu=0,judgeTotal=0,unitCount=0,syncShort=0;
   const allowBand=(unitMode==="auto"||unitMode==="band3x3");
   const cropOrder=ALL_CROPS.slice().sort((x,y)=>
@@ -1016,18 +1166,20 @@ function buildUnits(layout, stock, unitMode){
     const a=stock.byCrop[crop].abundant, m=stock.byCrop[crop].mutant;
     if(a<1||m<1) return;
     let pairs=Math.min(a,m), spareAb=a-pairs, spareMu=m-pairs;
-    if(syncPool[crop]<4){ syncShort += pairs; return; }
+    if((syncPool[crop+"|1"]||0)<4 && (syncPool[crop+"|2"]||0)<4){ syncShort += pairs; return; }
     layout.zones.forEach((z,zi)=>{
       const occ=occByZone.get(zi);
       let guard=0;
       while(pairs>0 && guard++<8){
-        /* 成熟时间同步硬约束：判定格必须是同品种 Day1 同步幼苗，错峰苗不可进阵 */
-        if(syncPool[crop]<4) break;
-        // 3×3 带需额外 1 株母株 + 6 株 Day1 同步苗；不足则退化为 3×2（4 株同步苗）
-        const canBand=allowBand && (spareAb>0||spareMu>0) && syncPool[crop]>=6;
+        /* 优先剩余 1 天组（D6>D4>D2），其次剩余 2 天组（D5>D3>D1） */
+        const remain=[1,2].find(r=>syncPool[crop+"|"+r]>=4);
+        if(!remain) break;
+        const pk=crop+"|"+remain;
+        // 3×3 带需额外 1 株母株 + 6 株同组判定苗；不足则退化为 3×2（4 株）
+        const canBand=allowBand && (spareAb>0||spareMu>0) && syncPool[pk]>=6;
         const u=findUnit(z.cells,occ,3,canBand?3:2);
         if(!u) break;
-        const unit={id:++unitCount,crop,zone:zi,band:canBand,x:u.x,y:u.y,w:u.w,h:u.h,
+        const unit={id:++unitCount,crop,zone:zi,remain,band:canBand,x:u.x,y:u.y,w:u.w,h:u.h,
           variantCells:[],seedlingCells:[],judge:0,usedAb:1,usedMu:1};
         if(canBand){
           const extraAb=spareAb>0;
@@ -1041,7 +1193,7 @@ function buildUnits(layout, stock, unitMode){
           for(let dy=0;dy<2;dy++) unit.seedlingCells.push(key(u.x,u.y+dy),key(u.x+2,u.y+dy));
           unit.judge=4;
         }
-        syncPool[crop]-=unit.judge; usedSyncByCrop[crop]+=unit.judge;
+        syncPool[pk]-=unit.judge; usedSyncByCrop[crop]+=unit.judge;
         u.rect.forEach(c=>occ.add(c));
         if(!byZone.has(zi)) byZone.set(zi,[]);
         byZone.get(zi).push(unit); units.push(unit);
@@ -1058,8 +1210,9 @@ function buildUnits(layout, stock, unitMode){
 function kingSquareCheck(plan,k){
   if(!plan.has(k)) return null;
   const p=plan.get(k);
-  if(p.form!=="seedling" || p.sync!=="sync" || p.day!==1) return null;
+  if(!isSyncSeedling(p.crop,p.form,p.day) || p.sync!=="sync") return null;
   const [x,y]=parse(k);
+  const myRemain=remainDays(p.crop,p.form,p.day);
   for(let dy=-1;dy<=0;dy++) for(let dx=-1;dx<=0;dx++){
     let ab=0,mu=0,other=false;
     for(let j=0;j<2;j++) for(let i=0;i<2;i++){
@@ -1068,6 +1221,7 @@ function kingSquareCheck(plan,k){
       if(q.crop!==p.crop) other=true;
       else if(q.form==="abundant") ab++;
       else if(q.form==="mutant") mu++;
+      else if(remainDays(q.crop,q.form,q.day)!==myRemain) other=true; /* 同阵判定格须同天成熟 */
     }
     if(!other && ab>=1 && mu>=1) return {ok:true,ab,mu};
   }
@@ -1078,12 +1232,12 @@ function batchCellNote(b,role){
   const c=CROPS[b.crop], si=invStateInfo(b.st), hs=harvestDays(b.crop);
   const nextH=hs.find(d=>d>b.day);
   const hTxt=b.st==="mature"
-    ? (b.day===7?"第 3 茬待采，采后枯萎（收起作肥料材料，不计库存）":"本日成熟待采，摘完原株直接回下一波幼苗（免种子）")
-    : (nextH?"下次 Day"+nextH+" 成熟采收":(c.stages===1?"Day2 成熟收 1 次":"Day7 第 3 茬采后枯萎（不计库存）"));
-  const syncTxt=(b.st==="seedling"&&b.day===1)
-    ? "Day1 同步起步，可进 2×2 果王判定"
-    : "错峰批次（不同步），不可作全周期果王判定格，也不得与 Day1 苗混排进同一阵";
-  return `${role}：${c.name} · ${si.label} · Day${b.day}（${cycleLabel(b.crop,b.day)}）｜${hTxt}｜${syncTxt}。`;
+    ? (c.stages===1?"Day2 结果采摘，收起来田空、不计库存":(b.day===7?"Day7 第 3 茬结果采摘，收起来后枯萎、不计库存":`Day${b.day} 结果采摘，收起来后原株免种子原地转「已采再生」D${b.day} 下一轮幼苗`))
+    : (nextH?"下次 Day"+nextH+" 结果采摘":(c.stages===1?"Day2 结果采摘后田空，不计库存":"Day7 第 3 茬结果采摘后枯萎，不计库存"));
+  const syncTxt=isSyncSeedling(b.crop,b.st,b.day)
+    ? `第 1 轮同步苗（Day${b.day}），可进 2×2 果王判定`
+    : "错峰批次（第 2/3 轮再生苗），不可作全周期果王判定格，也不得与第 1 轮同步苗混排进同一阵";
+  return `${role}：${c.name} · ${si.label} · Day${b.day}（${cycleLabel(b.crop,b.day,b.st)}）｜${hTxt}｜${syncTxt}。`;
 }
 function buildPlan(layout, goal, stock, mainCrop, focusForm, unitMode){
   const plan = new Map(); // key -> {crop, form, zone, role, note, kingId, judge, day, sync, batchId}
@@ -1092,12 +1246,33 @@ function buildPlan(layout, goal, stock, mainCrop, focusForm, unitMode){
   const units = (goal==="dual" || goal==="king")
     ? buildUnits(layout, stock, unitMode)
     : {byZone:new Map(),usedAb:0,usedMu:0,usedAbByCrop:{},usedMuByCrop:{},usedSyncByCrop:{},syncShort:0,unitCount:0,judgeTotal:0,units:[]};
-  const mixCrops = ONE_DAY.filter(c=>c!==mainCrop).slice(0,3);
-  const mixSet = [mainCrop, ...mixCrops];
-  const fastCrop = ONE_DAY.includes(mainCrop) ? mainCrop : "rice";
 
-  /* 实际在田批次队列（独立进度）：先落位，规划只能填剩余空位 */
-  const fieldQueue = batchRows().filter(b=>b.n>0 && ["seedling","mature","regen"].includes(b.st))
+  /* 严格按库存落地：可播种池只含库存里真实存在的种子 / 幼苗 / 成熟 / 再生苗 */
+  const avail={}, availPool=[];
+  ALL_CROPS.forEach(c=>{
+    const r=stock.byCrop[c]||{};
+    avail[c]=(r.seed||0)+(r.seedling||0)+(r.mature||0)+(r.regen||0);
+    if(avail[c]>0) availPool.push(c);
+  });
+  const hasStock=availPool.length>0;
+  const effectiveMain = availPool.includes(mainCrop) ? mainCrop
+    : (hasStock ? availPool.slice().sort((a,b)=>avail[b]-avail[a] || ALL_CROPS.indexOf(a)-ALL_CROPS.indexOf(b))[0] : mainCrop);
+  const mixCrops = availPool.filter(c=>c!==effectiveMain).slice(0,3);
+  const mixSet = [effectiveMain, ...mixCrops];
+  const fastCrop = ONE_DAY.includes(effectiveMain) ? effectiveMain
+    : (availPool.find(c=>ONE_DAY.includes(c)) || effectiveMain);
+  plan.effectiveMain=effectiveMain;
+  plan.mainAutoSwitched=hasStock && mainCrop!==effectiveMain;
+  plan.availPool=availPool;
+  plan.hasStock=hasStock;
+  plan.fallowCount=0;
+  plan.supplyFromSeed=0;
+
+  /* 在田批次队列（背包批次周期日冻结、不落田）：同作物按天数从大到小（D6>D4>D2>D1）优先进判定格 */
+  const freshSet = new Set(state.maturedBatchIds||[]);
+  const fieldQueue = batchRows().filter(b=>b.n>0 && locOf(b)==="field" && ["seedling","mature","regen"].includes(b.st))
+    .sort((a,b)=>ALL_CROPS.indexOf(a.crop)-ALL_CROPS.indexOf(b.crop) || b.day-a.day
+      || INV_STATES.findIndex(s=>s.v===a.st)-INV_STATES.findIndex(s=>s.v===b.st))
     .map(b=>({...b,left:b.n}));
   const takeBatch = (pred,n)=>{
     let left=n;
@@ -1114,12 +1289,30 @@ function buildPlan(layout, goal, stock, mainCrop, focusForm, unitMode){
     const cells = z.cells;
     const zoneUnits = units.byZone.get(zi) || [];
     const put = (k, crop, form, role, note, kingId, extra)=>{
+      const bid=extra&&extra.batchId?extra.batchId:0;
       plan.set(k,{crop,form,zone:zi,role,note,kingId:kingId||0,zoneName:z.name,judge:false,
         day:extra&&extra.day!==undefined?extra.day:1, sync:extra&&extra.sync?extra.sync:"plan",
-        batchId:extra&&extra.batchId?extra.batchId:0});
+        batchId:bid, justMatured: form==="mature" && !!freshSet.has(bid)});
       if(form==="abundant") abundantCells++;
       if(form==="mutant") mutantCells++;
       if(form==="seedling") seedlingCells++;
+    };
+    /* 指定作物额度用尽时，回退到当前库存还有额度的作物（优先余量多、ALL_CROPS 靠前），
+       只有全部库存耗尽才留 fallow；保证严格按库存同时尽量摆满 90 格。 */
+    const supplyCrop = want => {
+      if(avail[want]>0) return want;
+      const c=availPool.slice().sort((a,b)=>(avail[b]||0)-(avail[a]||0)||ALL_CROPS.indexOf(a)-ALL_CROPS.indexOf(b))[0];
+      return avail[c]>0 ? c : want;
+    };
+    const putSupply = (k, crop, role, note, extra)=>{
+      crop=supplyCrop(crop);
+      if(avail[crop]>0){
+        avail[crop]--;
+        put(k,crop,"seedling",role,note,0,extra);
+      }else{
+        plan.fallowCount++;
+        put(k,effectiveMain,"fallow","库存中没有可落地的种子 / 幼苗，此格留空；到「批次库存」录入后重算。",0,{day:0,sync:"fallow"});
+      }
     };
 
     /* ① 果王阵：母株稳定在位 + 同品种 Day1 同步幼苗判定格 */
@@ -1133,10 +1326,13 @@ function buildPlan(layout, goal, stock, mainCrop, focusForm, unitMode){
         put(k,u.crop,form,"果王母株","第 "+u.id+" 组"+label+"（"+nm+"）：已成熟「"+(form==="abundant"?"丰硕":"奇异")+"」母株，稳定在位不随周期日流转，须从判定苗第 1 阶段起全程在位，不可采摘或移动（ALL_OR_NOTHING）。",u.id,{day:0,sync:"mother"});
       });
       u.seedlingCells.forEach(k=>{
-        const b=fieldQueue.find(x=>x.left>0 && x.crop===u.crop && x.st==="seedling" && x.day===1);
-        let bid=0;
-        if(b){b.left--;bid=b.id;}
-        put(k,u.crop,"seedling","果王判定格","第 "+u.id+" 组"+label+"（"+nm+"）：<b>Day1 同步幼苗</b>，预计 Day"+firstH+" 第 1 茬成熟，所在 2×2 全程含 1 丰硕 + 1 奇异；满浇水 1000"+(state.fertilizer?" + 精品提质肥 100 = 1100 → 8%":" → 4%")+" 果王率，无虫无断水。",u.id,{day:1,sync:"sync",batchId:bid});
+        const b=fieldQueue.find(x=>x.left>0 && x.crop===u.crop && isJudgeForm(x.st) && remainDays(x.crop,x.st,x.day)===u.remain);
+        let bid=0, fromSeed=false, srcTxt="";
+        if(b){b.left--;bid=b.id;srcTxt="仓库现有"+(b.st==="regen"?"已采再生":"幼苗")+" Day"+b.day;}
+        else{fromSeed=true;srcTxt="由库存种子播种 → Day1 同步苗";}
+        avail[u.crop]=Math.max(0,(avail[u.crop]||0)-1);
+        if(fromSeed) plan.supplyFromSeed++;
+        put(k,u.crop,b?b.st:"seedling","果王判定格","第 "+u.id+" 组"+label+"（"+nm+"）：<b>在田幼苗 · Day"+(b?b.day:1)+"</b>（"+srcTxt+"），所在 2×2 全程含 1 丰硕 + 1 奇异；满浇水 1000"+(state.fertilizer?" + 精品提质肥 100 = 1100 → 8%":" → 4%")+" 果王率，无虫无断水。",u.id,{day:b?b.day:1,sync:"sync",batchId:bid,fromSeed});
       });
     });
 
@@ -1146,12 +1342,12 @@ function buildPlan(layout, goal, stock, mainCrop, focusForm, unitMode){
     for(const b of fieldQueue){
       if(b.left<=0) continue;
       const role=b.st==="mature"?"待采收成熟株":b.st==="regen"?"已采再生（错峰苗）"
-        :(b.day===1?"同步 Day1 补货苗":"错峰生长中（非 Day1）");
+        :(isSyncSeedling(b.crop,b.st,b.day)?`第 1 轮同步生长苗（Day${b.day}）`:"错峰生长中（第 2/3 轮）");
       while(b.left>0 && fi<freeForField.length){
         const k=freeForField[fi++];
         put(k,b.crop,b.st,role,batchCellNote(b,role),0,{day:b.day,
-          sync:b.st==="mature"?"mature":((b.st==="seedling"&&b.day===1)?"sync":"off"),batchId:b.id});
-        b.left--;
+          sync:b.st==="mature"?"mature":(isSyncSeedling(b.crop,b.st,b.day)?"sync":"off"),batchId:b.id});
+        b.left--; avail[b.crop]=Math.max(0,(avail[b.crop]||0)-1);
       }
       if(fi>=freeForField.length) break;
     }
@@ -1164,8 +1360,9 @@ function buildPlan(layout, goal, stock, mainCrop, focusForm, unitMode){
     if(blockB) blockB.cells.forEach(c=>occ.add(c));
     const zInfo = {name:z.name, index:zi, abundant3:!!blockA, mutant3:!!blockB, king2:zoneUnits.length};
 
+    const mixNote = mixSet.length>=3 ? "混种 ≥3 种" : "库存仅 "+mixSet.length+" 种可播作物，暂无法构成 ≥3 种混种";
     if(goal==="giant"){
-      sortCells([...cells].filter(k=>!plan.has(k))).forEach(k=>put(k, mainCrop, "seedling", "同植连片", "同种相邻（含斜向）+ 每日浇水，每阶段同类相邻 +5、≥3 株再 +10 抬高 giantweight；同类每株 insectpoint +3，务必勤除虫。"));
+      sortCells([...cells].filter(k=>!plan.has(k))).forEach(k=>putSupply(k, effectiveMain, "同植连片", "同种相邻（含斜向）+ 每日浇水，每阶段同类相邻 +5、≥3 株再 +10 抬高 giantweight；同类每株 insectpoint +3，务必勤除虫。",{day:1,sync:"plan"}));
       if(blockA) blockA.cells.forEach(k=>{
         const p=plan.get(k); if(!p||p.form!=="seedling") return;
         p.role="丰硕九宫格核心"; p.note="3×3 纯种九宫格核心：每阶段周围每多 1 株同类 +5，周围同类 ≥3 株再 +10 抬高 giantweight；同类每株 insectpoint +3，务必每日浇水并及时除虫。";
@@ -1173,34 +1370,34 @@ function buildPlan(layout, goal, stock, mainCrop, focusForm, unitMode){
     }else if(goal==="mutant"){
       sortCells([...cells].filter(k=>!plan.has(k))).forEach(k=>{
         const [x,y]=parse(k), idx=(x*2+y*3+zi)%mixSet.length;
-        put(k, mixSet[idx], "seedling", "混种棋盘", "异种相邻 + 每日浇水 + 施肥：每阶段周围每多 1 异种 +5，已施肥且异种 ≥1 再 +10（单阶段上限 75）；异种 ≥3 令 insectpoint −20。");
+        putSupply(k, mixSet[idx], "混种棋盘", (mixSet.length>=2?"异种相邻 + 每日浇水 + 施肥：每阶段周围每多 1 异种 +5，已施肥且异种 ≥1 再 +10（单阶段上限 75）；异种 ≥3 令 insectpoint −20。":"库存仅 1 种作物，无法形成异种相邻加成；先补录其他作物种子。"),{day:1,sync:"plan"});
       });
       if(blockA) blockA.cells.forEach(k=>{
         const p=plan.get(k); if(!p||p.form!=="seedling") return;
-        p.role="混种九宫格核心"; p.note="3×3 混种核心：至少 3 种不同作物交错，成熟瞬间按 alienweight 判定奇异。";
+        p.role="混种九宫格核心"; p.note="3×3 混种核心："+mixNote+"，成熟瞬间按 alienweight 判定奇异。";
       });
     }else{
       if(goal==="dual"){
-        if(blockA) blockA.cells.forEach(k=>put(k,mainCrop,"seedling","丰硕九宫格","3×3 全种「"+CROPS[mainCrop].name+"」：同类相邻拉高 giantweight 刷丰硕母株；注意虫值 +3/株。"));
+        if(blockA) blockA.cells.forEach(k=>putSupply(k,effectiveMain,"丰硕九宫格","3×3 全种「"+CROPS[effectiveMain].name+"」：同类相邻拉高 giantweight 刷丰硕母株；注意虫值 +3/株。",{day:1,sync:"plan"}));
         if(blockB) [...blockB.cells].forEach((k,idx)=>{
-          const crop=idx===4?mainCrop:mixSet[(idx+zi)%mixSet.length];
-          put(k,crop,"seedling","奇异九宫格","3×3 混种 ≥3 种（中心 "+CROPS[mainCrop].name+"）：异种 + 施肥拉高 alienweight 并抑制虫害，刷奇异母株。");
+          const crop=idx===4?effectiveMain:mixSet[(idx+zi)%mixSet.length];
+          putSupply(k,crop,mixSet.length>=3?"奇异九宫格":"同植九宫格",(mixSet.length>=3?"3×3 混种 ≥3 种（中心 "+CROPS[effectiveMain].name+"）：异种 + 施肥拉高 alienweight 并抑制虫害，刷奇异母株。":"3×3 全种「"+CROPS[crop].name+"」："+mixNote+"。"),{day:1,sync:"plan"});
         });
       }
       const left=sortCells([...cells].filter(k=>!plan.has(k)));
       left.forEach((k,i)=>{
-        const isMix = goal==="dual" && (
+        const isMix = mixSet.length>=2 && goal==="dual" && (
           focusForm==="mutant" ? (i % 3 !== 0) :
           (focusForm==="abundant" || focusForm==="king") ? false : (Math.floor(i/6) % 2 === 1)
         );
         const crop = isMix ? mixSet[(i+zi)%mixSet.length]
-          : (goal==="dual" && focusForm==="harvest" ? fastCrop : mainCrop);
+          : (goal==="dual" && focusForm==="harvest" ? fastCrop : effectiveMain);
         const role = isMix ? "补货 · 混种" : (goal==="king" ? "纯种补苗区" : (focusForm==="harvest" ? "快收补货区" : "补货 · 同植"));
         const note = isMix ? "混种补货区：多种作物相邻 + 施肥刷奇异（异种 ≥3 还抑虫）。"
-          : (goal==="king" ? "全种「"+CROPS[mainCrop].name+"」：为母株阵持续供给同品种未成熟幼苗。"
+          : (goal==="king" ? "全种「"+CROPS[effectiveMain].name+"」：为母株阵持续供给同品种未成熟幼苗。"
           : (focusForm==="harvest" ? "1 天熟「"+CROPS[crop].name+"」单阶段 1000 分，按横向 3×2 浇水一天一轮转。"
           : "同植补货区：同品种连片刷丰硕素材，优先满足「丰硕多一点」。"));
-        put(k,crop,"seedling",role,note,0,{day:1,sync:"plan"});
+        putSupply(k,crop,role,note,{day:1,sync:"plan"});
       });
     }
     zoneMeta.push(zInfo);
@@ -1249,9 +1446,9 @@ function buildPlan(layout, goal, stock, mainCrop, focusForm, unitMode){
 }
 
 /* ---------- 状态：独立批次进度口径 ----------
-   库存不记瘦小 / 果王 / 枯萎：果王收获即消耗并累计焕彩保底，枯萎收起作肥料材料，仅留天数日志。
-   1 天熟 5 种：Day1 幼苗 → Day2 成熟收 1 次（2 个日历天）
-   2 天熟 12 种：Day1 幼苗 → Day3 / Day5 / Day7 成熟，每茬摘完原株直接回下一波幼苗（Day4 / Day6，免种子），Day7 采后枯萎（7 个日历天）
+   库存不记瘦小 / 果王 / 枯萎本身：成熟株「结果采摘收起来」时整批库存扣减，2 天熟 D3 / D5 采后原株免种子原地转「已采再生」下一轮幼苗，D7 采后枯萎不再生；果王收起来即消耗并累计焕彩保底，仅留天数日志。
+   1 天熟 5 种：D1 幼苗 → D2 结果采摘后田空（2 个日历天，不计库存）
+   2 天熟 12 种：第 1 轮 D1 幼苗 / D2 生长 → D3 第 1 茬结果采摘并原地转第 2 轮已采再生苗 / D4 生长 → D5 第 2 茬结果采摘并原地转第 3 轮已采再生苗 / D6 生长 → D7 第 3 茬结果采摘后枯萎（7 个日历天）
    丰硕 / 奇异为成熟母株，稳定在位不随周期日流转；同作物不同进度以独立批次保存，布局变更互不覆盖 */
 const INV_STATES = [
   {v:"seed",     label:"种子",     icon:"🌰", form:"normal",  dayMode:"none"},
@@ -1262,20 +1459,65 @@ const INV_STATES = [
   {v:"mutant",   label:"奇异母株", icon:"✦", form:"mutant",  dayMode:"none"}
 ];
 const INV_VALID = new Set(INV_STATES.map(s=>s.v));
+const INV_MATRIX_COLS = [
+  {v:"seed",   label:"种子",       tip:"库存种子：播种即 Day1 同步，可进果王阵"},
+  {v:"r1",     label:"第 1 茬",     tip:"1 天熟：Day1 幼苗 → Day2 结果采摘；2 天熟：Day1 幼苗 → Day2 生长 → Day3 第 1 茬结果采摘（各天数幼苗 / 再生苗均可进果王判定格，优先大天数）"},
+  {v:"r2",     label:"第 2 茬",     tip:"仅 2 天熟：Day3 第 1 茬采后原地转「已采再生」第 2 轮幼苗 → Day4 生长 → Day5 第 2 茬结果采摘（错峰，不进果王阵）"},
+  {v:"r3",     label:"第 3 茬",     tip:"仅 2 天熟：Day5 第 2 茬采后原地转「已采再生」第 3 轮幼苗 → Day6 生长 → Day7 第 3 茬结果采摘后枯萎（错峰，不计库存）"},
+  {v:"mother", label:"丰硕 / 奇异", tip:"成熟母株：稳定在位，同品种丰硕 + 奇异配对"}
+];
+/* 按播种轮次归列：种子 / 第1茬 / 第2茬 / 第3茬 / 丰硕奇异；1 天熟只有第 1 茬 */
+const invColOf = b => {
+  if(b.st==="seed") return "seed";
+  if(b.st==="abundant"||b.st==="mutant") return "mother";
+  if(CROPS[b.crop].stages===1) return "r1";
+  if(b.st==="regen") return b.day<=3 ? "r2" : "r3"; /* D3/D5 采后原地转下一轮幼苗 */
+  return b.day<=3 ? "r1" : (b.day<=5 ? "r2" : "r3");
+};
 const invStateInfo = v => INV_STATES.find(s=>s.v===v) || {label:v,icon:"",form:"normal"};
 const invStatesOf = c => INV_STATES.filter(s=>!s.multi || CROPS[c].stages>1);
 const dayModeOf = st => invStateInfo(st).dayMode || "cycle";
 const cycleMaxDay = c => CROPS[c].stages===1 ? 2 : 7;
 const harvestDays = c => CROPS[c].stages===1 ? [2] : [3,5,7];
-const validBatchDay = (c,st,d) => {
-  const mode=dayModeOf(st);
-  if(mode==="none") return 0;
-  const hs=harvestDays(c), n=Math.max(1,Math.min(cycleMaxDay(c),Math.floor(Number(d)||1)));
-  return mode==="harvest" ? (hs.includes(n)?n:hs[0]) : n;
+/* PDF BCropGradeCfg Row22：2×2 同类方块内全程有同品种 1 丰 + 1 奇母株；
+   判定格按「距离下次结果采摘的剩余天数」分组，同阵必须同组同天成熟：
+   2 天熟 D2 / D4 / D6 均剩余 1 天可同阵；D1 / D3 / D5（再生苗）同为剩余 2 天，可互相配对；
+   组内按天数从大到小优先使用仓库现有苗（D6>D4>D2，D5>D3>D1），不足才用库存种子播 D1。 */
+const isJudgeForm = st => st==="seedling" || st==="regen";
+const remainDays = (crop,st,day) => {
+  if(st==="mature") return 0;
+  const next=harvestDays(crop).find(d=>d>day);
+  return next ? next-day : 1;
 };
-const cycleLabel = (c,d) => CROPS[c].stages===1
-  ? (d===2?"Day2 · 成熟收 1 次":"Day1 · 播种/生长")
-  : ({1:"Day1 · 播种",2:"Day2 · 生长",3:"Day3 · 第 1 茬",4:"Day4 · 第 2 波生长",5:"Day5 · 第 2 茬",6:"Day6 · 第 3 波生长",7:"Day7 · 第 3 茬→枯萎"}[d]||"Day1 · 播种");
+const isSyncSeedDay = (c,d) => true; /* 兼容旧引用 */
+const isSyncSeedling = (crop,st,d) => isJudgeForm(st);
+/* 每个库存状态各自可用的周期日：
+   1 天熟：幼苗 D1 → 成熟株 D2 结果采摘（不计库存）
+   2 天熟：第 1 轮 D1 幼苗 / D2 生长 → D3 第 1 茬结果采摘并原地转「已采再生」D3 第 2 轮幼苗
+           → D4 生长 → D5 第 2 茬结果采摘并原地转「已采再生」D5 第 3 轮幼苗
+           → D6 生长 → D7 第 3 茬结果采摘后枯萎（不计库存） */
+const CYCLE_DAYS = {
+  seedling: c => CROPS[c].stages===1 ? [1] : [1,2,4,6],
+  mature:   c => harvestDays(c),
+  regen:    c => CROPS[c].stages===1 ? [] : [3,5]
+};
+const statusDays = (c,st) => dayModeOf(st)==="none" ? [0]
+  : (CYCLE_DAYS[st] ? CYCLE_DAYS[st](c) : Array.from({length:cycleMaxDay(c)},(_,i)=>i+1));
+const validBatchDay = (c,st,d) => {
+  if(dayModeOf(st)==="none") return 0;
+  const days=statusDays(c,st), n=Number(d);
+  return days.includes(n) ? n : (days[0]||1);
+};
+const cycleLabel = (c,d,st) => {
+  if(CROPS[c].stages===1) return st==="mature"||d===2
+    ? "Day2 · 结果采摘（田空，不计库存）" : "Day1 · 第 1 轮幼苗";
+  if(st==="regen") return d===3 ? "Day3 · 第 1 茬采后→第 2 轮幼苗" : "Day5 · 第 2 茬采后→第 3 轮幼苗";
+  if(st==="mature") return ({3:"Day3 · 第 1 茬结果采摘（并转第 2 轮苗）",
+    5:"Day5 · 第 2 茬结果采摘（并转第 3 轮苗）",7:"Day7 · 第 3 茬结果采摘后枯萎（不计库存）"})[d]||"Day"+d+" · 结果采摘";
+  return ({1:"Day1 · 第 1 轮幼苗（同步，可进果王阵）",2:"Day2 · 第 1 轮生长",
+    3:"Day3 · 第 1 茬采后原地转苗",4:"Day4 · 第 2 轮生长",
+    5:"Day5 · 第 2 茬采后原地转苗",6:"Day6 · 第 3 轮生长",7:"Day7 · 第 3 茬结果采摘后枯萎"})[d]||"Day"+d;
+};
 const FORM_LABEL = {abundant:"丰硕多一点", mutant:"奇异多一点", king:"果王多一点", harvest:"收成快一点"};
 const DEMO_BATCHES = () => ([
   {id:1,crop:"melon",st:"seed",day:0,n:10},
@@ -1302,7 +1544,7 @@ const state = {
   selected:null, focusZone:-1, verifyOpen:false,
   /* 工作台与「下一天」流程 */
   pane:"board", day:1, marks:[], markMode:"none", kingPick:[], dayLog:[], markWarn:"",
-  lastChange:"",
+  maturedBatchIds:[], markPlan:null, planFrozen:false, planDirty:false, shopSelected:[], lastChange:"",
   /* 评分引擎与围花规划器 */
   score:{watered:true,insect:false,superFert:true,fastFert:false,friendWater:0,friendInsect:0},
   targetCrop:"melon", targetVar:"crystal", kingSeries:0,
@@ -1334,23 +1576,34 @@ function renderOptions(){
 
 /* ---------- 批次读取与聚合：单一数据源 state.batches ----------
    每条批次独立保存「作物 × 状态 × 周期日 × 数量」，同作物不同进度绝不覆盖 */
-function batchOf(c,st,day){ return state.batches.find(b=>b.crop===c&&b.st===st&&b.day===day); }
-function batchGet(c,st,day){
-  const d=validBatchDay(c,st,day), b=batchOf(c,st,d);
+/* 内部位置语义（界面不展示）：在田批次逐日推进，背包批次周期日冻结；键 = 位置 × 作物 × 状态 × 周期日 */
+const defaultLocOf = st => st==="seed" ? "bag" : "field";
+const locOf = b => b.loc==="bag" ? "bag" : (b.loc==="field" ? "field" : defaultLocOf(b.st));
+function batchOf(c,st,day,loc){
+  const want=loc||defaultLocOf(st);
+  return state.batches.find(b=>b.crop===c&&b.st===st&&b.day===day&&locOf(b)===want);
+}
+function batchGet(c,st,day,loc){
+  const d=validBatchDay(c,st,day), b=batchOf(c,st,d,loc||defaultLocOf(st));
   return b ? b.n : 0;
 }
-function batchSet(c,st,day,n){
+function batchSet(c,st,day,n,loc){
   const d=validBatchDay(c,st,day), v=Math.max(0,Math.min(999,Math.floor(Number(n)||0)));
-  const b=batchOf(c,st,d);
-  if(v){ if(b) b.n=v; else state.batches.push({id:state.nextBatchId++,crop:c,st,day:d,n:v}); }
+  const want=loc||defaultLocOf(st), b=batchOf(c,st,d,want);
+  if(v){ if(b) b.n=v; else state.batches.push({id:state.nextBatchId++,crop:c,st,day:d,n:v,loc:want}); }
   else if(b) state.batches=state.batches.filter(x=>x!==b);
   return v;
 }
-function batchAdd(c,st,day,d){ return batchSet(c,st,day,batchGet(c,st,day)+d); }
+function batchAdd(c,st,day,d,loc){ return batchSet(c,st,day,batchGet(c,st,day,loc||defaultLocOf(st))+d,loc||defaultLocOf(st)); }
 function batchRows(c){
   return state.batches.filter(b=>!c||b.crop===c)
     .sort((a,b)=>ALL_CROPS.indexOf(a.crop)-ALL_CROPS.indexOf(b.crop)
       || a.day-b.day || INV_STATES.findIndex(s=>s.v===a.st)-INV_STATES.findIndex(s=>s.v===b.st));
+}
+function locStats(){
+  const o={field:{rows:0,n:0},bag:{rows:0,n:0}};
+  state.batches.forEach(b=>{if(b.n>0){const L=locOf(b);o[L].rows++;o[L].n+=b.n;}});
+  return o;
 }
 function invGet(c,st){ return batchRows(c).filter(b=>b.st===st).reduce((s,b)=>s+b.n,0); }
 function invSum(c,states){ const arr=Array.isArray(states)?states:[states]; return arr.reduce((s,st)=>s+invGet(c,st),0); }
@@ -1360,24 +1613,19 @@ function invEntriesOf(c){
 function invCropUsed(c){ return state.batches.some(b=>b.crop===c&&b.n>0); }
 function kingHarvestTotal(){ return state.dayLog.reduce((s,r)=>s+(Number(r.kings)||0),0); }
 function batchDayOpts(c,st){
-  const mode=dayModeOf(st);
-  if(mode==="none") return `<option value="0">不分期（稳定）</option>`;
-  const days=mode==="harvest" ? harvestDays(c) : Array.from({length:cycleMaxDay(c)},(_,i)=>i+1);
-  return days.map(d=>`<option value="${d}">${cycleLabel(c,d)}</option>`).join("");
+  if(dayModeOf(st)==="none") return `<option value="0">不分期（稳定）</option>`;
+  return statusDays(c,st).map(d=>`<option value="${d}">${cycleLabel(c,d,st)}</option>`).join("");
 }
 
 function calcSupport(plan){
   const need={},seed={},seedling={},grown={},syncSeed={},offSeed={};
   ALL_CROPS.forEach(c=>{need[c]=0;seed[c]=0;seedling[c]=0;grown[c]=0;syncSeed[c]=0;offSeed[c]=0;});
-  plan.forEach(p=>{ if(p.form==="seedling") need[p.crop]++; });
+  plan.forEach(p=>{ if(isJudgeForm(p.form)) need[p.crop]++; });
   state.batches.forEach(b=>{
     if(!CROPS[b.crop]) return;
     seed[b.crop]+=b.st==="seed"?b.n:0;
-    if(b.st==="seedling"){
-      seedling[b.crop]+=b.n;
-      if(b.day===1) syncSeed[b.crop]+=b.n; else offSeed[b.crop]+=b.n;
-    }
-    if(b.st==="regen"){ grown[b.crop]+=b.n; offSeed[b.crop]+=b.n; }
+    if(b.st==="seedling") seedling[b.crop]+=b.n;
+    if(isJudgeForm(b.st)) syncSeed[b.crop]+=b.n;
     if(b.st==="mature") grown[b.crop]+=b.n;
   });
   let ready=0, short=0, totalNeed=0, sumSeed=0, sumSeedling=0, sumGrown=0, sumSync=0, sumOff=0;
@@ -1403,8 +1651,8 @@ function renderSummary(layout, plan, verify){
     <div class="wb-kpi ok"><div class="k">🧑‍🌾 稻草人全覆盖</div><div class="v">${verify.total}/90</div><div class="sub">${layout.zones.length} 个稻草人 · 每区 ≤30 连通格 ${verify.ok?"· ✅":"· ⚠"}</div></div>
     <div class="wb-kpi purple"><div class="k">👑 2×2 几何判定格</div><div class="v">${plan.judgeTotal} 格</div><div class="sub">${plan.activeKings} 组阵（3×3 双母株带 ${plan.bandCount} 组）· ALL_OR_NOTHING 校验 ${plan.invalidJudge?("⚠ 失效 "+plan.invalidJudge):"✅ 全部通过"}</div></div>
     <div class="wb-kpi gold"><div class="k">🎯 果王单格概率 / 期望</div><div class="v">${plan.kingRate}% · ${plan.expKing} 格次</div><div class="sub">${state.fertilizer?"💧 满浇水 1000 + ⭐ 精品提质肥 100 = 1100/2100":"💧 仅满浇水 1000/2000（未施提质肥）"} · 普通果王静态表无保底</div></div>
-    <div class="wb-kpi king"><div class="k">⭐✦ 已排母株 · 同品种配对</div><div class="v">${plan.usedAb} 丰 + ${plan.usedMu} 奇</div><div class="sub">可配对 ${pair} 组 · ${left>0?"未用 "+(plan.unusedAb||0)+" 丰 + "+(plan.unusedMu||0)+" 奇（留背包）":"库存变异株全部落地"} · 母株须全周期在位</div></div>
-    <div class="wb-kpi ok"><div class="k">📦 可立即落地 / 缺口</div><div class="v">${sup.ready} / 缺 ${sup.short}</div><div class="sub">🌰 ${sup.sumSeed} + 🌱 同步 D1 ${sup.sumSync} + ⏱ 错峰 ${sup.sumOff} + 🌿 ${sup.sumGrown} · 需 ${sup.totalNeed} 格</div></div>
+    <div class="wb-kpi king"><div class="k">⭐✦ 已排母株 · 同品种配对</div><div class="v">${plan.usedAb} 丰 + ${plan.usedMu} 奇</div><div class="sub">可配对 ${pair} 组 · ${left>0?"未用 "+(plan.unusedAb||0)+" 丰 + "+(plan.unusedMu||0)+" 奇（未入阵）":"库存变异株全部落地"} · 母株须全周期在位</div></div>
+    <div class="wb-kpi ok"><div class="k">📦 可立即落地 / 缺口</div><div class="v">${sup.ready} / 缺 ${sup.short}</div><div class="sub">🌰 ${sup.sumSeed} + 🌱 同步 D1 ${sup.sumSync} + ⏱ 错峰 ${sup.sumOff} + 🌿 ${sup.sumGrown} · 需 ${sup.totalNeed} 格${plan.fallowCount?" · 留空待播 "+plan.fallowCount+" 格":""}${plan.mainAutoSwitched?" · 主作物已按库存自动切为 "+CROPS[plan.effectiveMain].name:""}</div></div>
     <div class="wb-kpi gold"><div class="k">✨ 焕彩保底进度</div><div class="v">${mc.p}% · 第 ${state.commonnum+1} 个果王</div><div class="sub">连续普通果王 ${state.commonnum} 次 · 第 5 次 100% 必出 · 🏆 累计已收果王 ${kingHarvestTotal()} 个（不计库存）</div></div>`;
 }
 
@@ -1426,15 +1674,15 @@ function renderUnused(layout,plan){
   }).join("");
   const noKingGoal=(state.goalId!=="dual"&&state.goalId!=="king");
   const reason=noKingGoal
-    ? "当前目标不排果王母株阵，变异株全部留在背包。"
+    ? "当前目标不排果王母株阵，变异株全部未入阵。"
     : (state.unitMode==="share3x2"
-      ? "当前固定「仅 3×2 阵」每阵只用 1 丰 + 1 奇，多出的同品种母株被留在背包。"
+      ? "当前固定「仅 3×2 阵」每阵只用 1 丰 + 1 奇，多出的同品种母株未入阵。"
       : (plan.syncShort>0
-        ? `同品种缺少<b>Day1 同步幼苗</b>（需 ${plan.syncShort} 株才能再开阵）；错峰苗不能作全周期判定格，请先播新苗并等 Day1。`
+        ? `同品种缺少<b>第 1 轮同步幼苗（D1 / 2天熟D2）或库存种子</b>（合计需 ${plan.syncShort} 株才能再开阵）；错峰苗不能作全周期判定格，请先补录同品种种子 / 第 1 轮同步苗。`
         : "同品种缺少能配对的另一类变异株（不可跨品种配对），或各区阵位已满。"));
   const canSmart=!noKingGoal && state.unitMode==="share3x2";
   el.className="wb-note";
-  el.innerHTML=`<div>🎒 <b>计算后未用到的丰硕 / 奇异：${total} 株</b>（丰硕 ${ua} + 奇异 ${um}，留在背包） <span class="wb-sub">${reason}</span></div>
+  el.innerHTML=`<div>🎒 <b>计算后未用到的丰硕 / 奇异：${total} 株</b>（丰硕 ${ua} + 奇异 ${um}，未入阵） <span class="wb-sub">${reason}</span></div>
     <div class="unused-row">${chips}</div>
     ${canSmart?`<div style="margin-top:6px"><button type="button" class="wb-btn sm primary" id="btnUseSmartUnit">⚡ 切换智能阵型，尽量把多出的母株用上</button></div>`:""}`;
 }
@@ -1443,10 +1691,10 @@ function renderUnused(layout,plan){
 function renderSyncBox(layout,plan){
   const el=document.getElementById("syncBox");if(!el) return;
   const st=currentStock();
-  const offCount=state.batches.filter(b=>b.n>0 && (b.st==="regen"||(b.st==="seedling"&&b.day>1))).length;
+  /* PDF Row22 无判定苗同天要求，所有 seedling / regen 均可进阵，不再有错峰苗 */
+  const offCount=0, offPlants=0;
   const matureCount=state.batches.filter(b=>b.n>0&&b.st==="mature").reduce((s,b)=>s+b.n,0);
-  const offPlants=state.batches.filter(b=>b.n>0 && (b.st==="regen"||(b.st==="seedling"&&b.day>1))).reduce((s,b)=>s+b.n,0);
-  const lines=[`<div class="sync-line">⏱ <b>成熟同步检查：</b>果王阵 <b>${plan.judgeTotal} 格</b>仅由 <b>Day1 同步幼苗</b>构成（ALL_OR_NOTHING 全周期校验 ${plan.invalidJudge?"⚠ 失效 "+plan.invalidJudge:"✅ 通过"}）；田内另有 <b>${offPlants} 株错峰苗/再生苗</b>（${offCount} 批）与 <b>${matureCount} 株待采成熟株</b>，均已按各自周期日落位、<b>不误算进判定格</b>。布局切换不会重置任何批次进度。</div>`];
+  const lines=[`<div class="sync-line">⏱ <b>成熟同步检查：</b>果王阵 <b>${plan.judgeTotal} 格</b>按<b>剩余成熟天数</b>分组落位（D2/D4/D6 同为剩余 1 天可同阵、优先 D6&gt;D4&gt;D2；D1 / D3 / D5 同为剩余 2 天可同阵，不足才用种子播 D1；PDF Row22 ALL_OR_NOTHING 校验 ${plan.invalidJudge?"⚠ 失效 "+plan.invalidJudge:"✅ 通过"}）；田内另有 <b>${matureCount} 株待采成熟株</b>，均按各自周期日落位、不进判定格。布局切换不会重置任何批次进度。</div>`];
   const desynced=ALL_CROPS.filter(c=>{
     const days=new Set(state.batches.filter(b=>b.crop===c&&b.n>0&&["seedling","mature","regen"].includes(b.st)).map(b=>b.day));
     return days.size>1;
@@ -1456,10 +1704,10 @@ function renderSyncBox(layout,plan){
       const parts=state.batches.filter(b=>b.crop===c&&b.n>0&&["seedling","mature","regen"].includes(b.st))
         .map(b=>`${invStateInfo(b.st).label} D${b.day} ×${b.n}`).join(" + ");
       return `<b>${CROPS[c].name}</b>（${parts}）`;
-    }).join("；")} —— 已拆成独立批次，只有 D1 幼苗可进阵。</div>`);
+    }).join("；")} —— 已拆成独立批次，按剩余成熟天数同组进阵（D2/D4/D6 可同阵、优先大天数；D1 / D3 / D5 同组）。</div>`);
   }
   if(plan.syncShort>0){
-    lines.push(`<div class="sync-line" style="color:#b45309">⚠ <b>同步缺口：</b>${plan.syncShort} 组同品种丰/奇缺 Day1 同步幼苗而无法开阵；先播种并在 Day1 录入同步苗，错峰苗不能补位。</div>`);
+    lines.push(`<div class="sync-line" style="color:#b45309">⚠ <b>同步缺口：</b>${plan.syncShort} 组同品种丰/奇缺第 1 轮同步幼苗（D1 / 2天熟D2）或库存种子而无法开阵；补录同品种种子或第 1 轮同步苗，错峰苗不能补位。</div>`);
   }
   el.innerHTML=lines.join("");
   el.className="wb-note "+(plan.syncShort||plan.invalidJudge?"warn":"info")+" sync-box";
@@ -1467,7 +1715,7 @@ function renderSyncBox(layout,plan){
 
 function statusAction(e, need, seed, seedling, grown){
   const acted = [];
-  if(e.st==="mature") acted.push("先收获，摘完原株自动长下一波幼苗");
+  if(e.st==="mature") acted.push("先结果采摘，2 天熟前两茬原株免种子原地转下一轮「已采再生」幼苗；D7 枯萎 / 1 天熟 D2 田空不计库存");
   if(e.st==="regen") acted.push("已采再生，次日自动转为幼苗（免种子）");
   const total = seed+seedling+grown;
   if(need>total) acted.push("还差 "+(need-total)+" 株，去格连商店补种");
@@ -1485,8 +1733,8 @@ function renderStockTable(plan){
     if(e.st==="seedling" && e.day>1) acts.push("错峰苗，不可进果王判定格");
     if(!acts.length) acts.push(statusAction(e,sup.need[e.crop],sup.seed[e.crop],sup.seedling[e.crop],sup.grown[e.crop]));
     const lack=Math.max(0,sup.need[e.crop]-sup.seed[e.crop]-sup.seedling[e.crop]-sup.grown[e.crop]);
-    const dayTxt=dayModeOf(e.st)==="none"?"不分期":cycleLabel(e.crop,e.day);
-    const syncBadge=(e.st==="seedling"&&e.day===1)?" <span class='tag-pill ok'>同步</span>":(dayModeOf(e.st)==="none"?"":" <span class='tag-pill warn'>错峰</span>");
+    const dayTxt=dayModeOf(e.st)==="none"?"不分期":cycleLabel(e.crop,e.day,e.st);
+    const syncBadge=isSyncSeedling(e.crop,e.st,e.day)?" <span class='tag-pill ok'>同步</span>":(dayModeOf(e.st)==="none"?"":" <span class='tag-pill warn'>错峰</span>");
     return `<tr>
       <td>${cropImg(e.crop,ci.form,"inline-img")}<b>${c.name}</b></td><td>${dayTxt}${syncBadge}</td>
       <td class="num"><b>${e.n}</b></td><td><span class="tag-pill ${cls}">${ci.icon||""} ${ci.label}</span></td>
@@ -1495,15 +1743,23 @@ function renderStockTable(plan){
     </tr>`;
   }).join("");
   document.getElementById("stockTableBody").innerHTML =
-    `<div class="note" style="margin:0 0 8px">按<b>独立批次（作物 × 状态 × 周期日）</b>逐条盘点；瘦小 / 果王 / 枯萎不记库存。方案共需 <b>${sup.totalNeed}</b> 格，按作物汇总缺口。</div>
+    `<div class="note" style="margin:0 0 8px">按<b>独立批次（作物 × 状态 × 周期日）</b>逐条盘点；瘦小 / 果王 / 枯萎不另建库存条目（成熟株收起来已扣减）。方案共需 <b>${sup.totalNeed}</b> 格，按作物汇总缺口。</div>
      <table><thead><tr><th>作物</th><th>周期日 / 同步</th><th>数量</th><th>状态</th><th>方案需求</th><th>本轮动作</th></tr></thead>${rows?`<tbody>${rows}</tbody>`:`<tbody><tr><td colspan="6" class="wb-sub">库存为空，请到「批次库存」录入</td></tr></tbody>`}</table>`;
 }
 
 function renderRecalcMsg(plan){
   const el=document.getElementById("recalcMsg");
+  if(state.planFrozen){
+    el.innerHTML=`⏸ 库存已清空，摆田为空（第 ${state.day} 天与历史保留）· 点「↻ 重算布局」按当前库存生成摆田，播种用到的种子会即时转为在田 D1 幼苗`;
+    return;
+  }
+  if(state.planDirty){
+    el.innerHTML=`⏸ 库存已更新，摆田保持上次结果 · 点「↻ 重算布局」才按新库存重算（第 ${state.day} 天不变）`;
+    return;
+  }
   if(!state.lastCalc){ el.textContent=""; return; }
   const sup=calcSupport(plan);
-  el.innerHTML = `✅ ${state.lastCalc} 已重算 · ${CROPS[state.mainCrop].name}优先（${FORM_LABEL[state.focusForm]}）｜可落地 ${sup.ready}/${sup.totalNeed} 格，缺 ${sup.short} 格`;
+  el.innerHTML = `✅ ${state.lastCalc} 已重算 · ${CROPS[plan.effectiveMain||state.mainCrop].name}优先（${FORM_LABEL[state.focusForm]}）｜可落地 ${sup.ready}/${sup.totalNeed} 格，缺 ${sup.short} 格${plan.fallowCount?"，留空 "+plan.fallowCount+" 格":""}${plan.mainAutoSwitched?"（库存无「"+CROPS[state.mainCrop].name+"」，已自动切为库存最多的「"+CROPS[plan.effectiveMain].name+"」）":""}`;
 }
 
 const SCARE_SVG = `<svg viewBox="0 0 32 36" aria-label="守耕稻草人">
@@ -1551,16 +1807,23 @@ function renderGrid(layout, plan){
       const tint = state.showTint ? `zone-tint-${zi%6}` : "";
       const focus = state.focusZone===zi ? "zone-focus" : "";
       const selected = state.selected===k ? "selected" : "";
+      const corner = state.showCoords ? `<span class="corner">${x},${y}</span>` : "";
+      if(p.form==="fallow"){
+        const tipKey="g:c:"+k;
+        gridTips.set(tipKey,tipCellHtml(p,x,y));
+        html+=`<div class="cell field form-fallow ${tint} ${focus} ${selected}" data-cell="${k}" data-tip-key="${tipKey}"><span class="form">待播</span>${corner}</div>`;
+        continue;
+      }
       const formText = {seedling:"苗",mature:"熟",regen:"再",abundant:"丰",mutant:"奇",king:"王",fallow:"待"}[p.form]||"苗";
       const water = state.showWater ? `<span class="water-dot"></span>` : "";
-      const corner = state.showCoords ? `<span class="corner">${x},${y}</span>` : "";
       const dayBadge = (p.day&&p.day>0&&dayModeOf(p.form)!=="none") ? `<span class="day-badge">D${p.day}</span>` : "";
       const offCls = p.sync==="off" ? " off-sync" : (p.form==="mature" ? " mature-cell" : "");
       const bad = p.role==="果王判定格" && !p.judge ? " geo-bad" : "";
+      const fresh = p.justMatured ? " fresh-cell" : "";
       const crown = p.role==="果王判定格" ? `<span class="crown">👑</span>` : "";
       const tipKey="g:c:"+k;
       gridTips.set(tipKey,tipCellHtml(p,x,y));
-      html+=`<div class="cell field form-${p.form} ${tint} ${focus} ${selected}${bad}${offCls}" data-cell="${k}" data-tip-key="${tipKey}"><span class="crop-tag">${CROPS[p.crop].tag}</span>${cropImg(p.crop,p.form,"cell-img")}<span class="form">${formText}</span>${dayBadge}${crown}${corner}${water}</div>`;
+      html+=`<div class="cell field form-${p.form} ${tint} ${focus} ${selected}${bad}${offCls}${fresh}" data-cell="${k}" data-tip-key="${tipKey}"><span class="crop-tag">${CROPS[p.crop].tag}</span>${cropImg(p.crop,p.form,"cell-img")}<span class="form">${formText}</span>${dayBadge}${crown}${corner}${water}</div>`;
     }
   }
   grid.innerHTML=html;
@@ -1573,25 +1836,32 @@ function renderGrid(layout, plan){
 const gridTips = new Map();
 const FORM_NAME = {seedling:"幼苗",mature:"成熟株",regen:"已采再生（下一波幼苗）",abundant:"丰硕母株",mutant:"奇异母株",king:"果王",fallow:"待补"};
 function tipCellHtml(p,x,y,markLabel){
+  if(p.form==="fallow"){
+    return `<div class="tip-head">⬜<span>待播种空位（无库存作物）</span></div>`+
+      `<div class="tip-row"><span class="tip-k">位置</span><span class="tip-v">${p.zoneName} (${x},${y}) · 守耕稻草人 ${p.zone+1}</span></div>`+
+      `<div class="tip-row"><span class="tip-k">留空原因</span><span class="tip-v warn">库存中没有可落地的种子 / 幼苗 / 再生苗，不会凭空安排其他作物；到「批次库存」录入后重算。</span></div>`;
+  }
   const c=CROPS[p.crop], fName=FORM_NAME[p.form]||p.form;
   const dayTxt=dayModeOf(p.form)==="none" ? "不分期（稳定在位）" : `Day${p.day} · ${cycleLabel(p.crop,p.day)}`;
   const nextH=harvestDays(p.crop).find(d=>d>p.day);
   const matureTxt=p.form==="mature"
-    ? (p.day===7?"第 3 茬采后枯萎（不计库存，收起作肥料材料）":"本日成熟待采，摘完原株直接回下一波幼苗（免种子）")
-    : (nextH?`预计 Day${nextH} 成熟采收`:(CROPS[p.crop].stages===1?"Day2 成熟收 1 次":"Day7 第 3 茬采后枯萎"));
+    ? (p.day===7?"Day7 第 3 茬结果采摘收起来后枯萎，不计入库存":(CROPS[p.crop].stages===1?"Day2 结果采摘收起来后田空，不计入库存":`Day${p.day} 第 ${p.day===3?1:2} 茬结果采摘收起来，原株免种子原地转「已采再生」下一轮幼苗`))
+    : (nextH?`预计 Day${nextH} 成熟采收`:(CROPS[p.crop].stages===1?"Day2 成熟收 1 次后田空":"Day7 第 3 茬收起来后枯萎，库存扣减"));
   const syncTxt=p.sync==="mother" ? "稳定母株，全周期在位"
-    : p.sync==="mature" ? "待采收成熟株 · 摘完自动回下一波幼苗（免种子）"
+    : p.sync==="mature" ? "本日结果采摘 · 2 天熟前两茬原地转「已采再生」下一轮幼苗（免种子）；D7 枯萎 / 1 天熟田空不计库存"
     : p.sync==="off" ? "错峰批次 · 不参与果王判定"
-    : p.sync==="sync" ? "Day1 同步起算 · 可进 2×2 果王判定"
-    : "按方案新播 Day1 同步苗";
+    : p.sync==="sync" ? (p.fromSeed?"库存种子播种 → 第 1 轮同步起算 · 可进 2×2 果王判定":`第 1 轮同步苗 Day${p.day} · 可进 2×2 果王判定`)
+    : p.sync==="fallow" ? "库存不足，留空待播"
+    : "按方案新播第 1 轮同步苗";
   const rows=[
     ["位置", `${p.zoneName} (${x},${y}) · 守耕稻草人 ${p.zone+1}`],
     ["当前状态", `${fName} · ${dayTxt}`],
     ["成熟同步", `${matureTxt}｜${syncTxt}`],
     ["功能", p.role+(p.kingId?" #"+p.kingId:"")],
-    ["2×2 校验", p.role==="果王判定格" ? (p.judge?"✅ ALL_OR_NOTHING + Day1 同步通过":"⚠ 未通过，请补母株") : "非判定格"],
+    ["2×2 校验", p.role==="果王判定格" ? (p.judge?"✅ ALL_OR_NOTHING + 第1轮同步通过":"⚠ 未通过，请补母株") : "非判定格"],
     ["成熟与评分", `${c.stages} 阶段 · ${c.point} 分门槛 · 售价 ${c.price.join("/")}`]
   ];
+  if(p.justMatured) rows.push(["本轮新熟", "✅ 成熟瞬间判定 rank，可在「今日摆田」内嵌标记区标丰硕 / 奇异，或用 2×2（1 丰 + 1 奇母株 + 成熟株）标果王"]);
   if(markLabel) rows.push(["今日标记", markLabel]);
   return `<div class="tip-head">${cropImg(p.crop,iconForm(p.form),"")}<span>${c.name} · ${fName}</span></div>`+
     rows.map(([k,v],i)=>`<div class="tip-row"><span class="tip-k">${k}</span><span class="tip-v ${i===2?(p.sync==="off"?"warn":"ok"):""}">${v}</span></div>`).join("")+
@@ -1619,14 +1889,14 @@ function hideCellTip(){
 }
 document.addEventListener("mouseover",e=>{
   const cell=e.target.closest(".cell[data-tip-key]");
-  if(cell) showCellTip(cell,e); else hideCellTip();
+  if(cell){showCellTip(cell,e);updateKingHover(cell);} else {hideCellTip();clearKingHover();}
 });
 document.addEventListener("mousemove",e=>{
   if(e.target.closest(".cell[data-tip-key]")) moveCellTip(e);
 });
 document.addEventListener("mouseout",e=>{
   const from=e.target.closest(".cell[data-tip-key]");
-  if(from && !(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest(".cell[data-tip-key]"))) hideCellTip();
+  if(from && !(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest(".cell[data-tip-key]"))){hideCellTip();clearKingHover();}
 });
 window.addEventListener("scroll",hideCellTip,true);
 
@@ -1647,10 +1917,10 @@ function renderDetail(layout, plan){
     <div class="k">坐标</div><div class="v">(${x}, ${y}) · ${p.zoneName}</div>
     <div class="k">看守归属</div><div class="v">守耕稻草人 ${scareNo}（本区 ${z.cells.size}/30 格）</div>
     <div class="k">种植内容</div><div class="v">${cropImg(p.crop,p.form,"inline-img")}<b>${CROPS[p.crop].name}</b> · ${FORM_NAME[p.form]||p.form}</div>
-    <div class="k">周期与同步</div><div class="v">${dayModeOf(p.form)==="none"?"不分期（稳定在位）":"Day"+p.day+" · "+cycleLabel(p.crop,p.day)} ${p.sync==="off"?"<span class='tag-pill warn'>错峰 · 不进判定</span>":(p.sync==="sync"?"<span class='tag-pill ok'>Day1 同步</span>":"")}</div>
+    <div class="k">周期与同步</div><div class="v">${dayModeOf(p.form)==="none"?"不分期（稳定在位）":"Day"+p.day+" · "+cycleLabel(p.crop,p.day)} ${p.sync==="off"?"<span class='tag-pill warn'>错峰 · 不进判定</span>":(p.sync==="sync"?"<span class='tag-pill ok'>第1轮同步</span>":"")}</div>
     <div class="k">功能</div><div class="v">${p.role}${p.kingId?" #"+p.kingId:""}</div>
     <div class="k">成熟与评分</div><div class="v">${CROPS[p.crop].stages} 阶段 · ${CROPS[p.crop].point} 分门槛 · 售价 ${CROPS[p.crop].price.join("/")}</div>
-    <div class="k">2×2 几何校验</div><div class="v">${p.role==="果王判定格"?(p.judge?"✅ ALL_OR_NOTHING + Day1 同步通过":"⚠ 未通过，请补母株或同步苗"):"非判定格"}</div>`;
+    <div class="k">2×2 几何校验</div><div class="v">${p.role==="果王判定格"?(p.judge?"✅ ALL_OR_NOTHING + 第1轮同步通过":"⚠ 未通过，请补母株或同步苗"):"非判定格"}</div>`;
   note.className = "note" + (p.form==="abundant"||p.form==="mutant" ? " king-note" : "");
   note.textContent = p.note;
 }
@@ -1675,7 +1945,7 @@ function renderGuide(layout, plan){
   if(state.goalId==="dual" || state.goalId==="king"){
     const st=currentStock(), used=plan.usedAb+plan.usedMu, have=st.mutant+st.abundant;
     const unTxt=(plan.unusedByCrop||[]).map(x=>CROPS[x.crop].name+"（丰 "+x.abundant+" / 奇 "+x.mutant+"）").join("、");
-    list.push(`<b>库存落地：</b>投入 ${plan.usedAb} 丰硕 + ${plan.usedMu} 奇异（${used}/${have} 株，按品种：${stockDetail(st)}），形成 ${plan.activeKings} 组阵（其中 3×3 双母株带 ${plan.bandCount} 组）、<b>${plan.judgeTotal} 格有效果王判定</b>${have>used?`；<b>未用到 ${plan.unusedAb} 丰 + ${plan.unusedMu} 奇留在背包</b>：${unTxt}`:"，变异株全部用上"}；不同品种不可互配，变异株用铲子整株挖起保存。`);
+    list.push(`<b>库存落地：</b>投入 ${plan.usedAb} 丰硕 + ${plan.usedMu} 奇异（${used}/${have} 株，按品种：${stockDetail(st)}），形成 ${plan.activeKings} 组阵（其中 3×3 双母株带 ${plan.bandCount} 组）、<b>${plan.judgeTotal} 格有效果王判定</b>${have>used?`；<b>未用到 ${plan.unusedAb} 丰 + ${plan.unusedMu} 奇未入阵</b>：${unTxt}`:"，变异株全部用上"}；不同品种不可互配，变异株用铲子整株挖起保存。`);
   }
   document.getElementById("guideList").innerHTML = list.map(t=>"<li>"+t+"</li>").join("");
 }
@@ -1706,7 +1976,7 @@ function renderAdvice(layout, plan){
     if(leftovers.length){
       const cross=st.mutant>0 && st.abundant>0 && stockPairable(st)===0;
       const modeHint=state.unitMode==="share3x2"?"；当前固定 3×2 每阵仅用 1 丰 + 1 奇，可点「今日摆田」顶部的智能阵型按钮把多出的母株用上":"";
-      lines.push(`🎒 <b>计算后没用到的丰硕 / 奇异（留背包）：</b>${leftovers.join("、")}${cross?"。<b>注意：现有奇异与丰硕分属不同品种，按规则不能配成果王</b>":"。多出的同类留在背包，先刷同品种另一类再开阵"}${modeHint}。`);
+      lines.push(`🎒 <b>计算后没用到的丰硕 / 奇异（未入阵）：</b>${leftovers.join("、")}${cross?"。<b>注意：现有奇异与丰硕分属不同品种，按规则不能配成果王</b>":"。多出的同类未入阵，先刷同品种另一类再开阵"}${modeHint}。`);
     }
     const mc=MUTANT_CHECK[Math.min(4,state.commonnum)];
     lines.push(`<b>焕彩保底与收割顺序：</b>当前连续普通果王 ${state.commonnum} 次，下一次出果王有 <b>${mc.p}%</b> 概率转焕彩（第 5 次 100% 必出，E[X]=3.124）。当 commonnum ≥3 时，优先让已围好目标色花圈、高价值的 2 阶作物（300/450/540）完成成熟结算。`);
@@ -1714,7 +1984,7 @@ function renderAdvice(layout, plan){
   }
   const sup=calcSupport(plan);
   const urgent=ALL_CROPS.flatMap(c=>invEntriesOf(c)).filter(e=>e.st==="mature"||e.st==="withered");
-  if(urgent.length) lines.push(`<b>先处理田间状态：</b>${urgent.map(e=>CROPS[e.crop].name+"（"+invStateInfo(e.st).label+" ×"+e.n+"）").join("、")}——成熟株及时采摘，2 天熟摘完会自动回苗；第 3 茬后枯萎可收作肥料材料。`);
+  if(urgent.length) lines.push(`<b>先处理田间状态：</b>${urgent.map(e=>CROPS[e.crop].name+"（"+invStateInfo(e.st).label+" ×"+e.n+"）").join("、")}——成熟株收起来即库存扣减，2 天熟前两茬会自动回下一轮幼苗，第 3 茬后枯萎不再生、该作物从库存消失。`);
   lines.push(`<b>库存落地：</b>方案共需新播 ${sup.totalNeed} 格；当前种子 ${sup.sumSeed} + 幼苗 ${sup.sumSeedling} + 成株 ${sup.sumGrown}，可直接落地 ${sup.ready} 格，还缺 <b>${sup.short} 格</b>。`);
   lines.push(`<b>施肥推荐：</b>${state.fertilizer
     ? `本轮按<b>精品提质肥</b>（id=20081，N≥8 K≥2，+100 → 8%）计算，优先给 ${plan.judgeTotal} 个判定格全周期保供；原料 N 用蘑菇/果实/水果食品/花/木，K 用树/灌木/草。`
@@ -1766,12 +2036,15 @@ function renderBlockClaim(){
 
 function currentStock(){
   const byCrop={};
-  ALL_CROPS.forEach(c=>byCrop[c]={mutant:0,abundant:0,seed:0,seedling:0,syncSeed:0,offSeed:0,mature:0,regen:0});
+  ALL_CROPS.forEach(c=>byCrop[c]={mutant:0,abundant:0,seed:0,seedling:0,syncSeed:0,offSeed:0,mature:0,regen:0,remain:{}});
   state.batches.forEach(b=>{
     const r=byCrop[b.crop]; if(!r||!b.n) return;
     r[b.st]+=b.n;
-    if(b.st==="seedling"){ if(b.day===1) r.syncSeed+=b.n; else r.offSeed+=b.n; }
-    if(b.st==="regen") r.offSeed+=b.n;
+    if(isJudgeForm(b.st)){
+      r.syncSeed+=b.n;
+      const rm=remainDays(b.crop,b.st,b.day);
+      r.remain[rm]=(r.remain[rm]||0)+b.n;
+    }
   });
   let mutant=0,abundant=0,syncSeed=0,offSeed=0,mature=0,regen=0,seed=0;
   ALL_CROPS.forEach(c=>{
@@ -1792,7 +2065,7 @@ function stockPairable(st){
 function refreshCalc(layout, plan, verify){
   layout = layout || layoutById(state.layoutId);
   verify = verify || verifyLayout(layout);
-  plan = plan || buildPlan(layout,state.goalId,currentStock(),state.mainCrop,state.focusForm,state.unitMode);
+  plan = plan || currentPlan();
   renderSummary(layout,plan,verify);
   renderUnused(layout,plan);
   renderSyncBox(layout,plan);
@@ -1987,14 +2260,15 @@ function renderSetupExtras(){
 }
 
 /* ---------- 工作台导航 ---------- */
-const PANE_NAMES={board:"今日摆田",nextday:"下一天标记",stock:"库存与调整",score:"评分与肥料",mutant:"焕彩与围花",setup:"布局与目标",verify:"校验与清单"};
+const PANE_NAMES={board:"今日摆田",stock:"库存与调整",score:"评分与肥料",mutant:"焕彩与围花",setup:"布局与目标",verify:"校验与清单"};
 function setPane(pane){
+  if(pane==="nextday") pane="board"; /* 兼容旧存档 */
   if(!PANE_NAMES[pane]) return;
   state.pane=pane;
   document.getElementById("workspace").dataset.activePane=pane;
   document.getElementById("viewName").textContent=PANE_NAMES[pane];
   document.querySelectorAll(".nav-item[data-pane]").forEach(b=>b.classList.toggle("active",b.dataset.pane===pane));
-  if(pane==="nextday") renderMarkPanel();
+  if(pane==="board") renderMarkPanel(); else clearKingHover();
   if(pane==="stock") renderStockMatrix();
   if(pane==="score") renderScore();
   if(pane==="mutant") renderMutant();
@@ -2037,7 +2311,7 @@ function normalizeInventory(){
   });
   state.inv=undefined; state.cycleDay=undefined; state.entries=undefined;
   state.vstock=undefined; state.kingStock=undefined;
-  /* 清洗并合并相同「作物 + 状态 + 周期日」 */
+  /* 清洗并合并相同「位置 + 作物 + 状态 + 周期日」；旧存档按状态推断位置 */
   const clean=[], seen=new Map();
   state.nextBatchId=Math.max(1,Number(state.nextBatchId)||1);
   state.batches.forEach(b=>{
@@ -2045,11 +2319,14 @@ function normalizeInventory(){
     if(b.st==="regen" && CROPS[b.crop].stages===1) return;
     const n=Math.max(0,Math.min(999,Math.floor(Number(b.n)||0)));
     if(!n) return;
-    const day=validBatchDay(b.crop,b.st,b.day), ck=b.crop+"|"+b.st+"|"+day;
+    let rawDay=Number(b.day)||0;
+    if(b.st==="regen"&&(rawDay===4||rawDay===6)) rawDay-=1; /* 旧存档 D4/D6 再生苗 → 新口径 D3/D5 采后原地转苗 */
+    const day=validBatchDay(b.crop,b.st,rawDay), loc=locOf(b), ck=b.crop+"|"+b.st+"|"+day+"|"+loc;
     if(seen.has(ck)){clean[seen.get(ck)].n=Math.min(999,clean[seen.get(ck)].n+n);}
-    else{seen.set(ck,clean.length);clean.push({id:state.nextBatchId++,crop:b.crop,st:b.st,day,n});}
+    else{seen.set(ck,clean.length);clean.push({id:state.nextBatchId++,crop:b.crop,st:b.st,day,n,loc});}
   });
   state.batches=clean;
+  if(!Array.isArray(state.maturedBatchIds)) state.maturedBatchIds=[];
   state.adjLog=state.adjLog.filter(r=>CROPS[r.crop]&&INV_VALID.has(r.st));
 }
 function renderAddForm(){
@@ -2063,249 +2340,509 @@ function renderAddForm(){
   ds.innerHTML=batchDayOpts(c,rs.value);
   if([...ds.options].some(o=>o.value===prevD)) ds.value=prevD;
 }
+function renderShopSeedGrid(){
+  const el=document.getElementById("shopSeedGrid");if(!el) return;
+  if(!Array.isArray(state.shopSelected)) state.shopSelected=[];
+  const sel=new Set(state.shopSelected);
+  el.innerHTML=ALL_CROPS.map(c=>`<label class="diff-pill shop-seed-item" title="${CROPS[c].name}（${CROPS[c].stages===1?"1 天熟":"2 天熟"}）· 加 20 种子">
+    <input type="checkbox" data-shop-crop="${c}" ${sel.has(c)?"checked":""}>${cropImg(c,"seed","inv-img")}${CROPS[c].name}<span class="wb-sub">+20</span></label>`).join("");
+}
 function renderCycleTrack(){
   const el=document.getElementById("cycleTrack");if(!el) return;
-  const days=[1,2,3,4,5,6,7].map(d=>{
-    const isH=[3,5,7].includes(d);
-    return `<span class="cycle-day ${isH?"harvest":""}">Day${d} ${isH?"✂ 第 "+((d-1)/2)+" 茬":(d===1?"播种":"生长")}</span>`;
-  }).join("");
+  const dayMeta={1:"第 1 轮 幼苗",2:"第 1 轮 生长",3:"✂ 第 1 茬采摘 → 第 2 轮苗",4:"第 2 轮 生长",5:"✂ 第 2 茬采摘 → 第 3 轮苗",6:"第 3 轮 生长",7:"✂ 第 3 茬结果采摘 → 枯萎"};
+  const days=[1,2,3,4,5,6,7].map(d=>`<span class="cycle-day ${[3,5,7].includes(d)?"harvest":""}">Day${d} ${dayMeta[d]}</span>`).join("");
   el.innerHTML=`<b>2 天熟作物 · 7 天完整周期：</b><div class="cycle-track" style="margin:6px 0">${days}</div>`+
-    `<span class="wb-sub">Day1 播种 → Day3 / Day5 / Day7 各收 1 茬；每茬摘完果实原株直接回下一波幼苗（免种子），Day7 采完枯萎（<b>不记库存</b>，收起作肥料材料）。仅 <b>幼苗 · Day1</b> 可作果王阵全周期判定格；瘦小 / 果王 / 枯萎均不录库存。</span>`;
+    `<span class="wb-sub">第 1 轮 <b>D1 幼苗 → D2 生长</b>；<b>D3 第 1 茬结果采摘</b>并原地转「已采再生」第 2 轮幼苗 → <b>D4 生长</b>；<b>D5 第 2 茬结果采摘</b>并原地转第 3 轮幼苗 → <b>D6 生长</b>；<b>D7 第 3 茬结果采摘后枯萎，不计入库存</b>。PDF Row22 需 2×2 全程有同品种 1 丰 + 1 奇；判定格按<b>剩余成熟天数</b>同组：D2/D4/D6 同属剩余 1 天可同阵（优先大天数），D1 / D3 / D5 同为剩余 2 天可互相匹配。<br><b>1 天熟作物：</b>D1 幼苗 → D2 结果采摘后田空，<b>不计入库存</b>。瘦小 / 果王 / 枯萎不另录库存条目。</span>`;
 }
 function renderBatchSummary(){
   const el=document.getElementById("batchSummary");if(!el) return;
-  const chips=ALL_CROPS.filter(invCropUsed).map(c=>{
-    const st=currentStock().byCrop[c];
+  const chips=ALL_CROPS.map(c=>{
+    const b={mutant:0,abundant:0,seed:0,seedling:0,syncSeed:0,offSeed:0,mature:0,regen:0};
+    state.batches.filter(x=>x.crop===c&&x.n>0).forEach(x=>{
+      b[x.st]+=x.n;
+      if(isJudgeForm(x.st)) b.syncSeed+=x.n;
+    });
     const bits=[];
-    if(st.seed) bits.push(`种${st.seed}`);
-    if(st.syncSeed) bits.push(`<span class="sync">D1同步苗${st.syncSeed}</span>`);
-    if(st.offSeed) bits.push(`<span class="off">错峰${st.offSeed}</span>`);
-    if(st.mature) bits.push(`待采${st.mature}`);
-    if(st.abundant) bits.push(`丰${st.abundant}`);
-    if(st.mutant) bits.push(`奇${st.mutant}`);
-    return `<span class="batch-chip">${cropImg(c,"normal","inline-img")}<b>${CROPS[c].name}</b> ${bits.join(" · ")}</span>`;
-  }).join("");
+    if(b.seed) bits.push(`种${b.seed}`);
+    if(b.syncSeed) bits.push(`<span class="sync">第1轮同步苗${b.syncSeed}</span>`);
+    if(b.offSeed) bits.push(`<span class="off">错峰${b.offSeed}</span>`);
+    if(b.mature) bits.push(`待采${b.mature}`);
+    if(b.abundant) bits.push(`丰${b.abundant}`);
+    if(b.mutant) bits.push(`奇${b.mutant}`);
+    return bits.length?`<span class="batch-chip">${cropImg(c,"normal","inline-img")}<b>${CROPS[c].name}</b> ${bits.join(" · ")}</span>`:"";
+  }).filter(Boolean).join("");
   el.innerHTML=chips||`<span class="wb-sub">当前无批次库存，用上方「新增 / 合并批次」录入</span>`;
 }
 function renderStockMatrix(){
-  const rows=(state.onlyUsed?state.batches.filter(b=>b.n>0):state.batches).slice().sort((a,b)=>
-    ALL_CROPS.indexOf(a.crop)-ALL_CROPS.indexOf(b.crop) || a.day-b.day
-    || INV_STATES.findIndex(s=>s.v===a.st)-INV_STATES.findIndex(s=>s.v===b.st));
-  const body=rows.map(b=>{
-    const si=invStateInfo(b.st), mode=dayModeOf(b.st);
-    const dayOpts=mode==="none" ? `<option value="0">不分期</option>`
-      : (mode==="harvest" ? harvestDays(b.crop).map(d=>`<option value="${d}" ${d===b.day?"selected":""}>${cycleLabel(b.crop,d)}</option>`).join("")
-        : Array.from({length:cycleMaxDay(b.crop)},(_,i)=>i+1).map(d=>`<option value="${d}" ${d===b.day?"selected":""}>${cycleLabel(b.crop,d)}</option>`).join(""));
-    const syncTag=(b.st==="seedling"&&b.day===1)?`<span class="tag-pill ok">Day1 同步</span>`:(mode==="none"?"":`<span class="tag-pill warn">错峰</span>`);
-    return `<tr class="batch-row">
-      <td>${cropImg(b.crop,si.form,"inline-img")}<select data-bfield="crop:${b.id}" aria-label="作物">${ALL_CROPS.map(c=>`<option value="${c}" ${c===b.crop?"selected":""}>${CROPS[c].name}</option>`).join("")}</select></td>
-      <td><select data-bfield="st:${b.id}" aria-label="状态">${invStatesOf(b.crop).map(s=>`<option value="${s.v}" ${s.v===b.st?"selected":""}>${s.icon} ${s.label}</option>`).join("")}</select></td>
-      <td><select data-bfield="day:${b.id}" aria-label="周期日" ${mode==="none"?"disabled":""}>${dayOpts}</select></td>
-      <td class="num"><span class="qty"><button type="button" data-bstep="${b.id}:-1">−</button><input type="number" min="0" max="999" value="${b.n}" data-bqty="${b.id}" aria-label="株数"><button type="button" data-bstep="${b.id}:1">＋</button></span></td>
-      <td><span class="wb-sub">${mode==="none"?"稳定在位 / 库存":cycleLabel(b.crop,b.day)}</span> ${syncTag}</td>
-      <td><button type="button" class="del" data-bdel="${b.id}" title="删除该批次">×</button></td>
-    </tr>`;
-  }).join("");
+  const byCrop=new Map(ALL_CROPS.map(c=>[c,[]]));
+  state.batches.forEach(b=>{if(byCrop.has(b.crop)) byCrop.get(b.crop).push(b);});
+  const shownCrops=ALL_CROPS.filter(c=>!state.onlyUsed || byCrop.get(c).some(b=>b.n>0));
+  const cropOpts=sel=>ALL_CROPS.map(c=>`<option value="${c}" ${c===sel?"selected":""}>${CROPS[c].name}</option>`).join("");
+  const head=`<thead><tr><th>作物</th>${INV_MATRIX_COLS.map(col=>`<th title="${col.tip}">${col.label}</th>`).join("")}</tr></thead>`;
+  const body=shownCrops.length ? `<tbody>${shownCrops.map(c=>{
+    const bs=byCrop.get(c).filter(b=>b.n>0).sort((a,b)=>a.day-b.day
+      || INV_STATES.findIndex(s=>s.v===a.st)-INV_STATES.findIndex(s=>s.v===b.st));
+    const total=bs.reduce((s,b)=>s+b.n,0);
+    const cells=INV_MATRIX_COLS.map(col=>{
+      const list=bs.filter(b=>invColOf(b)===col.v);
+      if(!list.length) return `<td class="inv-empty">—</td>`;
+      return `<td><div class="inv-cell-list">${list.map(b=>{
+        const si=invStateInfo(b.st), mode=dayModeOf(b.st);
+        const dayOpts=mode==="none" ? `<option value="0">不分期</option>`
+          : statusDays(b.crop,b.st).map(d=>`<option value="${d}" ${d===b.day?"selected":""}>${cycleLabel(b.crop,d,b.st)}</option>`).join("");
+        const syncTag=(b.st==="seed"||isSyncSeedling(b.crop,b.st,b.day))
+          ? `<span class="tag-pill ok">${b.st==="seed"?"播种即D1同步":"第1轮同步"}</span>`
+          : (mode==="none"?`<span class="tag-pill ok">稳定在位</span>`:`<span class="tag-pill warn">错峰</span>`);
+        return `<span class="inv-cell" title="${batchCellNote(b,"库存批次")}">
+          <span class="inv-ico">${cropImg(b.crop,si.form,"inv-img")}</span>
+          <input type="number" min="0" max="999" value="${b.n}" data-bqty="${b.id}" aria-label="${CROPS[b.crop].name}${si.label}数量">
+          <select class="inv-day-sel" data-bfield="day:${b.id}" aria-label="周期日" ${mode==="none"?"disabled":""}>${dayOpts}</select>
+          ${syncTag}
+          <span class="inv-tools">
+            <button type="button" data-bstep="${b.id}:-1" title="−1">−</button>
+            <button type="button" data-bstep="${b.id}:1" title="+1">＋</button>
+            <select class="inv-crop-sel" data-bfield="crop:${b.id}" title="改作物" aria-label="改作物">${cropOpts(b.crop)}</select>
+            <button type="button" class="del" data-bdel="${b.id}" title="删除该批次">×</button>
+          </span>
+        </span>`;
+      }).join("")}</div></td>`;
+    }).join("");
+    return `<tr><td class="inv-crop-cell">${cropImg(c,"normal","inv-crop-img")}<b>${CROPS[c].name}</b> <span class="tag-pill ok">${CROPS[c].stages===1?"1 天熟":"2 天熟"}</span>${total?`<span class="inv-crop-sum">共 ${total}</span>`:""}</td>${cells}</tr>`;
+  }).join("")}</tbody>` : `<tbody><tr><td colspan="6" class="wb-sub">暂无批次，请用上方「新增 / 合并批次」录入</td></tr></tbody>`;
+  const sum=state.batches.reduce((s,b)=>s+b.n,0);
   document.getElementById("stockMatrix").innerHTML=
-    `<thead><tr><th>作物</th><th>状态</th><th>周期日</th><th>数量</th><th>成熟同步说明</th><th></th></tr></thead>`+
-    (rows.length?`<tbody>${body}</tbody>`:`<tbody><tr><td colspan="6" class="wb-sub">暂无批次，请用上方「新增 / 合并批次」录入</td></tr></tbody>`);
+    `<div class="loc-head">📦 全部库存批次 <span class="wb-sub">共 <b id="stockHeadSum">${sum}</b> 株/粒 / <b id="stockHeadCnt">${state.batches.length}</b> 批 · 行=作物 / 列=种子·第 1~3 茬·丰硕奇异；悬停单元格可 ±1、改作物或删除</span></div>`+
+    `<table class="inv-matrix">${head}${body}</table>`;
   const opt=document.getElementById("optOnlyUsed");if(opt) opt.checked=!!state.onlyUsed;
   renderAddForm();renderBatchSummary();renderCycleTrack();renderInvSummary();renderStockSync();
 }
 function renderInvSummary(){
   const el=document.getElementById("invSummary");if(!el) return;
-  const n=state.batches.length, total=state.batches.reduce((s,b)=>s+b.n,0);
-  el.innerHTML=`当前共 <b>${n}</b> 个独立批次、合计 <b>${total}</b> 株/粒；每个批次自带周期日，布局变更时同作物不同进度互不覆盖、各自推进。所有改动自动保存到本机浏览器。`;
+  const total=state.batches.reduce((s,b)=>s+b.n,0);
+  el.innerHTML=`第 <b>${state.day}</b> 天：共 <b>${total}</b> 株/粒（${state.batches.length} 个独立批次）。每个批次自带周期日，同作物不同进度互不覆盖；推进下一天时按各自周期日结算。所有改动自动保存到本机浏览器。`;
 }
 function renderStockSync(plan){
   const bar=document.getElementById("stockSyncBar");if(!bar) return;
   plan=plan||currentPlan();
   const sup=calcSupport(plan), st=currentStock();
   const ua=plan.unusedAb||0, um=plan.unusedMu||0;
-  bar.innerHTML=`✅ <b>已同步</b> · 种子 ${sup.sumSeed} · D1 同步苗 ${sup.sumSync} · 错峰苗/再生 ${sup.sumOff} · 待采成熟 ${st.mature} · 丰 ${st.abundant}（未入阵 ${ua}）/ 奇 ${st.mutant}（未入阵 ${um}）· 🏆 累计果王 ${kingHarvestTotal()}（不计库存） <span class="wb-sub">（果王阵仅用 D1 同步苗）</span>`;
+  bar.innerHTML=`✅ <b>第 ${state.day} 天已同步</b> · 种子 ${sup.sumSeed} · 第1轮同步苗 ${sup.sumSync} · 错峰苗/再生 ${sup.sumOff} · 待采成熟 ${st.mature} · 丰 ${st.abundant}（未入阵 ${ua}）/ 奇 ${st.mutant}（未入阵 ${um}）· 🏆 累计果王 ${kingHarvestTotal()}（不计库存） <span class="wb-sub">（果王阵用第1轮同步苗 D1 / 2天熟D2 或库存种子）</span>`;
 }
-function applyBatchQty(id,val){
+function applyBatchQty(id,val,rebuild){
   const b=state.batches.find(x=>x.id===Number(id));if(!b) return;
-  const n=batchSet(b.crop,b.st,b.day,val);
+  const n=batchSet(b.crop,b.st,b.day,val,locOf(b));
   const input=document.querySelector(`[data-bqty="${id}"]`);
   if(input && Number(input.value)!==n) input.value=n;
-  refreshCalc();renderBatchSummary();renderInvSummary();
-  document.getElementById("recalcMsg").textContent="已同步库存";saveState();
+  state.planDirty=true;
+  refreshCalc();
+  if(rebuild===false){
+    renderBatchSummary();renderInvSummary();renderStockSync();
+    const hs=document.getElementById("stockHeadSum"), hc=document.getElementById("stockHeadCnt");
+    if(hs) hs.textContent=state.batches.reduce((s,x)=>s+x.n,0);
+    if(hc) hc.textContent=state.batches.length;
+  }else renderStockMatrix();
+  saveState();
 }
 function applyBatchField(id,field,val){
   const b=state.batches.find(x=>x.id===Number(id));if(!b) return;
-  const crop=field==="crop"?val:b.crop, st=field==="st"?val:b.st;
+  const crop=field==="crop"?val:b.crop, st=field==="st"?val:b.st, loc=locOf(b);
   const day=field==="day"?Number(val):(dayModeOf(st)==="none"?0:validBatchDay(crop,st,b.day));
   const n=b.n;
   state.batches=state.batches.filter(x=>x!==b);
-  const merged=batchGet(crop,st,day);
-  batchSet(crop,st,day,Math.min(999,merged+n));
+  const merged=batchGet(crop,st,day,loc);
+  batchSet(crop,st,day,Math.min(999,merged+n),loc);
+  state.planDirty=true;
   renderStockMatrix();refreshCalc();
-  document.getElementById("recalcMsg").textContent="已同步库存";saveState();
+  saveState();
 }
 
-/* ---------- 下一天按独立批次结算：每批按自身周期日推进 ---------- */
+/* ---------- 阶段一：推进到下一天——在田批次逐日推进，背包周期日冻结 ---------- */
 function sumObj(o){return Object.keys(o).reduce((s,k)=>s+o[k],0);}
-function computeDayEffects(){
-  const oldPlan=currentPlan();
-  const ab={},mu={},kg={};
-  state.marks.forEach(m=>{
-    if(m.type==="abundant") ab[m.crop]=(ab[m.crop]||0)+1;
-    else if(m.type==="mutant") mu[m.crop]=(mu[m.crop]||0)+1;
-    else if(m.type==="king") kg[m.crop]=(kg[m.crop]||0)+1;
+function mergeSimBatches(sim, startId){
+  const merged=new Map();
+  sim.filter(b=>b.n>0).forEach(b=>{
+    const k=b.crop+"|"+b.st+"|"+b.day+"|"+locOf(b), cur=merged.get(k);
+    if(cur){cur.n+=b.n; cur.fresh=cur.fresh||b.fresh; if(b._srcIds) cur._srcIds=(cur._srcIds||[]).concat(b._srcIds);}
+    else merged.set(k,{id:b.id>0?b.id:-1,crop:b.crop,st:b.st,day:b.day,n:b.n,loc:locOf(b),fresh:!!b.fresh,_srcIds:b._srcIds?b._srcIds.slice():undefined});
   });
+  let nextId=Math.max(startId,1);
+  const freshBySrc={};
+  const clean=[...merged.values()].map(b=>{
+    const id=b.id>0?b.id:nextId++;
+    if(b.fresh && b._srcIds) b._srcIds.forEach(sid=>{freshBySrc[sid]=id;});
+    return {id,crop:b.crop,st:b.st,day:b.day,n:b.n,loc:b.loc,_fresh:!!b.fresh};
+  });
+  const freshIds=clean.filter(b=>b._fresh).map(b=>b.id);
+  return {clean:clean.map(({_fresh,...b})=>b),nextId,freshIds,freshBySrc};
+}
+function computeDayAdvance(){
   const sim=state.batches.map(b=>({...b}));
   let sid=1;
-  const sTake=(crop,pred,n)=>{
-    let left=n;
-    for(const b of sim){
-      if(left<=0) break;
-      if(b.crop!==crop||b.n<=0||!pred(b)) continue;
-      const t=Math.min(b.n,left); b.n-=t; left-=t;
-    }
-    return n-left;
-  };
-  const sPut=(crop,st,day,n)=>{
+  const sPut=(crop,st,day,n,fresh,srcId)=>{
     if(n<=0) return;
     const d=validBatchDay(crop,st,day);
-    /* 只并入本轮新建的临时批次，绝不并入待流转的既有批次，否则旧批次清零会吞掉新入库 */
-    const b=sim.find(x=>x.id<0&&x.crop===crop&&x.st===st&&x.day===d);
-    if(b) b.n+=n; else sim.push({id:-sid++,crop,st,day:d,n});
+    const b=sim.find(x=>x.id<0&&x.crop===crop&&x.st===st&&x.day===d&&locOf(x)==="field");
+    if(b){b.n+=n; b.fresh=b.fresh||!!fresh; if(fresh&&srcId) (b._srcIds=b._srcIds||[]).push(srcId);}
+    else sim.push({id:-sid++,crop,st,day:d,n,loc:"field",fresh:!!fresh,_srcIds:fresh&&srcId?[srcId]:undefined});
   };
-  const sSum=(crop,pred)=>sim.filter(b=>b.crop===crop&&b.n>0&&pred(b)).reduce((s,b)=>s+b.n,0);
-  const details=[],markSeedUse={},markKingCost={};
-  /* 1) 按标记格实际状态与周期日扣减 / 入库 */
-  state.marks.forEach(m=>{
-    const cells=m.cells||[];
-    if(m.type==="abundant"||m.type==="mutant"){
-      let got=0;
-      cells.forEach(k=>{
-        const p=oldPlan.get(k);
-        const day=p?p.day:1, st=p&&p.form==="regen"?"regen":"seedling";
-        got+=sTake(m.crop,b=>b.st===st&&b.day===day,1)
-          || sTake(m.crop,b=>b.st==="seedling",1);
-      });
-      markSeedUse[m.crop]=(markSeedUse[m.crop]||0)+got;
-      sPut(m.crop,m.type==="abundant"?"abundant":"mutant",0,cells.length);
-      details.push({kind:"mark",crop:m.crop,text:`标记入库：${m.type==="abundant"?"丰硕":"奇异"}母株 +${cells.length}（对应批次幼苗 −${got}）`});
-    }
-  });
-  ALL_CROPS.forEach(c=>{
-    const k=kg[c]||0; if(!k) return;
-    const abHave=sSum(c,b=>b.st==="abundant"), muHave=sSum(c,b=>b.st==="mutant");
-    const cost=Math.min(k,abHave,muHave);
-    markKingCost[c]=cost;
-    markSeedUse[c]=(markSeedUse[c]||0)+cost*2;
-    sTake(c,b=>b.st==="abundant",cost);
-    sTake(c,b=>b.st==="mutant",cost);
-    sTake(c,b=>b.st==="seedling"||b.st==="regen",cost*2);
-    details.push({kind:"king",crop:c,text:`收获果王 +${k}：扣同品种 1 丰 + 1 奇 ×${cost}、对应幼苗 −${cost*2}；<b>果王不计库存</b>，仅累计焕彩保底`});
-  });
-  /* 2) 每个批次按自身周期日独立推进，互不覆盖 */
-  const autoDeduct={},autoShort={},transitions=[],withered={},finished={},batchTransitions=[];
-  const before=sim.map(b=>({...b})), puts=[];
+  const details=[],transitions=[],batchTransitions=[],withered={},finished={},newMature={};
+  const before=sim.map(b=>({...b}));
   for(let i=0;i<before.length;i++){
     const b=before[i];
-    if(b.n<=0 || ["seed","abundant","mutant"].includes(b.st)) continue;
+    if(b.n<=0 || locOf(b)!=="field" || ["seed","abundant","mutant"].includes(b.st)) continue;
+    /* 已预排到次日及以后的再生苗当日不推进，保证 2 天熟 7 个日历天 / 3 茬节奏 */
+    if(b.day > state.day) continue;
     const c=CROPS[b.crop], hs=harvestDays(b.crop), max=cycleMaxDay(b.crop);
     const nd=Math.min(max,b.day+1);
     let toSt=null,toDay=nd,drop="";
     if(b.st==="seedling"){
-      if(hs.includes(nd)) toSt="mature";
-      else toSt="seedling";
+      /* 1 天熟 D1→D2 结果；2 天熟 D1→D2 生长、D2→D3 结果、D4→D5 结果、D6→D7 结果 */
+      toSt=hs.includes(nd) ? "mature" : "seedling";
     }else if(b.st==="regen"){
+      /* D3/D5 采后原地转的第 2/3 轮幼苗，次日进入 D4/D6 生长 */
       toSt="seedling"; toDay=nd;
     }else if(b.st==="mature"){
       if(c.stages===1){ drop="finished"; }
-      else if(nd===7){ drop="withered"; }
-      else { toSt="seedling"; toDay=nd; }
+      else if(b.day>=7){ drop="withered"; }
+      else { toSt="regen"; toDay=b.day; } /* 兜底：未标记收起时原地转下一轮幼苗 */
     }
     const cur=sim.find(x=>x.id===b.id);
     if(!cur||cur.n<b.n) continue;
     cur.n-=b.n;
     if(drop==="withered"){
       withered[b.crop]=(withered[b.crop]||0)+b.n;
-      transitions.push({crop:b.crop,stages:2,from:b.st,to:"枯萎（不计库存）",n:b.n,day:7});
-      details.push({kind:"status",crop:b.crop,text:`Day7 第 3 茬采后枯萎 −${b.n}：<b>不记库存</b>，收起作肥料材料`});
+      transitions.push({crop:b.crop,stages:2,from:b.st,to:"收起枯萎（库存扣减）",n:b.n,day:7});
+      details.push({kind:"status",crop:b.crop,text:`Day7 第 3 茬结果采摘收起来 −${b.n}：采后枯萎，不再生、<b>不计入库存</b>`});
     }else if(drop==="finished"){
       cur.n=0;
       finished[b.crop]=(finished[b.crop]||0)+b.n;
-      transitions.push({crop:b.crop,stages:1,from:"mature",to:"已收完（田空）",n:b.n,day:2});
-      details.push({kind:"status",crop:b.crop,text:`Day2 成熟株采收 −${b.n}：1 天熟收 1 次后田空，需重新播种`});
+      transitions.push({crop:b.crop,stages:1,from:"mature",to:"收起（田空）",n:b.n,day:2});
+      details.push({kind:"status",crop:b.crop,text:`Day2 成熟株收起来 −${b.n}：1 天熟采 1 次后田空，不再生、需重新播种`});
     }else if(toSt && (toSt!==b.st||toDay!==b.day)){
-      cur.n=0; sPut(b.crop,toSt,toDay,b.n);
+      cur.n=0;
+      const fresh=toSt==="mature";
+      sPut(b.crop,toSt,toDay,b.n,fresh,b.id);
+      if(fresh) newMature[b.crop]=(newMature[b.crop]||0)+b.n;
       transitions.push({crop:b.crop,stages:c.stages,from:b.st,to:toSt,n:b.n,day:nd,fromDay:b.day,toDay});
       batchTransitions.push({crop:b.crop,from:`D${b.day} ${invStateInfo(b.st).label}`,to:`D${toDay} ${invStateInfo(toSt).label}`,n:b.n});
-      if(c.stages===1&&toSt==="mature") autoDeduct[b.crop]=(autoDeduct[b.crop]||0)+b.n;
-      details.push({kind:"status",crop:b.crop,text:`批次 D${b.day} ${invStateInfo(b.st).label} ×${b.n} → D${toDay} ${invStateInfo(toSt).label}${toSt==="mature"?"（成熟待采）":(b.st==="mature"?"（摘完原株回苗，免种子）":"（按本批进度推进）")}`});
+      details.push({kind:fresh?"mature":"status",crop:b.crop,text:`批次 D${b.day} ${invStateInfo(b.st).label} ×${b.n} → D${toDay} ${invStateInfo(toSt).label}`+
+        (fresh?"（<b>本轮结果采摘，待标丰硕 / 奇异 / 果王</b>）":(b.st==="mature"?`（收起来 −${b.n}，原株免种子原地转 D${toDay} 已采再生第 ${b.day===3?2:3} 轮幼苗 +${b.n}）`:"（按本批进度推进）"))});
     }
   }
-  /* 结算末尾按「作物 × 状态 × 周期日」归并，保证同一键唯一 */
-  const merged=new Map();
-  sim.filter(b=>b.n>0).forEach(b=>{
-    const k=b.crop+"|"+b.st+"|"+b.day, cur=merged.get(k);
-    if(cur) cur.n+=b.n;
-    else merged.set(k,{id:b.id>0?b.id:-(1000+merged.size),crop:b.crop,st:b.st,day:b.day,n:b.n});
-  });
-  let nextId=state.nextBatchId;
-  const clean=[...merged.values()].map(b=>({id:b.id>0?b.id:nextId++,crop:b.crop,st:b.st,day:b.day,n:b.n}));
+  const m=mergeSimBatches(sim,state.nextBatchId);
   return {
-    sim:clean,details,ab,mu,kg,markSeedUse,markKingCost,autoDeduct,autoShort:{},transitions,batchTransitions,withered,finished,
-    totals:{ab:sumObj(ab),mu:sumObj(mu),kg:sumObj(kg),markSeed:sumObj(markSeedUse),deduct:sumObj(autoDeduct),short:0,withered:sumObj(withered)}
+    sim:m.clean,nextId:m.nextId,maturedBatchIds:m.freshIds,freshBySrc:m.freshBySrc,
+    newMature,details,transitions,batchTransitions,withered,finished,
+    totals:{newMature:sumObj(newMature),withered:sumObj(withered),finished:sumObj(finished)}
   };
 }
-function applyDayEffects(eff){
-  state.batches=eff.sim;
-  state.nextBatchId=state.batches.reduce((m,b)=>Math.max(m,b.id+1),1);
-  saveState();
-  return eff.details;
+/* 摆田完成即把播种用到的库存种子即时转成在田 D1 幼苗批次，库存矩阵立刻可见 */
+function materializeSownPlan(plan){
+  /* 本轮新熟尚未标记 / 收起来结算前，绝不提前播种下一批，避免成熟株与新一轮幼苗并存错峰 */
+  if((state.maturedBatchIds||[]).length || Array.isArray(state.markPlan)) return false;
+  const byCrop={};
+  plan.forEach(p=>{
+    if(p.form==="seedling" && p.day===1 && !p.batchId && p.sync!=="mother")
+      byCrop[p.crop]=(byCrop[p.crop]||0)+1;
+  });
+  let changed=false;
+  Object.keys(byCrop).forEach(crop=>{
+    let left=byCrop[crop], got=0;
+    for(const b of state.batches){
+      if(left<=0) break;
+      if(b.crop!==crop || b.st!=="seed" || locOf(b)!=="bag" || b.n<=0) continue;
+      const t=Math.min(b.n,left); b.n-=t; left-=t; got+=t;
+    }
+    if(got>0){
+      /* 合并到已有的同作物·幼苗·D1·在田批次，避免同键出现两条 D1 记录 */
+      const exist=state.batches.find(x=>x.crop===crop&&x.st==="seedling"&&x.day===1&&locOf(x)==="field");
+      if(exist) exist.n+=got;
+      else state.batches.push({id:state.nextBatchId++,crop,st:"seedling",day:1,n:got,loc:"field"});
+      changed=true;
+    }
+  });
+  if(changed) state.batches=state.batches.filter(b=>b.n>0);
+  return changed;
+}
+/* 成熟当天实际格位快照：仅把本轮新熟格升级为成熟态，不提前重排布局，保证 2×2 判定与现场一致 */
+function buildMarkSnapshot(planBefore,eff){
+  const byId=new Map(eff.sim.map(b=>[b.id,b])), src=eff.freshBySrc||{}, snap=[];
+  planBefore.forEach((p,k)=>{
+    const q={...p}, fid=p.batchId?src[p.batchId]:0;
+    if(fid && byId.has(fid)){
+      const fb=byId.get(fid);
+      q.form="mature"; q.day=fb.day; q.justMatured=true; q.sync="mature";
+      q.role="本轮新熟（待标变异）"; q.batchId=fid;
+      q.note="按成熟瞬间判定 rank：在此格标丰硕 / 奇异 / 2×2 果王；未标记则在完成标记时收起来扣减。";
+    }else q.justMatured=false;
+    snap.push([k,q]);
+  });
+  return snap;
+}
+function markPlan(){
+  if(Array.isArray(state.markPlan)) return new Map(state.markPlan);
+  return currentPlan();
+}
+function commitDayAdvance(){
+  if(state.planFrozen||state.planDirty){state.planFrozen=false;state.planDirty=false;cachedPlan=null;} /* 推进即需按当前库存生成摆田 */
+  /* ③ 之前若仍有未结算的新熟，先按全部普通成熟收起来结算 */
+  const planBefore=currentPlan();
+  const pendingFresh=[...markPlan().values()].filter(p=>p.justMatured).length;
+  if(pendingFresh>0){
+    const settle=computeMarkEffects();
+    state.batches=settle.sim;state.nextBatchId=settle.nextId;
+    state.maturedBatchIds=[];state.marks=[];state.kingPick=[];state.markPlan=null;
+  }
+  /* ① 计算作物成熟状态：播种已在摆田时即时转为 D1 幼苗，此处逐日推进在田批次 */
+  const eff=computeDayAdvance();
+  state.batches=eff.sim; state.nextBatchId=eff.nextId;
+  state.maturedBatchIds=eff.maturedBatchIds;
+  state.marks=[];state.kingPick=[];state.markMode="none";state.markWarn="";
+  const from=state.day;state.day++;
+  const n=new Date(),time=[n.getHours(),n.getMinutes(),n.getSeconds()].map(x=>String(x).padStart(2,"0")).join(":");
+  state.dayLog.unshift({from,to:state.day,ab:0,mu:0,kings:0,seed:0,details:eff.details,time});
+  state.lastCalc=time;
+  const mTxt=ALL_CROPS.filter(c=>eff.newMature[c]).map(c=>CROPS[c].name+" "+eff.newMature[c]+" 株").join("、")||"无";
+  const sownTxt="（播种已在摆田时即时转为在田 D1 幼苗）";
+  /* ② 变异标记基于成熟当天实际格位，③ 标记完成后才结算重算布局 */
+  state.markPlan=buildMarkSnapshot(planBefore,eff);
+  const freshTotal=[...markPlan().values()].filter(p=>p.justMatured).length;
+  if(freshTotal>0){
+    state.lastChange=`第 ${from} → ${state.day} 天：① 已计算作物成熟状态${sownTxt}，本轮新成熟 ${eff.totals.newMature} 株（${mTxt}）；② 请在下方红框格标出实际丰硕 / 奇异 / 2×2 果王；③ 点「完成变异标记」结算库存并重算布局。`;
+  }else{
+    state.markPlan=null;state.maturedBatchIds=[];
+    state.lastChange=`第 ${from} → ${state.day} 天：① 已计算作物成熟状态${sownTxt}，本轮无新成熟格；③ 已直接结算并重算布局。`;
+  }
+  render();
+  setPane("board");
+}
+
+/* ---------- 阶段二：新成熟结果标记 + 收起来结算（成熟株扣减 → 再生苗 / 枯萎） ---------- */
+function computeMarkEffects(){
+  const oldPlan=markPlan();
+  const sim=state.batches.map(b=>({...b}));
+  let sid=1;
+  const sTake=(crop,pred,n)=>{
+    let left=n;
+    for(const b of sim){
+      if(left<=0) break;
+      if(b.crop!==crop||b.n<=0||locOf(b)!=="field"||!pred(b)) continue;
+      const t=Math.min(b.n,left); b.n-=t; left-=t;
+    }
+    return n-left;
+  };
+  const sPut=(crop,st,day,n,fresh)=>{
+    if(n<=0) return;
+    const d=validBatchDay(crop,st,day);
+    const b=sim.find(x=>x.id<0&&x.crop===crop&&x.st===st&&x.day===d&&locOf(x)==="field");
+    if(b){b.n+=n;b.fresh=b.fresh||!!fresh;} else sim.push({id:-sid++,crop,st,day:d,n,loc:"field",fresh:!!fresh});
+  };
+  const ab={},mu={},kg={},details=[],markCost={},regrow={},withered={},finished={},harvested={};
+  /* ① 标记：丰/奇留田转母株（不收起来），果王 1 株收起来即消耗、不计库存 */
+  state.marks.forEach(m=>{
+    const cells=m.cells||[];
+    if(m.type==="abundant"||m.type==="mutant"){
+      let got=0;
+      cells.forEach(k=>{
+        const p=oldPlan.get(k), day=p?p.day:0;
+        got+=sTake(m.crop,b=>b.st==="mature"&&b.day===day,1)
+          || sTake(m.crop,b=>b.st==="mature",1);
+      });
+      const label=m.type==="abundant"?"丰硕":"奇异";
+      if(m.type==="abundant") ab[m.crop]=(ab[m.crop]||0)+got;
+      else mu[m.crop]=(mu[m.crop]||0)+got;
+      markCost[m.crop]=(markCost[m.crop]||0)+got;
+      sPut(m.crop,m.type,0,got);
+      details.push({kind:"mark",crop:m.crop,text:`新熟格标${label}母株 +${got}（稳定在位；对应成熟株 −${got}，不收起来）`});
+    }else if(m.type==="king"&&cells.length===4){
+      const freshCell=cells.map(ck=>oldPlan.get(ck)).find(p=>p&&p.justMatured&&p.form==="mature");
+      const day=freshCell?freshCell.day:0;
+      const got=sTake(m.crop,b=>b.st==="mature"&&b.day===day,1)||sTake(m.crop,b=>b.st==="mature",1);
+      kg[m.crop]=(kg[m.crop]||0)+1;
+      markCost[m.crop]=(markCost[m.crop]||0)+got;
+      details.push({kind:"king",crop:m.crop,text:`2×2（同品种 1 丰 + 1 奇母株 + 本轮新熟成熟株）判定出 1 个果王：该果王成熟株收起来 −${got}；<b>果王收获即消耗、不计库存</b>`});
+    }
+  });
+  /* ② 本轮新熟的其余成熟株：收起来库存扣减 → 回到下一轮幼苗，或枯萎（该作物从库存消失） */
+  const freshSet=new Set(state.maturedBatchIds||[]);
+  const freshMatures=sim.filter(b=>b.st==="mature"&&b.n>0&&locOf(b)==="field"&&freshSet.has(b.id));
+  freshMatures.forEach(b=>{
+    const c=CROPS[b.crop], n=b.n;
+    b.n=0;
+    harvested[b.crop]=(harvested[b.crop]||0)+n;
+    if(c.stages===1){
+      finished[b.crop]=(finished[b.crop]||0)+n;
+      details.push({kind:"status",crop:b.crop,text:`收起来 D${b.day} 结果采摘 −${n}：1 天熟采 1 次后田空，不再生、<b>不计入库存</b>（需重新播种）`});
+    }else if(b.day>=7){
+      withered[b.crop]=(withered[b.crop]||0)+n;
+      details.push({kind:"status",crop:b.crop,text:`收起来 D${b.day} 第 3 茬结果采摘 −${n}：采后枯萎，不再生、<b>不计入库存</b>`});
+    }else{
+      sPut(b.crop,"regen",b.day,n,false);
+      regrow[b.crop]=(regrow[b.crop]||0)+n;
+      details.push({kind:"status",crop:b.crop,text:`收起来 D${b.day} 第 ${b.day===3?1:2} 茬结果采摘 −${n} → 原株免种子<b>原地转 D${b.day} 已采再生（第 ${b.day===3?2:3} 轮幼苗）+${n}</b>（错峰，不进果王判定）`});
+    }
+  });
+  const m=mergeSimBatches(sim,state.nextBatchId);
+  return {
+    sim:m.clean,nextId:m.nextId,details,ab,mu,kg,markCost,regrow,withered,finished,harvested,
+    totals:{ab:sumObj(ab),mu:sumObj(mu),kg:sumObj(kg),markCost:sumObj(markCost),
+      harvested:sumObj(harvested),regrow:sumObj(regrow),withered:sumObj(withered),finished:sumObj(finished)}
+  };
 }
 function renderDayDetail(){
   const box=document.getElementById("dayDetailBox");
   const last=state.dayLog[0];
   if(!last || !last.details || !last.details.length){box.style.display="none";return;}
   box.style.display="block";
-  box.innerHTML=`<table class="wb-table"><thead><tr><th>第 ${last.from} → ${last.to} 天 · 自动结算明细</th></tr></thead><tbody>`+
+  box.innerHTML=`<table class="wb-table"><thead><tr><th>第 ${last.from} → ${last.to} 天 · 推进与标记明细</th></tr></thead><tbody>`+
     last.details.map(r=>`<tr><td>${cropImg(r.crop,"normal","inline-img")}<b>${CROPS[r.crop].name}</b> <span class="wb-sub">${r.text}</span></td></tr>`).join("")+`</tbody></table>`;
 }
 function renderCommitPreview(eff){
   const pv=document.getElementById("commitPreview");
   const lines=[];
-  lines.push(`<b>标记结算：</b>丰硕 +${eff.totals.ab}、奇异 +${eff.totals.mu}、果王 +${eff.totals.kg}（按标记格实际周期日扣苗 ${eff.totals.markSeed}；丰/奇配对消耗 ${sumObj(eff.markKingCost)} 组）`);
-  const seedLines=ALL_CROPS.filter(c=>eff.autoDeduct[c]).map(c=>CROPS[c].name+" 幼苗 −"+eff.autoDeduct[c]+" → 成熟株 +"+eff.autoDeduct[c]);
-  lines.push(`<b>1 天熟自动成熟：</b>${seedLines.length?seedLines.join("、"):"本轮无 1 天熟幼苗到 Day2"} · 合计 −${eff.totals.deduct} 苗`);
-  const bt=eff.batchTransitions||[];
-  lines.push(`<b>独立批次按自身周期日推进：</b>${bt.length?bt.slice(0,12).map(t=>CROPS[t.crop].name+" "+t.from+"→"+t.to+" ×"+t.n).join("、")+(bt.length>12?" 等 "+bt.length+" 批":""):"本轮无批次跨日变化"}`);
-  const noInv=[];
-  if(eff.totals.kg) noInv.push(`果王 ×${eff.totals.kg}（收获即消耗，累计保底）`);
-  if(eff.totals.withered) noInv.push(`枯萎 ×${eff.totals.withered}（收起作肥料材料）`);
-  if(sumObj(eff.finished||{})) noInv.push(`1 天熟采收完毕 ×${sumObj(eff.finished)}（田空需重播）`);
-  if(noInv.length) lines.push(`<b>不计库存项：</b>${noInv.join("；")}`);
+  lines.push(`<b>标记入库预览：</b>丰硕母株 +${eff.totals.ab}、奇异母株 +${eff.totals.mu}（稳定在位；对应成熟株 −${eff.totals.markCost}，不收起来）；果王 +${eff.totals.kg}（<b>收起来即消耗、不计库存</b>）`);
+  lines.push(`<b>收起来结算预览：</b>其余新熟成熟株 −${eff.totals.harvested}（整批库存扣减）→ 2 天熟 D3/D5 原地转「已采再生」下一轮幼苗 +${eff.totals.regrow}；D7 第 3 茬枯萎 / 1 天熟 D2 田空共 ${eff.totals.withered+eff.totals.finished} 株<b>不再生、不计入库存</b>`);
+  if(state.marks.length) lines.push(`<b>逐项：</b>${eff.details.map(d=>d.text.replace(/<[^>]+>/g,"")).join("；")}`);
+  else lines.push(`<b>本轮无新标记：</b>直接应用即按全部普通成熟收起来结算；如确实出了丰硕 / 奇异 / 果王，请先标红框新熟格，或用 2×2（同品种 1 丰 + 1 奇母株 + 本轮新熟成熟株）标果王。`);
   if(eff.totals.kg){
-    const next=state.commonnum+(document.getElementById("chkKingCrystal").checked?0:eff.totals.kg);
+    const next=state.commonnum+eff.totals.kg;
     lines.push(`<b>焕彩保底：</b>${document.getElementById("chkKingCrystal").checked?"勾选命中焕彩 → commonnum 清零":"commonnum "+state.commonnum+" → "+Math.min(4,next)+"，下次焕彩率 "+MUTANT_CHECK[Math.min(4,next)].p+"%"}`);
   }
-  lines.push(`确认后将按新批次库存<b>自动重算第 ${state.day+1} 天摆放图</b>，各批次进度互不覆盖。`);
+  lines.push(`点「完成变异标记」后<b>立刻扣减/回苗库存并重算今日摆田</b>，新母株会自动进入 2×2 果王阵。`);
   pv.style.display="block";
   pv.innerHTML=lines.join("<br>");
 }
 
-/* ---------- 下一天结果标记 ---------- */
-function currentPlan(){return buildPlan(layoutById(state.layoutId),state.goalId,currentStock(),state.mainCrop,state.focusForm,state.unitMode);}
+/* ---------- 新成熟标记交互 ---------- */
+/* 库存变更后的空摆田：90 格全留空，直到点「重算布局」 */
+function emptyPlan(){
+  const byCrop={};
+  ALL_CROPS.forEach(c=>byCrop[c]={mutant:0,abundant:0,seed:0,seedling:0,syncSeed:0,offSeed:0,mature:0,regen:0});
+  return buildPlan(layoutById(state.layoutId),state.goalId,{byCrop},state.mainCrop,state.focusForm,state.unitMode);
+}
+let cachedPlan=null; /* 库存变更但尚未点「重算布局」时，沿用上一次摆田结果 */
+function currentPlan(){
+  if(state.planFrozen) return emptyPlan();
+  if(state.planDirty && cachedPlan) return cachedPlan;
+  const layout=layoutById(state.layoutId);
+  let plan=buildPlan(layout,state.goalId,currentStock(),state.mainCrop,state.focusForm,state.unitMode);
+  let changed=false;
+  /* 果王判定格与补货格都可由种子播种，循环到播种全部转为在田 D1 幼苗 */
+  for(let i=0;i<4 && materializeSownPlan(plan);i++){
+    plan=buildPlan(layout,state.goalId,currentStock(),state.mainCrop,state.focusForm,state.unitMode);
+    changed=true;
+  }
+  if(changed) saveState();
+  cachedPlan=plan;
+  return plan;
+}
+function freshMatureCounts(plan){
+  const o={};
+  plan.forEach(p=>{if(p.justMatured) o[p.crop]=(o[p.crop]||0)+1;});
+  return o;
+}
 function markQuick(crop,type,count){
-  const plan=currentPlan();
+  const plan=markPlan();
   const used=new Set(); state.marks.forEach(m=>(m.cells||[]).forEach(k=>used.add(k)));
-  const list=[...plan.entries()].filter(([k,p])=>p.crop===crop&&(p.form==="seedling"||p.form==="regen")&&!used.has(k))
+  const list=[...plan.entries()].filter(([k,p])=>p.crop===crop&&p.justMatured&&!used.has(k))
     .sort((a,b)=>a[0].localeCompare(b[0]));
   const take=Math.min(count,list.length);
   for(let i=0;i<take;i++) state.marks.push({type,crop,cells:[list[i][0]]});
   renderMarkPanel();
   return {want:count,got:take};
 }
+/* 果王 2×2 硬门槛（BCropGradeCfg Row22 · ALL_OR_NOTHING）：
+   四格同品种，同时含 ≥1 丰硕母株 + ≥1 奇异母株 + ≥1 本轮新熟成熟株（判定苗成熟）；
+   丰/奇母株稳定在位、不是本轮新熟，仍可参与果王判定。 */
+function kingSquareEval(cells,plan,used){
+  const ps=cells.map(ck=>plan.get(ck));
+  if(ps.some(p=>!p||p.form==="fallow")) return {valid:false,reason:"2×2 内含空格 / 非田格，不能标果王"};
+  if(ps.some(p=>p.crop!==ps[0].crop)) return {valid:false,reason:"2×2 四格必须是同一品种"};
+  if(cells.some(ck=>used.has(ck))) return {valid:false,reason:"2×2 内含已标记格"};
+  const ab=ps.filter(p=>p.form==="abundant").length;
+  const mu=ps.filter(p=>p.form==="mutant").length;
+  const fresh=ps.filter(p=>p.justMatured&&p.form==="mature").length;
+  if(ab<1||mu<1) return {valid:false,reason:`2×2 须同时含同品种 1 丰硕 + 1 奇异母株（当前 丰${ab} / 奇${mu}）`,crop:ps[0].crop,ab,mu,fresh};
+  if(fresh<1) return {valid:false,reason:"2×2 须含本轮新熟的同品种成熟株（判定苗成熟瞬间）",crop:ps[0].crop,ab,mu,fresh};
+  return {valid:true,reason:"",crop:ps[0].crop,ab,mu,fresh};
+}
+/* 以悬停格为左上角优先，自动尝试包含该格的其它 2×2；已标果王块优先返回以便点击取消 */
+function kingSquareFor(k,plan){
+  plan=plan||markPlan();
+  const [x,y]=parse(k), used=new Set();
+  state.marks.forEach(m=>(m.cells||[]).forEach(c=>used.add(c)));
+  for(const m of state.marks){
+    if(m.type==="king"&&(m.cells||[]).includes(k)) return {cells:m.cells.slice(),valid:true,exists:true,crop:m.crop,reason:""};
+  }
+  const cand=[[0,0],[-1,0],[0,-1],[-1,-1]].map(([ox,oy])=>{
+    const ax=x+ox, ay=y+oy;
+    return {ax,ay,cells:[key(ax,ay),key(ax+1,ay),key(ax,ay+1),key(ax+1,ay+1)]};
+  });
+  for(const c of cand){
+    const ev=kingSquareEval(c.cells,plan,used);
+    if(ev.valid) return {...c,valid:true,exists:false,crop:ev.crop,reason:"",ev};
+  }
+  let maxX=0,maxY=0;
+  plan.forEach((p,ck)=>{const [cx,cy]=parse(ck);maxX=Math.max(maxX,cx);maxY=Math.max(maxY,cy);});
+  const ax=Math.max(0,Math.min(x,maxX-1)), ay=Math.max(0,Math.min(y,maxY-1));
+  const base={ax,ay,cells:[key(ax,ay),key(ax+1,ay),key(ax,ay+1),key(ax+1,ay+1)]};
+  const ev=kingSquareEval(base.cells,plan,used);
+  return {...base,valid:false,exists:false,crop:ev.crop||null,reason:ev.reason,ev};
+}
+function renderKingPickInfo(plan){
+  plan=plan||markPlan();
+  const st=document.getElementById("kingPickStatus"),bx=document.getElementById("kingPickBox");
+  if(!st||!bx) return;
+  if(state.markMode!=="king"||!state.kingPick.length){
+    st.textContent="未选择";
+    bx.innerHTML=`<span class="wb-sub">选「标果王」笔刷后悬停即显示 2×2 整块预览：四格同品种 + 1 丰 + 1 奇母株 + 本轮新熟成熟株，单击标记、再点取消</span>`;
+    return;
+  }
+  const sq=kingSquareFor(state.kingPick[0],plan);
+  st.textContent=sq.exists?"已标果王 · 点击取消":sq.valid?`可标 ${CROPS[sq.crop].name} 2×2`:sq.reason;
+  bx.innerHTML=state.kingPick.map(ck=>`<span class="diff-pill ${sq.valid?(sq.exists?"gold":"add"):""}">${ck}</span>`).join("")+(sq.crop?` <span class="wb-sub">${CROPS[sq.crop].name}</span>`:"");
+}
+function updateKingHover(cell){
+  const grid=document.getElementById("markGrid");
+  if(!grid||state.pane!=="board"||state.markMode!=="king"||!cell||!grid.contains(cell)||!cell.dataset.markCell){clearKingHover();return;}
+  const k=cell.dataset.markCell, plan=markPlan(), sq=kingSquareFor(k,plan);
+  state.kingPick=sq.cells;
+  let box=grid.querySelector(".king-hover-box");
+  if(!box){box=document.createElement("div");box.className="king-hover-box";grid.appendChild(box);}
+  box.className="king-hover-box"+(sq.exists?" exists":(!sq.valid?" invalid":""));
+  const els=sq.cells.map(ck=>grid.querySelector(`[data-mark-cell="${ck}"]`)).filter(Boolean);
+  if(els.length){
+    const minL=Math.min(...els.map(el=>el.offsetLeft)),minT=Math.min(...els.map(el=>el.offsetTop));
+    const maxR=Math.max(...els.map(el=>el.offsetLeft+el.offsetWidth)),maxB=Math.max(...els.map(el=>el.offsetTop+el.offsetHeight));
+    box.style.left=(minL-3)+"px";box.style.top=(minT-3)+"px";
+    box.style.width=(maxR-minL+6)+"px";box.style.height=(maxB-minT+6)+"px";
+  }
+  const tip=document.getElementById("cellTip");
+  if(tip){
+    const old=tip.querySelector(".tip-king");if(old)old.remove();
+    const txt=sq.exists?`👑 已标果王 2×2（${sq.cells.join(" ")}），点击取消`
+      : sq.valid?`👑 悬停 2×2 果王块：${sq.cells.join(" ")} · ${CROPS[sq.crop].name} · 丰${sq.ev.ab}+奇${sq.ev.mu}+新熟${sq.ev.fresh}，点击一次直接标记`
+      : `✖ ${sq.reason}（预览 ${sq.cells.join(" ")}）`;
+    const row=document.createElement("div");row.className="tip-king"+(sq.valid?"":" bad");row.textContent=txt;
+    tip.appendChild(row);
+  }
+  renderKingPickInfo(plan);
+}
+function clearKingHover(){
+  const grid=document.getElementById("markGrid"), box=grid&&grid.querySelector(".king-hover-box");
+  if(box) box.remove();
+  const tip=document.getElementById("cellTip"), old=tip&&tip.querySelector(".tip-king");
+  if(old) old.remove();
+  if(state.kingPick.length){state.kingPick=[];renderKingPickInfo(markPlan());}
+}
 function clickMarkCell(k){
-  const plan=currentPlan(), p=plan.get(k), mode=state.markMode;
+  const plan=markPlan(), p=plan.get(k), mode=state.markMode;
   if(!p||mode==="none") return;
   state.markWarn="";
+  if(mode!=="king" && !p.justMatured){
+    state.markWarn="丰硕 / 奇异只能标本轮新熟的红框格；标果王则可悬停在丰 / 奇母株或新熟格上选 2×2";
+    renderMarkPanel();return;
+  }
   if(mode==="abundant"||mode==="mutant"){
     const idx=state.marks.findIndex(m=>m.cells&&m.cells[0]===k&&m.type===mode);
     if(idx>=0) state.marks.splice(idx,1);
@@ -2314,21 +2851,27 @@ function clickMarkCell(k){
       state.marks.push({type:mode,crop:p.crop,cells:[k]});
     }
   }else if(mode==="king"){
-    const i=state.kingPick.indexOf(k);
-    if(i>=0){state.kingPick.splice(i,1);}
-    else if(state.kingPick.length>=4){state.kingPick=[k];}
-    else{
-      if(state.kingPick.length&&plan.get(state.kingPick[0]).crop!==p.crop){
-        state.markWarn="果王 4 格必须同品种，已从该格重新选择";
-        state.kingPick=[k];
-      }else state.kingPick.push(k);
-      if(state.kingPick.length===4){
-        state.marks.push({type:"king",crop:p.crop,cells:state.kingPick.slice()});
-        state.kingPick=[];
-      }
+    const sq=kingSquareFor(k,plan);
+    if(sq.exists){
+      state.marks=state.marks.filter(m=>!(m.type==="king"&&(m.cells||[]).includes(k)));
+    }else if(!sq.valid){
+      state.markWarn=sq.reason;
+    }else{
+      state.marks.push({type:"king",crop:sq.crop,cells:sq.cells});
     }
   }
   renderMarkPanel();
+  if(mode==="king"){
+    const cell=document.getElementById("markGrid").querySelector(`[data-mark-cell="${k}"]`);
+    if(cell) updateKingHover(cell);
+  }
+}
+function markCellClass(p,mk,kp){
+  const kingBrush=state.markMode==="king";
+  return "cell field form-"+p.form+" mark-cell "
+    +(mk?"mark-"+mk+" has-mark":(kp?"king-picking has-mark":""))
+    +(p.justMatured?" fresh-cell":(kingBrush&&(p.form==="abundant"||p.form==="mutant")?" mother-pickable":" not-mature"))
+    +(p.sync==="off"?" off-sync":(p.form==="mature"?" mature-cell":""));
 }
 function renderMarkGrid(layout,plan){
   const fieldKeys=new Set();layout.zones.forEach(z=>z.cells.forEach(c=>fieldKeys.add(c)));
@@ -2349,18 +2892,19 @@ function renderMarkGrid(layout,plan){
       html+=`<div class="cell scare-cell scarecrow" data-tip-key="${tipKey}"><span class="sc-num">${sci+1}</span>${SCARE_SVG}</div>`;continue;
     }
     if(!fieldKeys.has(k)){html+=`<div class="cell road"></div>`;continue;}
-    const p=plan.get(k);
-    const mk=markMap.get(k);
-    const kp=!mk&&state.kingPick.includes(k);
-    const cls=mk?"mark-"+mk+" has-mark":(kp?"king-picking has-mark":"");
+    const p=plan.get(k), mk=markMap.get(k), kp=!mk&&state.kingPick.includes(k);
     const tag=mk==="abundant"?"丰":mk==="mutant"?"奇":mk==="king"?"王":(kp?"王"+(state.kingPick.indexOf(k)+1):"");
     const formText={seedling:"苗",mature:"熟",regen:"再",abundant:"丰",mutant:"奇",king:"王",fallow:"待"}[p.form]||"苗";
     const dayBadge=(p.day&&p.day>0&&dayModeOf(p.form)!=="none")?`<span class="day-badge">D${p.day}</span>`:"";
-    const offCls=p.sync==="off"?" off-sync":(p.form==="mature"?" mature-cell":"");
-    const markLabel=mk?({abundant:"🟨 标丰硕",mutant:"🟪 标奇异",king:"🟥 果王 4 格"}[mk]):(kp?"🟥 果王待选 "+tag:"未标记（点此按笔刷标记）");
+    const markLabel=mk?({abundant:"🟨 标丰硕",mutant:"🟪 标奇异",king:"🟥 果王 4 格"}[mk])
+      :(kp?"🟥 果王待选 "+tag:(p.justMatured?"✅ 本轮新熟（可标丰/奇，也可参与 2×2 果王）"
+        :((p.form==="abundant"||p.form==="mutant")?"⭐ 稳定母株（非新熟，可参与 2×2 果王）":"非本轮新熟，不可标")));
     const tipKey="m:c:"+k;
     gridTips.set(tipKey,tipCellHtml(p,x,y,markLabel));
-    html+=`<div class="cell field form-${p.form} mark-cell ${cls}${offCls}" data-mark-cell="${k}" data-mark-tag="${tag}" data-tip-key="${tipKey}"><span class="crop-tag">${CROPS[p.crop].tag}</span>${cropImg(p.crop,mk||p.form,"cell-img")}<span class="form">${formText}</span>${dayBadge}</div>`;
+    const inner = p.form==="fallow"
+      ? `<span class="form">待播</span>`
+      : `<span class="crop-tag">${CROPS[p.crop].tag}</span>${cropImg(p.crop,mk||p.form,"cell-img")}<span class="form">${formText}</span>${dayBadge}`;
+    html+=`<div class="cell field form-${p.form} mark-cell ${markCellClass(p,mk,kp)}" data-mark-cell="${k}" data-mark-tag="${tag}" data-tip-key="${tipKey}">${inner}</div>`;
   }
   grid.innerHTML=html;
 }
@@ -2369,25 +2913,33 @@ function syncMarkGrid(plan){
   if(grid.dataset.layout!==state.layoutId || !grid.querySelector("[data-mark-cell]")) return false;
   const markMap=new Map();state.marks.forEach(m=>(m.cells||[]).forEach(k=>markMap.set(k,m.type)));
   grid.querySelectorAll("[data-mark-cell]").forEach(el=>{
-    const k=el.dataset.markCell,mk=markMap.get(k),kp=!mk&&state.kingPick.includes(k);
-    const p=plan.get(k);
-    el.className="cell field form-"+p.form+" mark-cell "+(mk?"mark-"+mk+" has-mark":(kp?"king-picking has-mark":""))
-      +(p.sync==="off"?" off-sync":(p.form==="mature"?" mature-cell":""));
+    const k=el.dataset.markCell,mk=markMap.get(k),kp=!mk&&state.kingPick.includes(k),p=plan.get(k);
+    el.className=markCellClass(p,mk,kp);
     el.dataset.markTag=mk==="abundant"?"丰":mk==="mutant"?"奇":mk==="king"?"王":(kp?"王"+(state.kingPick.indexOf(k)+1):"");
     const img=el.querySelector("img.crop-img");
     if(img) img.src=cropImgSrc(p.crop,mk||p.form);
     const [x,y]=parse(k);
-    const markLabel=mk?({abundant:"🟨 标丰硕",mutant:"🟪 标奇异",king:"🟥 果王 4 格"}[mk]):(kp?"🟥 果王待选 "+el.dataset.markTag:"未标记（点此按笔刷标记）");
+    const markLabel=mk?({abundant:"🟨 标丰硕",mutant:"🟪 标奇异",king:"🟥 果王 4 格"}[mk])
+      :(kp?"🟥 果王待选 "+el.dataset.markTag:(p.justMatured?"✅ 本轮新熟（可标记）":"非本轮新熟，不可标记"));
     gridTips.set("m:c:"+k,tipCellHtml(p,x,y,markLabel));
   });
   return true;
 }
 function renderMarkPanel(){
-  const layout=layoutById(state.layoutId),plan=currentPlan();
-  document.getElementById("nextDaySub").textContent="第 "+state.day+" 天 → 第 "+(state.day+1)+" 天";
-  document.getElementById("nextDayNo").textContent=state.day+1;
+  const stage=document.getElementById("markStage");
+  const layout=layoutById(state.layoutId),plan=markPlan();
+  const fresh=freshMatureCounts(plan), freshTotal=sumObj(fresh);
+  const active=state.pane==="board" && Array.isArray(state.markPlan) && freshTotal>0;
+  if(stage) stage.style.display=active?"block":"none";
+  if(!active) return;
+  document.getElementById("markDayNum").textContent=state.day;
+  document.getElementById("nextDaySub").textContent="新成熟 "+freshTotal+" 株";
+  const bar=document.getElementById("markFreshBar");
+  bar.innerHTML=`🟥 本轮新熟 <b>${freshTotal}</b> 株`+
+    (freshTotal?`：${ALL_CROPS.filter(c=>fresh[c]).map(c=>cropImg(c,"normal","inline-img")+CROPS[c].name+" ×"+fresh[c]).join("、")}`:"")+
+    `　·　时机：rank 在成熟瞬间判定，<b>推进后立刻标</b>；丰/奇只标红框新熟格，果王按 2×2（同品种 1 丰 + 1 奇母株 + 本轮新熟成熟株）标。`;
   document.getElementById("nextDayHint").innerHTML=
-    `<b>操作流程：</b>先选笔刷点田格（或在右侧按作物快捷标记）→ 标出今天实际结出的<b>丰硕 / 奇异</b>与<b>4 格果王</b> → 点「确认标记」按<b>标记格所在批次</b>扣减、天数 +1 并<b>重算第 ${state.day+1} 天新布局</b>。<br><b>自动结算：</b>每条独立批次按自身周期日推进——1 天熟 Day2 幼苗→成熟株，2 天熟 Day3/5/7 成熟采摘后直接回下一波幼苗（免种子），Day7 采后枯萎、1 天熟收完田空；<b>瘦小 / 果王 / 枯萎不记库存</b>，只在明细留痕。不同步批次互不覆盖。`;
+    `<b>推进到下一天 = ① 计算成熟状态 → ② 变异标记 → ③ 结算重算布局。</b>本页格位按<b>成熟当时的实际摆放</b>显示（未提前重算打乱 2×2）：红框新熟格可标<b>丰硕 / 奇异</b>；<b>果王</b>选笔刷悬停任意格显示 2×2 整块，须四格同品种且同时含 <b>≥1 丰硕母株 + ≥1 奇异母株（稳定在位、非新熟）+ ≥1 本轮新熟成熟株</b>，单击标记、再点取消 → 点「完成变异标记」<b>收起来库存扣减并重算布局</b>。<br><b>收起来怎么记：</b>标丰硕 / 奇异的格转为稳定母株，果王 1 株收起来即消耗（只累计焕彩保底）；其余新熟成熟株整批<b>结果采摘收起来、库存扣减</b>后，2 天熟 D3 / D5 原株免种子<b>原地转「已采再生」下一轮幼苗</b>（D4 / D6 生长，错峰不进果王判定），D7 第 3 茬枯萎或 1 天熟 D2 田空则<b>不再生、不计入库存</b>。`;
   const fc=document.getElementById("quickCrop");
   const opts=ALL_CROPS.map(c=>`<option value="${c}" ${c===state.mainCrop?"selected":""}>${CROPS[c].name}</option>`).join("");
   if(fc.innerHTML!==opts) fc.innerHTML=opts;
@@ -2398,34 +2950,45 @@ function renderMarkPanel(){
   document.getElementById("markSummary").textContent=`丰 ${ab} · 奇 ${mu} · 果王 ${kg}`;
   document.getElementById("markList").innerHTML=state.marks.length
     ? state.marks.map((m,i)=>{
-        const label=m.type==="abundant"?"丰硕":m.type==="mutant"?"奇异":"果王（4 格）";
+        const label=m.type==="abundant"?"丰硕":m.type==="mutant"?"奇异":"果王（4 格判定）";
         const cls=m.type==="abundant"?"gold":m.type==="mutant"?"purple":"ok";
         return `<div class="mark-entry"><span class="wb-badge ${cls}">${label}</span>${cropImg(m.crop,m.type,"inline-img")}<b>${CROPS[m.crop].name}</b><span class="wb-sub">${(m.cells||[]).join(" ")}</span><button type="button" class="m-del" data-mark-del="${i}">×</button></div>`;
       }).join("")
-    : `<div class="wb-sub">暂无标记。选笔刷点田格，或用上方快捷标记。</div>`;
-  document.getElementById("kingPickStatus").textContent=state.markWarn || (state.kingPick.length?`已选 ${state.kingPick.length}/4 · ${state.kingPick.map(k=>CROPS[plan.get(k).crop].name).join(" / ")}`:"未选择");
-  document.getElementById("kingPickBox").innerHTML=state.kingPick.map(k=>`<span class="diff-pill gold">${k} ${CROPS[plan.get(k).crop].name}</span>`).join("") || `<span class="wb-sub">选「标果王」笔刷后连点 4 个同品种田格</span>`;
-  renderCommitPreview(computeDayEffects());
+    : `<div class="wb-sub">暂无标记。${freshTotal?"选笔刷点红框新熟格，或用上方快捷标记。":"本轮没有新熟格，可直接应用。"}</div>`;
+  if(state.markWarn){
+    document.getElementById("kingPickStatus").textContent=state.markWarn;
+    document.getElementById("kingPickBox").innerHTML=`<span class="wb-sub">${state.markWarn}</span>`;
+  }else renderKingPickInfo(plan);
+  renderCommitPreview(computeMarkEffects());
   document.getElementById("dayLogTable").innerHTML=state.dayLog.length
-    ? `<thead><tr><th>推进</th><th>丰硕</th><th>奇异</th><th>果王</th><th>扣苗</th><th>时间</th></tr></thead><tbody>`+
-      state.dayLog.map(r=>`<tr><td>第 ${r.from} → ${r.to} 天</td><td>+${r.ab}</td><td>+${r.mu}</td><td>+${r.kings}</td><td>−${r.seed||0}</td><td>${r.time}</td></tr>`).join("")+`</tbody>`
+    ? `<thead><tr><th>推进</th><th>新熟</th><th>丰硕</th><th>奇异</th><th>果王</th><th>时间</th></tr></thead><tbody>`+
+      state.dayLog.map(r=>`<tr><td>第 ${r.from} → ${r.to} 天</td><td>${r.mature||0}</td><td>+${r.ab}</td><td>+${r.mu}</td><td>+${r.kings}</td><td>${r.time}</td></tr>`).join("")+`</tbody>`
     : `<tbody><tr><td class="wb-sub">暂无推进记录</td></tr></tbody>`;
   renderDayDetail();
   document.querySelectorAll("[data-markmode]").forEach(b=>b.classList.toggle("active",b.dataset.markmode===state.markMode));
 }
-function commitNextDay(){
-  const eff=computeDayEffects();
-  const details=applyDayEffects(eff);
+function commitMarks(){
+  state.planFrozen=false;state.planDirty=false;cachedPlan=null;
+  const eff=computeMarkEffects();
+  state.batches=eff.sim;
+  state.nextBatchId=eff.nextId;
+  state.maturedBatchIds=[];state.markPlan=null;
   const crystal=!!document.getElementById("chkKingCrystal").checked;
   if(eff.totals.kg){
-    if(crystal){state.commonnum=0;details.push({kind:"king",crop:state.mainCrop,text:"焕彩命中：连续普通果王 commonnum 清零"});}
+    if(crystal){state.commonnum=0;eff.details.push({kind:"king",crop:state.mainCrop,text:"焕彩命中：连续普通果王 commonnum 清零"});}
     else state.commonnum=Math.min(4,state.commonnum+eff.totals.kg);
   }
-  const from=state.day;state.day++;
   const n=new Date(),time=[n.getHours(),n.getMinutes(),n.getSeconds()].map(x=>String(x).padStart(2,"0")).join(":");
-  state.dayLog.unshift({from,to:state.day,ab:eff.totals.ab,mu:eff.totals.mu,kings:eff.totals.kg,seed:eff.totals.markSeed+eff.totals.deduct,details,time});
+  if(state.dayLog[0]){
+    const last=state.dayLog[0];
+    last.details=eff.details.concat(last.details||[]);
+    last.ab+=eff.totals.ab;last.mu+=eff.totals.mu;last.kings+=eff.totals.kg;
+    last.seed=(last.seed||0)+eff.totals.harvested+eff.totals.markCost;
+  }else{
+    state.dayLog.unshift({from:state.day,to:state.day,ab:eff.totals.ab,mu:eff.totals.mu,kings:eff.totals.kg,seed:eff.totals.harvested+eff.totals.markCost,details:eff.details,time});
+  }
   state.lastCalc=time;
-  state.lastChange=`第 ${from} → ${state.day} 天：丰硕 +${eff.totals.ab}、奇异 +${eff.totals.mu}、果王 +${eff.totals.kg}（不计库存）；1 天熟成熟 ${eff.totals.deduct} 株、独立批次推进 ${eff.transitions.length} 项、枯萎 ${eff.totals.withered} 株（不计库存）、焕彩保底 ${state.commonnum}/4；已按新批次库存重算第 ${state.day} 天新布局`;
+  state.lastChange=`第 ${state.day} 天标记已应用：丰硕母株 +${eff.totals.ab}、奇异母株 +${eff.totals.mu}（稳定在位）、果王 +${eff.totals.kg}（收起来即消耗，焕彩保底 ${state.commonnum}/4）；其余新熟结果采摘收起来库存扣减 −${eff.totals.harvested} → D3/D5 原地转「已采再生」下一轮幼苗 +${eff.totals.regrow}，D7 枯萎 / 1 天熟 D2 田空不再生 −${eff.totals.withered+eff.totals.finished}（不计入库存），已立即重算摆田图。`;
   state.marks=[];state.kingPick=[];state.markMode="none";state.markWarn="";
   document.getElementById("chkKingCrystal").checked=false;
   render();
@@ -2435,10 +2998,11 @@ function commitNextDay(){
 function render(){
   const layout=layoutById(state.layoutId);
   const verify=verifyLayout(layout);
-  const plan=buildPlan(layout,state.goalId,currentStock(),state.mainCrop,state.focusForm,state.unitMode);
+  const plan=currentPlan();
   renderOptions();
   refreshCalc(layout,plan,verify);
   renderStockMatrix();
+  renderShopSeedGrid();
   renderMarkPanel();
   renderScore();
   renderMutant();
@@ -2455,12 +3019,12 @@ function render(){
 /* ---------- 清单导出 ---------- */
 function makeList(){
   const layout=layoutById(state.layoutId);
-  const plan=buildPlan(layout,state.goalId,currentStock(),state.mainCrop,state.focusForm,state.unitMode);
+  const plan=currentPlan();
   const sup=calcSupport(plan);
   const lines=["【星布谷地 · "+layout.name+" / "+goalById(state.goalId).name+" · 第 "+state.day+" 天】",
     "变异株库存："+stockDetail(currentStock())+" | 优先增产 "+CROPS[state.mainCrop].name+"（"+FORM_LABEL[state.focusForm]+"）",
     "几何判定："+plan.judgeTotal+" 格通过 2×2 ALL_OR_NOTHING | 果王单格率 "+plan.kingRate+"%（期望 "+plan.expKing+" 格次）| 焕彩保底 commonnum "+state.commonnum+"/4（下次 "+MUTANT_CHECK[Math.min(4,state.commonnum)].p+"%）",
-    "可立即落地 "+sup.ready+"/90 · 缺 "+sup.short+" 格；批次盘点："+(batchRows().map(b=>CROPS[b.crop].name+" "+invStateInfo(b.st).label+"×"+b.n+"（"+(dayModeOf(b.st)==="none"?"不分期":cycleLabel(b.crop,b.day))+"）").join("；")||"库存为空")+" | 果王阵仅用 Day1 同步苗，错峰批次不参与判定", ""];
+    "可立即落地 "+sup.ready+"/90 · 缺 "+sup.short+" 格；批次盘点："+(batchRows().map(b=>CROPS[b.crop].name+" "+invStateInfo(b.st).label+"×"+b.n+"（"+(dayModeOf(b.st)==="none"?"不分期":cycleLabel(b.crop,b.day))+"）").join("；")||"库存为空")+" | 果王阵仅用第 1 轮同步苗（D1 / 2天熟D2），错峰批次不参与判定", ""];
   layout.zones.forEach((z,zi)=>{
     lines.push("■ "+z.name+"（守耕稻草人 "+(zi+1)+"，"+z.cells.size+"/30 格，摆放于 ("+z.scare.x+","+z.scare.y+")）");
     const groups={};
@@ -2480,6 +3044,52 @@ function makeList(){
 
 /* ---------- 事件 ---------- */
 document.addEventListener("click",e=>{
+  /* 云端同步弹窗 */
+  if(e.target.closest("#btnCloud")){
+    openCloudModal(cloudHasCred()?(cloud.confirmed?"manage":"confirm"):"cred");return;
+  }
+  if(e.target.closest("#btnCloudClose")){closeCloudModal();return;}
+  if(e.target.closest("#btnCloudYes")){cloudStartSync();return;}
+  if(e.target.closest("#btnCloudLocalOnly")||e.target.closest("#btnCloudLocalOnly2")){cloud.confirmed=false;closeCloudModal();updateCloudBadge();return;}
+  if(e.target.closest("#btnCloudDone")){closeCloudModal();return;}
+  if(e.target.closest("#btnCloudEditCred")){openCloudModal("cred");return;}
+  if(e.target.closest("#btnCloudCancelCred")){openCloudModal("confirm");return;}
+  if(e.target.closest("#btnCloudSaveCred")){
+    const base=document.getElementById("cloudBase").value.trim().replace(/\/+$/,"");
+    const user=document.getElementById("cloudUser").value.trim();
+    const token=document.getElementById("cloudToken").value.trim();
+    if(!/^https?:\/\//.test(base)){cloudMsg("服务地址需以 http:// 或 https:// 开头",true);return;}
+    if(!/^[A-Za-z0-9_.-]{1,64}$/.test(user)){cloudMsg("用户名仅允许字母、数字、下划线、点、短横线（1–64 位）",true);return;}
+    if(!token){cloudMsg("请填写授权 token",true);return;}
+    if(base!==cloud.cfg.base||user!==cloud.cfg.user){cloud.cfg.ts=0;cloud.cfg.lastSync="";cloud.dirty=true;}
+    Object.assign(cloud.cfg,{base,user,token});saveCloudCfg();updateCloudBadge();
+    cloudStartSync();return;
+  }
+  if(e.target.closest("#btnCloudTest")){
+    const base=document.getElementById("cloudBase").value.trim().replace(/\/+$/,"");
+    const user=document.getElementById("cloudUser").value.trim();
+    const token=document.getElementById("cloudToken").value.trim();
+    if(!base||!user||!token){cloudMsg("请先填齐服务地址、用户名与 token",true);return;}
+    Object.assign(cloud.cfg,{base,user,token});
+    (async()=>{
+      try{const h=await cloudFetch("/health"),d=await cloudFetch("/api/data?ts=0");cloudMsg(`✅ 连接成功：服务 v${h.version||"1.0"} · 用户 ${user} · 云端 ts=${d.ts}（${d.status}）`);}
+      catch(err){cloudMsg("连接测试失败："+err.message,true);}
+    })();return;
+  }
+  if(e.target.closest("#btnCloudSyncNow")){cloudPush();return;}
+  if(e.target.closest("#btnCloudPull")){cloudPull();return;}
+  if(e.target.closest("#btnCloudToggleAuto")){
+    cloud.cfg.enabled=!cloud.cfg.enabled;saveCloudCfg();renderCloudPanel();return;
+  }
+  if(e.target.closest("#btnCloudForget")){
+    if(!confirm("确定清除本机保存的用户名与 token 吗？云端数据不会被删除，下次可重新填凭据连接。")) return;
+    try{localStorage.removeItem(CLOUD_KEY);}catch{}
+    Object.assign(cloud.cfg,{base:CLOUD_DEFAULT_BASE,user:"",token:"",ts:0,enabled:true,lastSync:"",lastStatus:""});
+    cloud.confirmed=false;cloud.dirty=false;openCloudModal("cred");return;
+  }
+  if(e.target.closest("#btnCloudRefreshHist")){loadCloudHistory();return;}
+  const rb=e.target.closest("[data-cloud-rollback]");
+  if(rb){cloudRollback(rb.dataset.cloudRollback);return;}
   /* 工作台导航与「下一天」流程 */
   if(e.target.closest("#btnApplyFertPlan")){state.fertilizer=true;render();return;}
   const nav=e.target.closest(".nav-item[data-pane]");
@@ -2489,13 +3099,14 @@ document.addEventListener("click",e=>{
     document.getElementById("navToggle").textContent=document.body.classList.contains("nav-collapsed")?"⇥":"⇤";
     return;
   }
-  if(e.target.closest("#btnNextDayTop")){setPane("nextday");return;}
+  if(e.target.closest("#btnNextDayTop")){commitDayAdvance();return;}
   if(e.target.closest("#btnRecalcTop")){
+    state.planFrozen=false;state.planDirty=false;cachedPlan=null;
     const n=new Date();state.lastCalc=[n.getHours(),n.getMinutes(),n.getSeconds()].map(v=>String(v).padStart(2,"0")).join(":");
     render();return;
   }
   const mb=e.target.closest("[data-markmode]");
-  if(mb){state.markMode=mb.dataset.markmode;state.markWarn="";renderMarkPanel();return;}
+  if(mb){clearKingHover();state.markMode=mb.dataset.markmode;state.markWarn="";renderMarkPanel();return;}
   const mc=e.target.closest("[data-mark-cell]");
   if(mc){clickMarkCell(mc.dataset.markCell);return;}
   const md=e.target.closest("[data-mark-del]");
@@ -2511,15 +3122,18 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#btnClearMarks")){
     state.marks=[];state.kingPick=[];state.markWarn="";renderMarkPanel();return;
   }
-  if(e.target.closest("#btnCommitDay")){commitNextDay();return;}
+  if(e.target.closest("#btnCommitDay")){commitMarks();return;}
   if(e.target.closest("#btnExportJson")){exportJson();return;}
   if(e.target.closest("#btnImportJson")){document.getElementById("importFile").click();return;}
   if(e.target.closest("#btnClearStock")){
+    /* 重录库存用：只清库存与摆田，天数 / 日志 / 焕彩保底保留；需点「重算布局」才开始 */
     state.batches=[];state.adjLog=[];state.marks=[];state.kingPick=[];
-    render();document.getElementById("recalcMsg").textContent="已清零库存";return;
+    state.maturedBatchIds=[];state.markPlan=null;state.planFrozen=true;state.planDirty=false;cachedPlan=null;
+    render();return;
   }
   if(e.target.closest("#btnDemoStock")){
     state.batches=DEMO_BATCHES();state.nextBatchId=11;state.adjLog=[];state.marks=[];state.kingPick=[];
+    state.maturedBatchIds=[];state.markPlan=null;state.planFrozen=false;state.planDirty=false;cachedPlan=null;
     render();document.getElementById("recalcMsg").textContent="已恢复示例批次库存";return;
   }
   if(e.target.closest("#btnBatchAdd")){
@@ -2528,9 +3142,24 @@ document.addEventListener("click",e=>{
     const day=dayModeOf(st)==="none"?0:Number(document.getElementById("addDay").value);
     const cnt=Math.max(1,Math.min(999,parseInt(document.getElementById("addCount").value,10)||1));
     const before=batchGet(crop,st,day), after=batchAdd(crop,st,day,cnt);
+    state.planDirty=true;
     renderStockMatrix();refreshCalc();saveState();
     document.getElementById("batchAddMsg").textContent=`✅ ${CROPS[crop].name} · ${invStateInfo(st).label}${day?" · Day"+day:""} ${before} → ${after}`;
-    document.getElementById("recalcMsg").textContent="已新增 / 合并批次";return;
+    return;
+  }
+  if(e.target.closest("#btnSeedAll")||e.target.closest("#btnSeedNone")){
+    const all=!!e.target.closest("#btnSeedAll");
+    state.shopSelected=all?ALL_CROPS.slice():[];
+    renderShopSeedGrid();saveState();return;
+  }
+  if(e.target.closest("#btnShopSeeds")){
+    const list=(state.shopSelected||[]).filter(c=>CROPS[c]);
+    if(!list.length){document.getElementById("shopSeedMsg").textContent="请先勾选至少一种作物";return;}
+    list.forEach(c=>batchAdd(c,"seed",0,20));
+    state.planDirty=true;
+    renderStockMatrix();refreshCalc();saveState();
+    document.getElementById("shopSeedMsg").textContent=`✅ 已为 ${list.length} 种作物各 +20 种子（共 +${list.length*20} 粒），点「重算布局」开始摆田`;
+    return;
   }
   const bstep=e.target.closest("[data-bstep]");
   if(bstep){
@@ -2541,8 +3170,9 @@ document.addEventListener("click",e=>{
   const bdel=e.target.closest("[data-bdel]");
   if(bdel){
     state.batches=state.batches.filter(x=>x.id!==Number(bdel.dataset.bdel));
+    state.planDirty=true;
     renderStockMatrix();refreshCalc();saveState();
-    document.getElementById("recalcMsg").textContent="已删除该批次";return;
+    return;
   }
   if(e.target.closest("#btnRules")){
     const box=document.getElementById("rulesBox");
@@ -2562,9 +3192,10 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#btnCommonInc")){state.commonnum=Math.min(4,state.commonnum+1);render();return;}
   if(e.target.closest("#btnCommonReset")){state.commonnum=0;render();return;}
   if(e.target.closest("#btnRecalc")){
+    state.planFrozen=false;state.planDirty=false;cachedPlan=null;
     const n=new Date();
     state.lastCalc=[n.getHours(),n.getMinutes(),n.getSeconds()].map(v=>String(v).padStart(2,"0")).join(":");
-    refreshCalc();
+    render();
     const b=document.getElementById("btnRecalc");
     b.textContent="✓ 已重算"; setTimeout(()=>b.textContent="↻ 重新计算摆放方案",1200);
     return;
@@ -2583,12 +3214,13 @@ document.addEventListener("input",e=>{
   if(!t.dataset) return;
   if(t.dataset.bqty!==undefined){
     const n=parseInt(t.value,10);
-    applyBatchQty(t.dataset.bqty,isNaN(n)?0:n);
+    applyBatchQty(t.dataset.bqty,isNaN(n)?0:n,n>0?false:true);
     return;
   }
 });
 document.addEventListener("change",e=>{
   const t=e.target;
+  if(t.dataset && t.dataset.bqty!==undefined){renderStockMatrix();return;}
   if(t.dataset && t.dataset.bfield!==undefined){
     const [field,id]=t.dataset.bfield.split(":");
     applyBatchField(id,field,t.value);
@@ -2597,6 +3229,11 @@ document.addEventListener("change",e=>{
   if(t.id==="addCrop"||t.id==="addState"){renderAddForm();return;}
   if(t.id==="importFile"){const f=t.files&&t.files[0];if(f) importJsonFile(f);t.value="";return;}
   if(t.id==="optOnlyUsed"){state.onlyUsed=t.checked;renderStockMatrix();saveState();return;}
+  if(t.dataset && t.dataset.shopCrop!==undefined){
+    const c=t.dataset.shopCrop, arr=new Set(state.shopSelected||[]);
+    if(t.checked) arr.add(c); else arr.delete(c);
+    state.shopSelected=[...arr];saveState();return;
+  }
   if(t.id==="focusCrop"){state.mainCrop=t.value;render();return;}
   if(t.id==="optFertilizer"){state.fertilizer=t.checked;render();return;}
   if(t.id==="chkKingCrystal"){renderMarkPanel();return;}
@@ -2638,7 +3275,7 @@ const STORE_KEY = "xingbugudi_crop_planner_v1";
 const SCHEMA_VERSION = 3;
 const PERSIST_KEYS = ["layoutId","goalId","mainCrop","focusForm","unitMode","fertilizer","commonnum",
   "batches","nextBatchId","inv","cycleDay","entries","vstock","kingStock","adjLog",
-  "onlyUsed","lastCalc","pane","day","marks","markMode","kingPick","dayLog","markWarn",
+  "onlyUsed","lastCalc","pane","day","marks","markMode","kingPick","dayLog","markWarn","maturedBatchIds","planFrozen","shopSelected",
   "score","targetCrop","targetVar","kingSeries","scoreMsg","showTint","showWater","showCoords","focusZone","verifyOpen"];
 function snapshotState(){
   const o={schemaVersion:SCHEMA_VERSION,savedAt:new Date().toISOString()};
@@ -2648,6 +3285,7 @@ function snapshotState(){
 function saveState(){
   try{localStorage.setItem(STORE_KEY,JSON.stringify(snapshotState()));}
   catch(err){console.warn("本机自动保存失败",err);}
+  if(!cloud.suppress) markCloudDirty();
 }
 function restoreState(obj){
   if(!obj||typeof obj!=="object") throw new Error("JSON 内容无效");
@@ -2666,6 +3304,9 @@ function restoreState(obj){
   if(!Array.isArray(state.marks)) state.marks=[];
   if(!Array.isArray(state.kingPick)) state.kingPick=[];
   if(!Array.isArray(state.dayLog)) state.dayLog=[];
+  if(!Array.isArray(state.shopSelected)) state.shopSelected=[];
+  if(data.planFrozen===undefined) state.planFrozen=false; /* 旧存档导入后按原样直接重算 */
+  state.planDirty=false;cachedPlan=null;
   if(!document.querySelector(`.nav-item[data-pane="${state.pane}"]`)) state.pane="board";
   if(!document.getElementById("chkKingCrystal")) state.markWarn="";
   /* 旧存档默认曾是固定 3×2，升级为智能适配以免 2 丰 1 奇浪费 1 丰 */
@@ -2705,11 +3346,230 @@ function importJsonFile(f){
   rd.readAsText(f,"utf-8");
 }
 
+/* ---------- JsonSync 云端同步：浏览器凭据 + 启动确认 + 自动同步 + 近 5 次回退 ---------- */
+const CLOUD_KEY = "xingbugudi_cloud_v1";
+const CLOUD_DEFAULT_BASE = "https://sync.ycitus.top";
+const cloud = {
+  cfg:{base:CLOUD_DEFAULT_BASE,user:"",token:"",ts:0,enabled:true,lastSync:"",lastStatus:""},
+  dirty:false, busy:false, timer:null, confirmed:false, suppress:false, mode:"confirm"
+};
+function loadCloudCfg(){
+  try{
+    const o=JSON.parse(localStorage.getItem(CLOUD_KEY)||"null");
+    if(o&&typeof o==="object") Object.assign(cloud.cfg,o);
+  }catch{}
+  cloud.cfg.base=(cloud.cfg.base||CLOUD_DEFAULT_BASE).replace(/\/+$/,"");
+  cloud.cfg.ts=Math.max(0,Number(cloud.cfg.ts)||0);
+  cloud.cfg.enabled=cloud.cfg.enabled!==false;
+}
+function saveCloudCfg(){try{localStorage.setItem(CLOUD_KEY,JSON.stringify(cloud.cfg));}catch{}}
+function cloudHasCred(){return !!(cloud.cfg.base&&cloud.cfg.user&&cloud.cfg.token);}
+function cloudHeaders(){return {"X-Username":cloud.cfg.user,"Authorization":"Bearer "+cloud.cfg.token,"Content-Type":"application/json"};}
+async function cloudFetch(path,opts={}){
+  const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),9000);
+  try{
+    const resp=await fetch(cloud.cfg.base+path,{...opts,headers:{...cloudHeaders(),...(opts.headers||{})},signal:ctrl.signal,cache:"no-store"});
+    const text=await resp.text();
+    let body;try{body=text?JSON.parse(text):{};}catch{body={error:"bad_response",message:text.slice(0,140)};}
+    if(!resp.ok) throw new Error(body.message||body.error||("HTTP "+resp.status));
+    return body;
+  }finally{clearTimeout(t);}
+}
+function updateCloudBadge(){
+  const d=document.getElementById("cloudDot");if(!d) return;
+  d.className="cloud-dot"+(cloud.cfg.lastStatus==="error"?" err":(cloud.dirty?" dirty":(cloud.confirmed&&cloud.cfg.enabled?" on":"")));
+  d.title=cloud.cfg.lastStatus==="error"?"上次同步失败":(cloud.dirty?"有未同步改动":(cloud.confirmed&&cloud.cfg.enabled?"云端自动同步已开启":"云端同步未开启"));
+}
+function cloudMsg(text,bad){
+  const el=document.getElementById("cloudMsg");if(!el) return;
+  el.style.display="block";el.className=bad?"wb-note":"wb-note ok";
+  if(bad){el.style.background="#fef2f2";el.style.borderColor="#fecaca";el.style.color="#991b1b";}
+  else{el.style.background="";el.style.borderColor="";el.style.color="";}
+  el.textContent=text;
+}
+function markCloudDirty(){
+  cloud.dirty=true;updateCloudBadge();
+  if(!cloud.confirmed||!cloud.cfg.enabled||!cloudHasCred()) return;
+  clearTimeout(cloud.timer);
+  cloud.timer=setTimeout(()=>{if(cloud.cfg.enabled&&cloud.confirmed) cloudPush();},900);
+}
+/* 云端数据落到本机状态：只取白名单字段， restoreState 自动兼容旧版 inv/entries/vstock 等 */
+function applyCloudData(obj){
+  if(!obj||typeof obj!=="object"||!Object.keys(obj).length) return false;
+  const prevSuppress=cloud.suppress;
+  cloud.suppress=true;
+  try{
+    restoreState(obj.snapshot||obj.state||obj);
+    saveState();render();
+    return true;
+  }finally{cloud.suppress=prevSuppress;}
+}
+/* RFC 6902 子集回放（add / replace / remove），与服务端 USER_GUIDE.md 一致 */
+function applyJsonPatch(doc,patch){
+  for(const item of patch||[]){
+    const path=item.path||"",tokens=path?path.split("/").slice(1).map(t=>t.replace(/~1/g,"/").replace(/~0/g,"~")):[];
+    let node=doc;
+    for(let i=0;i<tokens.length-1;i++){
+      if(node==null) break;
+      node=Array.isArray(node)?node[Number(tokens[i])]:node[tokens[i]];
+    }
+    if(node==null) continue;
+    const key=tokens[tokens.length-1];
+    if(item.op==="add"||item.op==="replace"){
+      if(Array.isArray(node)){
+        const idx=key==="-"?node.length:Number(key);
+        if(item.op==="replace") node[idx]=item.value; else node.splice(idx,0,item.value);
+      }else node[key]=item.value;
+    }else if(item.op==="remove"){
+      if(Array.isArray(node)) node.splice(Number(key),1); else delete node[key];
+    }
+  }
+  return doc;
+}
+function cloudMaskText(){
+  const t=cloud.cfg.token||"";
+  return t?(t.length<=8?"*".repeat(t.length):t.slice(0,3)+"****"+t.slice(-3)):"（未填写）";
+}
+function renderCloudPanel(){
+  const show=(id,on)=>{const el=document.getElementById(id);if(el) el.hidden=!on;};
+  const has=cloudHasCred();
+  show("cloudConfirmBox",cloud.mode==="confirm");
+  show("cloudCredBox",cloud.mode==="cred");
+  show("cloudStatusBox",cloud.mode==="manage"&&has);
+  show("cloudHistoryBox",cloud.mode==="manage"&&has);
+  const cancel=document.getElementById("btnCloudCancelCred");if(cancel) cancel.hidden=!(cloud.mode==="cred"&&has);
+  if(cloud.mode==="confirm"){
+    document.getElementById("cloudIntro").innerHTML=
+      `每次打开网页都会先请你确认是否启用云端同步；确认后，<b>本机有改动会自动提交到云端</b>，云端较新时自动拉取并按规则兼容旧数据。`;
+    document.getElementById("cloudConfirmInfo").innerHTML=
+      `<div class="row"><span class="k">服务地址</span><span>${cloud.cfg.base}</span></div>`+
+      `<div class="row"><span class="k">用户名</span><span><b>${cloud.cfg.user||"未配置"}</b>　token ${cloudMaskText()}</span></div>`+
+      `<div class="row"><span class="k">云端版本</span><span>ts ${cloud.cfg.ts||0}${cloud.cfg.lastSync?" · 上次同步 "+cloud.cfg.lastSync:" · 尚未同步"}</span></div>`+
+      `<div class="row"><span class="k">本机状态</span><span>${cloud.dirty?"<b style='color:#b45309'>有未同步改动</b>":"与上次同步一致"} · 自动同步${cloud.cfg.enabled?"开启":"暂停"}</span></div>`;
+  }else if(cloud.mode==="cred"){
+    document.getElementById("cloudIntro").innerHTML=
+      `填写服务地址、用户名与授权 token（会保存在本机浏览器，仅用于直连 <code>/api/*</code>）；也可直接选「仅本地使用」跳过云端。`;
+    document.getElementById("cloudBase").value=cloud.cfg.base;
+    document.getElementById("cloudUser").value=cloud.cfg.user;
+    document.getElementById("cloudToken").value=cloud.cfg.token;
+  }else if(cloud.mode==="manage"){
+    document.getElementById("cloudIntro").innerHTML=
+      `协议：<code>GET|PUT /api/data</code> · <code>/api/history</code> · <code>/api/rollback</code>；本地改动自动增 ts 提交，落后时拉取增量／完整数据。`;
+    document.getElementById("cloudStatus").innerHTML=
+      `<span><span class="cloud-dot ${cloud.cfg.lastStatus==="error"?"err":(cloud.dirty?"dirty":(cloud.cfg.enabled?"on":""))}"></span><b>${cloud.busy?"同步中…":(cloud.cfg.lastStatus==="error"?"上次同步失败":(cloud.dirty?"有未同步改动":(cloud.cfg.enabled?"自动同步已开启":"自动同步已暂停")))}</b></span>`+
+      `<span>用户 <b>${cloud.cfg.user}</b></span><span>云端 ts <b>${cloud.cfg.ts}</b></span>`+
+      `<span>上次同步 <b>${cloud.cfg.lastSync||"未同步"}</b></span>`;
+    const tb=document.getElementById("btnCloudToggleAuto");
+    tb.textContent=cloud.cfg.enabled?"⏸ 暂停自动同步":"▶ 开启自动同步";
+    loadCloudHistory();
+  }
+  updateCloudBadge();
+}
+function openCloudModal(mode){
+  cloud.mode=mode;
+  document.getElementById("cloudMask").hidden=false;
+  const msg=document.getElementById("cloudMsg");if(msg) msg.style.display="none";
+  renderCloudPanel();
+}
+function closeCloudModal(){document.getElementById("cloudMask").hidden=true;}
+async function cloudPush(){
+  if(!cloudHasCred()){cloudMsg("请先填写服务地址、用户名与 token",true);return null;}
+  if(cloud.busy) return null;
+  cloud.busy=true;updateCloudBadge();
+  try{
+    const ts=Math.max(cloud.cfg.ts,Date.now())+1;
+    const r=await cloudFetch("/api/data",{method:"PUT",body:JSON.stringify({ts,data:snapshotState()})});
+    if(r.status==="saved"||r.status==="up_to_date"){
+      cloud.cfg.ts=r.ts;cloud.dirty=false;cloud.cfg.lastSync=new Date().toLocaleString();cloud.cfg.lastStatus="saved";
+      saveCloudCfg();renderCloudPanel();
+      cloudMsg(r.status==="saved"?`✅ 已自动同步到云端：版本 ts ${r.ts}（${r.ops} 处变更）`:"✅ 云端与本机一致，无需变更");
+      return r;
+    }
+    if(r.status==="behind") return cloudPull(true);
+    throw new Error("未预期的同步状态 "+r.status);
+  }catch(err){
+    cloud.cfg.lastStatus="error";saveCloudCfg();updateCloudBadge();cloudMsg("云端同步失败："+err.message,true);return null;
+  }finally{cloud.busy=false;updateCloudBadge();if(cloud.mode==="manage") renderCloudPanel();}
+}
+async function cloudPull(fromConflict){
+  if(!cloudHasCred()){cloudMsg("请先填写服务地址、用户名与 token",true);return null;}
+  if(cloud.busy) return null;
+  cloud.busy=true;updateCloudBadge();
+  let deferPush=false,r=null;
+  try{
+    r=await cloudFetch(`/api/data?ts=${cloud.cfg.ts}&full=1`);
+    if(r.status==="behind"){
+      let applied=false;
+      if(r.data&&Object.keys(r.data).length){
+        if(cloud.dirty&&!fromConflict){
+          if(confirm("云端有更新（ts "+r.ts+"），但本机也有未同步改动。\n\n【确定】以云端为准覆盖本机\n【取消】以本机为准覆盖云端")) applied=applyCloudData(r.data);
+          else deferPush=true;
+        }else applied=applyCloudData(r.data);
+      }else if(r.changes&&r.changes.length){
+        applied=applyCloudData(applyJsonPatch(snapshotState(),r.patch||[]));
+      }
+      if(applied){
+        cloud.cfg.ts=r.ts;cloud.dirty=false;cloud.cfg.lastSync=new Date().toLocaleString();cloud.cfg.lastStatus="pulled";saveCloudCfg();
+        cloudMsg(`✅ 已按规则同步云端版本 ts ${r.ts}${fromConflict?"（服务端较新，以服务端为准）":""}`);
+      }else if(!deferPush) cloudMsg("云端返回空数据，未覆盖本机",true);
+    }else{
+      cloud.cfg.ts=r.ts;cloud.dirty=false;saveCloudCfg();
+      cloudMsg("云端已是最新，无需拉取");
+    }
+  }catch(err){
+    cloud.cfg.lastStatus="error";saveCloudCfg();updateCloudBadge();cloudMsg("拉取失败："+err.message,true);return null;
+  }finally{cloud.busy=false;updateCloudBadge();if(cloud.mode==="manage") renderCloudPanel();}
+  return deferPush?cloudPush():r;
+}
+/* 用户确认开启：先读后写，避免盲目覆盖云端已有历史 */
+async function cloudStartSync(){
+  if(!cloudHasCred()){openCloudModal("cred");return;}
+  cloud.confirmed=true;cloud.cfg.enabled=true;saveCloudCfg();
+  cloud.mode="manage";renderCloudPanel();
+  const r=await cloudPull(false);
+  if(!r) return;
+  if(r.status==="up_to_date"&&(cloud.dirty||!cloud.cfg.lastSync)) await cloudPush();
+}
+async function loadCloudHistory(){
+  const el=document.getElementById("cloudHistoryList");if(!el||!cloudHasCred()) return;
+  try{
+    const r=await cloudFetch("/api/history?limit=5");
+    const list=(r.history||[]).slice(-5).reverse();
+    el.innerHTML=list.length?list.map((h,i)=>{
+      const time=(h.created_at||"").replace("T"," ").replace("Z"," UTC");
+      const cur=h.ts===r.ts?" · 当前版本":"";
+      return `<div class="hrow"><span class="hts">${i===0?"最新":(list.length-i)+" 版前"} · ${h.ts}</span>`+
+        `<span class="hmeta">${time} · ${h.ops||0} 处变更${cur}</span>`+
+        `<button type="button" class="wb-btn sm danger" data-cloud-rollback="${h.ts}">↩ 回退到此版本</button></div>`;
+    }).join(""):`<div class="wb-sub">服务端暂无提交历史；本机有改动后会自动创建第一个版本。</div>`;
+  }catch(err){el.innerHTML=`<div class="wb-sub" style="color:#b91c1c">版本历史加载失败：${err.message}</div>`;}
+}
+async function cloudRollback(toTs){
+  if(!confirm(`确定将云端与本机回退到版本 ts=${toTs} 吗？\n\n服务端会生成一条新提交，旧历史全部保留；本机摆田与库存会同步恢复为该版本数据。`)) return;
+  try{
+    const r=await cloudFetch("/api/rollback",{method:"POST",body:JSON.stringify({to_ts:Number(toTs)})});
+    if(r.status==="rolled_back"){
+      if(r.data&&Object.keys(r.data).length) applyCloudData(r.data);
+      cloud.cfg.ts=r.ts;cloud.dirty=false;cloud.cfg.lastSync=new Date().toLocaleString();cloud.cfg.lastStatus="rolled_back";saveCloudCfg();
+      renderCloudPanel();await loadCloudHistory();
+      cloudMsg(`✅ 已回退到 ts=${r.to_ts}，生成新版本 ts=${r.ts}；本机数据已同步恢复`);
+    }
+  }catch(err){cloudMsg("回退失败："+err.message,true);}
+}
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&!document.getElementById("cloudMask").hidden) closeCloudModal();
+});
+function initCloud(){
+  loadCloudCfg();
+  cloud.confirmed=false;
+  openCloudModal(cloudHasCred()?"confirm":"cred");
+}
 /* 启动自检 */
 loadState();
 normalizeInventory();
 LAYOUTS.forEach(l=>{const v=verifyLayout(l);if(!v.ok){console.error("布局校验失败",l.name,v);}});
 render();
+initCloud();
 })();
 </script>
 </body>
