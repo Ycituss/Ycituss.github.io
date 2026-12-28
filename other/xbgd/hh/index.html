@@ -950,6 +950,13 @@ body:not(.workbench) #longModeHint{display:inline}
       </label>
     </div>
     <div class="note" id="cloudStatus" style="margin-top:10px"></div>
+    <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
+      <div class="row" style="margin-bottom:6px">
+        <b style="font-size:13px">服务端版本回退（近 5 次）</b>
+        <button class="btn sm" id="cloudHistoryBtn">查看近 5 次版本</button>
+      </div>
+      <div id="cloudHistoryList" class="sub">点「查看」列出可回退版本；回退会生成一条新提交，旧历史全部保留。</div>
+    </div>
     <div class="modal-actions" style="margin-top:12px">
       <button class="btn sm" id="cloudLocalOnly">本次仅本地</button>
       <button class="btn sm" id="cloudClear">清除凭据</button>
@@ -2966,6 +2973,36 @@ function scheduleCloudSync(){
   clearTimeout(cloudTimer);
   cloudTimer=setTimeout(()=>{ cloudSync().catch(()=>{}); },1500);
 }
+async function cloudLoadHistory(){
+  if(!cloud.username||!cloud.token) throw new Error('请先配置用户名与授权 token');
+  const out=await cloudRequest('/api/history?limit=50','GET');
+  const all=Array.isArray(out.history)?out.history:[];
+  const list=all.slice(-6,-1).reverse();   // 最近 5 个可回退版本（不含当前版本），新→旧
+  const box=document.getElementById('cloudHistoryList');
+  if(!list.length){
+    box.innerHTML='<div class="sub">暂无可回退的历史版本（服务端至少需要 2 次提交）。</div>';
+    return list;
+  }
+  box.innerHTML=list.map((h,i)=>
+    `<div class="stat-line"><span><b>${i===0?'上一步':'前 '+(i+1)+' 步'}</b> · ${h.created_at||''} · ${h.ops??0} 处变更 · ts=${h.ts}</span>`+
+    `<button class="btn sm" data-rollback="${h.ts}">回退到此版本</button></div>`).join('');
+  box.querySelectorAll('[data-rollback]').forEach(b=>b.addEventListener('click',()=>cloudRollback(Number(b.dataset.rollback))));
+  return list;
+}
+async function cloudRollback(toTs){
+  if(!confirm(`确认回退服务端到 ts=${toTs}？\n将生成一条新提交（旧历史保留），并把回退后的数据同步到本页。`)) return;
+  try{
+    const out=await cloudRequest('/api/rollback','POST',{to_ts:toTs});
+    if(out.status!=='rolled_back'||!out.data) throw new Error('回退响应异常：'+JSON.stringify(out));
+    cloudApplyDoc(out.data);
+    cloud.ts=out.ts; cloud.cache=out.data; cloud.dirty=false; cloud.lastSyncAt=new Date().toISOString();
+    cloudSave();
+    cloudStatus(`已回退到 ts=${toTs}，生成新提交 ts=${out.ts} · 本地已同步`,false);
+    await cloudLoadHistory();
+  }catch(e){
+    cloudStatus('回退失败：'+e.message,true);
+  }
+}
 function openCloudModal(){
   document.getElementById('cloudServer').value=cloud.server||'https://sync.ycitus.top';
   document.getElementById('cloudUser').value=cloud.username||'';
@@ -2980,6 +3017,9 @@ function openCloudModal(){
 function closeCloudModal(){ document.getElementById('cloudMask').style.display='none'; }
 function initCloud(){
   document.getElementById('cloudBtn').addEventListener('click',openCloudModal);
+  document.getElementById('cloudHistoryBtn').addEventListener('click',()=>{
+    cloudLoadHistory().catch(e=>cloudStatus('读取历史失败：'+e.message,true));
+  });
   document.getElementById('cloudLocalOnly').addEventListener('click',()=>{
     cloud.enabled=false; cloudConfirmed=false; cloudSave(); closeCloudModal(); cloudStatus('本次仅使用本地数据，未开启自动同步');
   });
