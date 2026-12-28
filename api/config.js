@@ -36,6 +36,7 @@ window.SITE_CONFIG = {
         { name: "Minecraft 版本更新", url: "https://www.ycitus.cn/other/mcversion.html", desc: "Snapshot / Release 更新日志" },
         { name: "站点首页", url: "https://www.ycitus.cn/", desc: "个人站首页" },
         { name: "文件下载", url: "https://www.ycitus.cn/file/myapp.html", desc: "文件与应用下载" },
+        { name: "云端数据同步 · 使用说明", url: "https://www.ycitus.cn/other/sync/", desc: "自用微型云端数据同步使用说明" },
       ],
     },
     {

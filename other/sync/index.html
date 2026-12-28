@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JsonSync 客户端使用手册 · 自用微型云端数据同步</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1f2937; --ink2:#4b5563; --ink3:#9ca3af;
+  --line:#e5e7eb; --accent:#2563eb; --accent-soft:#eff6ff; --code-bg:#f8fafc;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.75;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 64px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink2)}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.top a{color:var(--accent);text-decoration:none;font-size:13px;border:1px solid var(--line);
+  background:var(--card);padding:6px 12px;border-radius:8px}
+.top a:hover{border-color:var(--accent);background:var(--accent-soft)}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}
+.toc{position:sticky;top:24px;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.toc-title{font-size:12px;font-weight:600;color:var(--ink3);letter-spacing:.06em;margin-bottom:6px}
+.toc a{color:var(--ink2);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:6px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toc a:hover{background:var(--accent-soft);color:var(--accent)}
+.toc a.toc-3{padding-left:20px;font-size:12px;color:var(--ink3)}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:34px 40px;
+  box-shadow:0 1px 3px rgba(0,0,0,.03)}
+h1{font-size:25px;line-height:1.35;margin:0 0 14px;padding-bottom:14px;border-bottom:2px solid var(--line)}
+h2{font-size:19px;margin:34px 0 14px;padding-left:12px;border-left:3px solid var(--accent)}
+h3{font-size:15px;margin:22px 0 10px;color:var(--ink)}
+p{margin:10px 0}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  font-size:.88em;background:var(--code-bg);border:1px solid var(--line);
+  padding:1px 5px;border-radius:4px;color:#b91c1c}
+strong{font-weight:650}
+ul{margin:10px 0;padding-left:22px}
+li{margin:6px 0}
+li>p{margin:4px 0}
+.code-wrap{margin:14px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;
+  background:#f1f5f9;border-bottom:1px solid var(--line);font-size:11px;
+  color:var(--ink3);text-transform:uppercase;letter-spacing:.05em}
+.copy-btn{border:0;background:transparent;color:var(--ink2);font-size:11px;cursor:pointer;
+  padding:2px 6px;border-radius:4px}
+.copy-btn:hover{background:#e2e8f0;color:var(--accent)}
+pre{margin:0;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.6}
+pre code{background:transparent;border:0;padding:0;color:var(--ink);font-size:inherit}
+.table-wrap{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:#f8fafc;font-weight:600;white-space:nowrap}
+tbody tr:nth-child(even){background:#fcfcfd}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.toc{position:static}.doc{padding:24px 20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><span class="dot"></span>自用微型云端数据同步 · 使用说明</div>
+    <a href="/api/index.html">← 返回导航</a>
+  </div>
+  <div class="layout">
+    <nav class="toc"><div class="toc-title">目录</div><a class="toc-2" href="#sec-1">1. 开始前需要什么</a>
+<a class="toc-2" href="#sec-2">2. 通用约定</a>
+<a class="toc-2" href="#sec-3">3. 接口一览</a>
+<a class="toc-2" href="#sec-4">4. 核心同步：<code>GET|PUT /api/data</code></a>
+<a class="toc-3" href="#sec-5">4.1 参数</a>
+<a class="toc-3" href="#sec-6">4.2 三种结果</a>
+<a class="toc-3" href="#sec-7">4.3 提交示例（写入）</a>
+<a class="toc-3" href="#sec-8">4.4 拉取示例</a>
+<a class="toc-3" href="#sec-9">4.5 补丁格式与回放</a>
+<a class="toc-2" href="#sec-10">5. 历史、单提交与回滚</a>
+<a class="toc-2" href="#sec-11">6. 健康检查</a>
+<a class="toc-2" href="#sec-12">7. 配套 Python 客户端</a>
+<a class="toc-2" href="#sec-13">8. 错误码</a>
+<a class="toc-2" href="#sec-14">9. 推荐同步流程</a></nav>
+    <article class="doc">
+<h1>JsonSync 客户端使用手册（非管理员版）</h1>
+<p>面向使用数据同步接口的客户端/业务程序。管理员的 token 生成、用户授权与数据后台请另行参考管理端说明，本文档不涉及 <code>/admin</code>。</p>
+<hr>
+<h2 id="sec-1">1. 开始前需要什么</h2>
+<p>向管理员获取一组凭据：</p>
+<div class="table-wrap"><table><thead><tr><th>项</th><th>示例</th><th>说明</th></tr></thead><tbody><tr><td>服务地址 <code>BASE</code></td><td><code>https://sync.ycitus.top</code></td><td>不要用 <code>/admin</code>，客户端只用 <code>/api/*</code></td></tr><tr><td>用户名 <code>X-Username</code></td><td><code>alice</code></td><td>仅允许字母、数字、下划线、点、短横线，1–64 位</td></tr><tr><td>授权 token</td><td><code>xxxxxxxx</code></td><td>与用户名强绑定，<strong>只发一次</strong>，请存进密码库或本地配置</td></tr></tbody></table></div>
+<p>每个用户的数据完全隔离，A 的 token 读写不了 B 的数据；服务端只保存 token 的 sha256。</p>
+<hr>
+<h2 id="sec-2">2. 通用约定</h2>
+<ul>
+<li><strong>鉴权头</strong>（每个 <code>/api/*</code> 请求都要带）：
+<div class="code-wrap"><div class="code-head"><span>text</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制</button></div><pre><code>X-Username: alice
+Authorization: Bearer &lt;TOKEN&gt;</code></pre></div>
+<p class="li-cont">也支持 <code>X-Token: &lt;TOKEN&gt;</code> 替代 <code>Authorization</code>。</p>
+</li>
+<li><strong>时间戳 <code>ts</code></strong>：毫秒整数，存在服务端的 <code>state.json</code> 里。首次接入为 <code>ts=0</code>、<code>data={}</code>；每次成功写入会生成新 ts，规则为 <code>max(当前毫秒时间, 服务端当前ts+1, 客户端ts+1)</code>，保证严格单调递增。客户端应把服务端返回的最新 <code>ts</code> 持久化到本地（如 <code>local.json</code>），下次带上它同步。
+</li>
+<li><strong>数据 <code>data</code></strong>：必须是 JSON 对象 <code>{...}</code>，不能是数组或标量；单次请求体上限 8 MB。
+</li>
+<li><strong>响应头</strong>：<code>Cache-Control: no-store</code>，JSON 编码 UTF-8。
+</li>
+<li><strong>鉴权失败</strong>：统一 <code>401 {"error":"unauthorized","message":"用户名或授权 token 无效"}</code>。
+</li>
+</ul>
+<hr>
+<h2 id="sec-3">3. 接口一览</h2>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>用途</th></tr></thead><tbody><tr><td>GET</td><td><code>/health</code></td><td>健康检查（无需鉴权）</td></tr><tr><td>GET / PUT</td><td><code>/api/data</code></td><td><strong>核心同步</strong>：本地较新则提交增量，本地较旧则拉取增量</td></tr><tr><td>GET</td><td><code>/api/history?limit=50</code></td><td>查看本用户的版本历史</td></tr><tr><td>GET</td><td><code>/api/commit/&lt;ts&gt;</code></td><td>查看某次提交的完整补丁</td></tr><tr><td>POST</td><td><code>/api/rollback</code></td><td>回滚到指定版本（生成一条新提交）</td></tr></tbody></table></div>
+<hr>
+<h2 id="sec-4">4. 核心同步：<code>GET|PUT /api/data</code></h2>
+<h3 id="sec-5">4.1 参数</h3>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>ts</code></td><td>整数</td><td>否（默认 0）</td><td>客户端本地当前时间戳</td></tr><tr><td><code>data</code></td><td>JSON 对象</td><td>提交时必填</td><td>客户端本地的完整 JSON 数据</td></tr><tr><td><code>full</code></td><td><code>1</code> / <code>true</code> / <code>yes</code></td><td>否</td><td>仅在拉取（<code>behind</code>）时附带服务端完整 <code>data</code></td></tr></tbody></table></div>
+<p>参数可放 JSON body，也可放 URL query（query 中的 <code>data</code> 需是 JSON 字符串，且需 URL 编码）；同名时 body 优先。</p>
+<h3 id="sec-6">4.2 三种结果</h3>
+<p>服务端拿客户端 <code>ts</code> 与自己的 <code>ts</code> 比较：</p>
+<div class="table-wrap"><table><thead><tr><th>情况</th><th>服务端动作</th><th>返回值</th></tr></thead><tbody><tr><td>客户端 <code>ts</code> <strong>新于</strong>服务端，带 <code>data</code></td><td>计算 diff、记录一条增量 commit、更新 <code>state.json</code></td><td><code>200 {"status":"saved","ts":新时间戳,"previous_ts":...,"client_ts":...,"ops":补丁条数,"updated_at":"UTC"}</code></td></tr><tr><td>客户端 <code>ts</code> <strong>新于</strong>服务端，没带 <code>data</code></td><td>拒绝</td><td><code>400 {"error":"missing_data","server_ts":...}</code></td></tr><tr><td><code>ts</code> <strong>相等</strong>，带 <code>data</code> 且内容与服务端不同</td><td>记增量</td><td><code>200 {"status":"saved", ...}</code></td></tr><tr><td><code>ts</code> <strong>相等</strong>，无 <code>data</code> 或数据一致</td><td>无变更</td><td><code>200 {"status":"up_to_date","ts":...}</code></td></tr><tr><td>客户端 <code>ts</code> <strong>旧于</strong>服务端</td><td>返回该区间的增量</td><td><code>200 {"status":"behind","from_ts":...,"ts":最新,"changes":[...],"patch":[...],"updated_at":...}</code>；<code>full=1</code> 时额外有 <code>data</code></td></tr></tbody></table></div>
+<p><code>changes</code> 按时间升序，每项形如：</p>
+<div class="code-wrap"><div class="code-head"><span>json</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制</button></div><pre><code>{"ts": 1766900000123, "parent": 1766900000000, "created_at": "2026-12-28T03:00:00Z",
+ "patch": [{"op": "replace", "path": "/n", "value": 2}]}</code></pre></div>
+<p><code>patch</code> 字段是把所有 <code>changes[].patch</code> 按顺序合并后的补丁数组。</p>
+<h3 id="sec-7">4.3 提交示例（写入）</h3>
+<p>推荐 <strong>PUT + JSON body</strong>，避免 GET body 被反向代理丢弃：</p>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制</button></div><pre><code>curl -X PUT -H 'X-Username: alice' -H 'Authorization: Bearer &lt;TOKEN&gt;' \
+  -H 'Content-Type: application/json' \
+  -d '{"ts":1000,"data":{"name":"阿随","n":1,"tags":["a"]}}' \
+  https://sync.ycitus.top/api/data</code></pre></div>
+<p>也可以用纯 GET + query（某些受限环境更方便）：</p>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制</button></div><pre><code>curl -G -H 'X-Username: alice' -H 'Authorization: Bearer &lt;TOKEN&gt;' \
+  --data-urlencode 'ts=1000' \
+  --data-urlencode 'data={"name":"阿随","n":1,"tags":["a"]}' \
+  https://sync.ycitus.top/api/data</code></pre></div>
+<p>本地有修改时，<code>ts</code> 取 <code>max(本地已存ts, 当前毫秒时间) + 1</code>，确保严格新于已知服务端时间戳；收到 <code>saved</code> 后把返回的 <code>ts</code> 存为新的本地时间戳。</p>
+<h3 id="sec-8">4.4 拉取示例</h3>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制</button></div><pre><code># 只拉增量补丁
+curl -H 'X-Username: alice' -H 'Authorization: Bearer &lt;TOKEN&gt;' \
+  'https://sync.ycitus.top/api/data?ts=1000'
+
+# 同时要一份完整数据（适合首次初始化或本地缓存丢失）
+curl -H 'X-Username: alice' -H 'Authorization: Bearer &lt;TOKEN&gt;' \
+  'https://sync.ycitus.top/api/data?ts=1000&amp;full=1'</code></pre></div>
+<h3 id="sec-9">4.5 补丁格式与回放</h3>
+<p>补丁为 RFC 6902 风格，只有三种操作：</p>
+<div class="code-wrap"><div class="code-head"><span>json</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制</button></div><pre><code>{"op": "add",     "path": "/tags/-", "value": "b"}
+{"op": "replace", "path": "/n",      "value": 2}
+{"op": "remove",  "path": "/old_key"}</code></pre></div>
+<p>规则：</p>
+<ul>
+<li>对象递归比较，数组按<strong>整体 <code>replace</code></strong> 处理（不会产生索引错位）。
+</li>
+<li>键名中的 <code>~</code> 转义为 <code>~0</code>、<code>/</code> 转义为 <code>~1</code>。
+</li>
+<li><code>changes</code> 已按时间升序，按序逐个应用即可；也可直接应用合并后的 <code>patch</code>。
+</li>
+</ul>
+<p>自包含 Python 回放函数（不依赖服务端代码）：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制</button></div><pre><code>import copy
+
+def apply_patch(doc, patch):
+    doc = copy.deepcopy(doc)
+    for item in patch:
+        path = item.get("path", "")
+        tokens = [t.replace("~1", "/").replace("~0", "~")
+                  for t in path.split("/")[1:]] if path else []
+        op = item.get("op")
+        cur = doc
+        for t in tokens[:-1]:
+            cur = cur[int(t)] if isinstance(cur, list) else cur[t]
+        key = tokens[-1] if tokens else None
+        if op in ("add", "replace"):
+            val = copy.deepcopy(item.get("value"))
+            if isinstance(cur, list):
+                idx = len(cur) if key == "-" else int(key)
+                if op == "replace":
+                    cur[idx] = val
+                else:
+                    cur.insert(idx, val)
+            else:
+                cur[key] = val
+        elif op == "remove":
+            if isinstance(cur, list):
+                del cur[int(key)]
+            elif isinstance(cur, dict):
+                cur.pop(key, None)
+        else:
+            raise ValueError("unsupported op: %s" % op)
+    return doc
+
+# 回放示例
+new_data = local_data
+for item in resp["changes"]:
+    new_data = apply_patch(new_data, item["patch"])
+local_ts = resp["ts"]
+# 若请求带了 full=1，也可以直接用 resp["data"] 覆盖本地</code></pre></div>
+<hr>
+<h2 id="sec-10">5. 历史、单提交与回滚</h2>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制</button></div><pre><code># 版本列表（limit 默认 50，最大 500，按时间升序，不含 patch）
+curl -H 'X-Username: alice' -H 'Authorization: Bearer &lt;TOKEN&gt;' \
+  'https://sync.ycitus.top/api/history?limit=20'
+# -&gt; {"status":"ok","ts":...,"history":[{"ts":...,"parent":...,"created_at":...,"ops":3}, ...]}
+
+# 查看某次提交的完整补丁
+curl -H 'X-Username: alice' -H 'Authorization: Bearer &lt;TOKEN&gt;' \
+  https://sync.ycitus.top/api/commit/1766900000123
+# -&gt; {"status":"ok","commit":{"ts":...,"parent":...,"created_at":...,"user":"alice","patch":[...]}}
+
+# 回滚：body {"to_ts": &lt;ts&gt;} 或 query ?to=&lt;ts&gt;；to=0 表示清空为 {}
+curl -X POST -H 'X-Username: alice' -H 'Authorization: Bearer &lt;TOKEN&gt;' \
+  -H 'Content-Type: application/json' -d '{"to_ts":1766900000123}' \
+  https://sync.ycitus.top/api/rollback
+# -&gt; {"status":"rolled_back","to_ts":...,"ts":新时间戳,"ops":...,"data":回滚后的完整数据}</code></pre></div>
+<p>回滚机制：沿主链重放 patch 重建目标版本，再写入一条<strong>新的提交</strong>，旧历史全部保留。其他客户端下次同步会正常收到这条回滚产生的增量。</p>
+<hr>
+<h2 id="sec-11">6. 健康检查</h2>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制</button></div><pre><code>curl https://sync.ycitus.top/health
+# -&gt; {"status":"ok","time":"2026-12-28T03:00:00Z","version":"1.0"}</code></pre></div>
+<hr>
+<h2 id="sec-12">7. 配套 Python 客户端</h2>
+<p>项目内的 <code>client.py</code> 已封装完整同步流程（本地缓存 <code>local.json</code>、自动递增 ts、回放增量）：</p>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制</button></div><pre><code>python3 client.py --url https://sync.ycitus.top --user alice --token &lt;TOKEN&gt; sync
+python3 client.py --url https://sync.ycitus.top --user alice --token &lt;TOKEN&gt; set n 2
+python3 client.py --url https://sync.ycitus.top --user alice --token &lt;TOKEN&gt; show
+python3 client.py --url https://sync.ycitus.top --user alice --token &lt;TOKEN&gt; history</code></pre></div>
+<p>集成到自己的代码：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制</button></div><pre><code>from client import JsonSyncClient
+
+c = JsonSyncClient("https://sync.ycitus.top", "alice", "&lt;TOKEN&gt;", "local.json")
+status, ts, data = c.sync()                 # 纯拉取
+status, ts, data = c.sync(local_data={...}) # 本地已修改，提交并同步</code></pre></div>
+<p><code>sync()</code> 返回 <code>(status, ts, data)</code>，<code>status</code> 为 <code>saved</code> / <code>behind</code> / <code>up_to_date</code>。</p>
+<hr>
+<h2 id="sec-13">8. 错误码</h2>
+<div class="table-wrap"><table><thead><tr><th>HTTP</th><th><code>error</code></th><th>原因与处理</th></tr></thead><tbody><tr><td>400</td><td><code>bad_json</code></td><td>请求体或 <code>data</code> 参数不是合法 JSON</td></tr><tr><td>400</td><td><code>bad_ts</code></td><td><code>ts</code> 不是整数</td></tr><tr><td>400</td><td><code>bad_data</code></td><td><code>data</code> 不是 JSON 对象</td></tr><tr><td>400</td><td><code>missing_data</code></td><td>客户端 ts 较新但没带 <code>data</code>，补上完整 <code>data</code> 重试</td></tr><tr><td>400</td><td><code>bad_request</code></td><td>回滚 <code>to_ts</code> 不是整数</td></tr><tr><td>401</td><td><code>unauthorized</code></td><td>用户名或 token 错误/已失效，联系管理员重置</td></tr><tr><td>404</td><td><code>not_found</code></td><td>接口路径不存在</td></tr><tr><td>404</td><td><code>commit_not_found</code></td><td>指定的 ts 不在版本主链上，先用 <code>/api/history</code> 查有效 ts</td></tr></tbody></table></div>
+<hr>
+<h2 id="sec-14">9. 推荐同步流程</h2>
+<div class="code-wrap"><div class="code-head"><span>text</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制</button></div><pre><code>1. 读本地缓存 (ts, data)；没有缓存则 ts=0, data={}
+2. 本地有改动？
+   是 → ts = max(ts, 当前毫秒时间)+1，PUT /api/data 带 {ts, data}
+        收到 saved → 存返回 ts，本地数据即为最新
+   否 → GET /api/data?ts=&lt;本地ts&gt;&amp;full=1
+        up_to_date → 无需操作
+        behind     → 用 changes 回放补丁（或取 data）并更新本地 ts=响应ts
+3. 每次成功同步后都持久化本地 ts</code></pre></div>
+<p>注意事项：</p>
+<ul>
+<li>提交的是<strong>完整 JSON 对象</strong>，服务端自动算 diff，不需要客户端自己生成 patch。
+</li>
+<li>数组整体替换，没有数组追加的语义。
+</li>
+<li>不要在多个进程间共享同一个 <code>local.json</code>；多端并发时以服务端最新 <code>ts</code> 为准，落后方拉取增量回放。
+</li>
+<li>明文 token 只在管理员发放时出现一次，丢失后需管理员重置，旧 token 会立即失效。
+</li>
+</ul>
+    </article>
+  </div>
+</div>
+<script>
+function copyCode(btn){
+  var code = btn.closest('.code-wrap').querySelector('pre code');
+  navigator.clipboard.writeText(code.textContent).then(function(){
+    btn.textContent = '已复制';
+    setTimeout(function(){ btn.textContent = '复制'; }, 1500);
+  });
+}
+</script>
+</body>
+</html>
