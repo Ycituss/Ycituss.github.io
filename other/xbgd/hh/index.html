@@ -965,6 +965,14 @@ body:not(.workbench) #longModeHint{display:inline}
   </div>
 </div>
 
+<div class="modal-mask" id="cloudProgressMask" style="display:none" role="dialog" aria-modal="true" aria-labelledby="cloudProgTitle">
+  <div class="modal">
+    <h3 id="cloudProgTitle"><span class="warn-ico" style="color:var(--accent)">☁</span> <span id="cloudProgTitleTxt">云端同步中…</span></h3>
+    <div class="prog-track"><div class="prog-bar" id="cloudProgBar"></div></div>
+    <div class="sub" id="cloudProgressText" style="margin-top:8px">正在处理，请勿重复点击…</div>
+  </div>
+</div>
+
 <script>
 'use strict';
 /* ---------- 基础数据（与仓库 flowerBook 同步） ---------- */
@@ -1460,6 +1468,31 @@ function removeCrossResult(ci,r,c,silent){
   if(!silent){ buildInvTable(); renderTodayEntries(); renderAdjustEntries(); renderAll(); }
   return true;
 }
+/* ---------- 统一北京时间（UTC+8）口径 ---------- */
+function bjShift(d){ return new Date((d instanceof Date?d.getTime():Number(d))+8*3600*1000); }
+function bjPad(n){ return String(n).padStart(2,'0'); }
+function bjNowISO(){
+  const b=bjShift(new Date());
+  return `${b.getUTCFullYear()}-${bjPad(b.getUTCMonth()+1)}-${bjPad(b.getUTCDate())}T${bjPad(b.getUTCHours())}:${bjPad(b.getUTCMinutes())}:${bjPad(b.getUTCSeconds())}+08:00`;
+}
+function bjToday(){
+  const b=bjShift(new Date());
+  return `${b.getUTCFullYear()}-${bjPad(b.getUTCMonth()+1)}-${bjPad(b.getUTCDate())}`;
+}
+function bjFileStamp(){
+  const b=bjShift(new Date());
+  return `${b.getUTCFullYear()}${bjPad(b.getUTCMonth()+1)}${bjPad(b.getUTCDate())}_${bjPad(b.getUTCHours())}${bjPad(b.getUTCMinutes())}`;
+}
+function bjFormat(s){
+  if(!s) return '';
+  const str=String(s);
+  // 兼容无时区后缀的旧版北京时间字符串，避免二次偏移
+  if(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(str)) return str;
+  const d=new Date(str);
+  if(isNaN(d.getTime())) return str;
+  const b=bjShift(d);
+  return `${b.getUTCFullYear()}-${bjPad(b.getUTCMonth()+1)}-${bjPad(b.getUTCDate())} ${bjPad(b.getUTCHours())}:${bjPad(b.getUTCMinutes())}:${bjPad(b.getUTCSeconds())}`;
+}
 function recordCrossResult(ci,r,c,sp,color,n,state){
   const key=crossKey(ci,r,c);
   removeCrossResult(ci,r,c,true);
@@ -1472,7 +1505,7 @@ function recordCrossResult(ci,r,c,sp,color,n,state){
   todayEntries.push({sp,c:color,n,state,prevInv,prevBuds,cellKey:key,cell:{ci,r,c},parents});
   crossResults[key]={ci,r,c,sp,color,n,state,parents,
     recipe:sug?{sp:sug.sp,a:sug.parents[0],b:sug.parents[1],result:sug.color}:null,
-    recordedAt:new Date().toISOString()};
+    recordedAt:bjNowISO()};
   buildInvTable(); renderTodayEntries(); renderAdjustEntries(); renderAll();
   return crossResults[key];
 }
@@ -1511,21 +1544,17 @@ function exportCrossCSV(){
   const esc=v=>{const s=String(v??'');return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
   const lines=[head.map(esc).join(',')].concat(rows.map(r=>[
     r.chunk,r.row,r.col,r.childSpecies,r.childColor,r.childDepth,r.count,r.state,r.recipe,
-    r.parents.join('；'),r.recordedAt
+    r.parents.join('；'),bjFormat(r.recordedAt)
   ].map(esc).join(',')));
   const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  const d=new Date(), pad=n=>String(n).padStart(2,'0');
-  a.download=`星布谷地杂交结果与父本_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.csv`;
+  a.download=`星布谷地杂交结果与父本_${bjFileStamp()}.csv`;
   a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 /* ---------- 生成上游花田实测记录 JSON ---------- */
 const UP_CAP={1:10,2:8,3:6};
-function upToday(){
-  const d=new Date(), p=n=>String(n).padStart(2,'0');
-  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
-}
+function upToday(){ return bjToday(); }
 function defaultUpSource(){
   return 'ext-ycitus';   // 固定账号代号，同一游戏账号沿用
 }
@@ -2621,7 +2650,16 @@ function minimalUpdate(){
   // 新挖 / 新杂交的花朵状态花材若需要闲置区花色作搭档，启用这些闲置花并单独提示「今日不采」
   const digAlerts=detectIdleNeedsFromNewDigs();
   const eff=effectiveInv(baselineUsed), avail={};
-  for(const [k,v] of Object.entries(eff)) avail[k]= v===Infinity?Infinity:Math.max(0,v-(baselineUsed[k]||0));
+  // effectiveInv 只含「田里已摆 + 闲置区启用」；当天新标记 / 新挖的花是收起来要重新摆的，
+  // 必须把这部分净新增库存释放出来，否则最少改动更新会用不到任何新花。
+  const addedKeys={};
+  for(const e of todayEntries) addedKeys[ckey(e.sp,e.c)]=(addedKeys[ckey(e.sp,e.c)]||0)+e.n;
+  for(const e of manualEntries){ const d=(e.applied??e.delta)||0; if(d>0) addedKeys[ckey(e.sp,e.c)]=(addedKeys[ckey(e.sp,e.c)]||0)+d; }
+  for(const [k,v] of Object.entries(inv)){
+    if(v===Infinity){ avail[k]=Infinity; continue; }
+    const used=baselineUsed[k]||0, effAvail=Math.max(0,(eff[k]||0)-used);
+    avail[k]=effAvail+Math.min(Math.max(0,v-used-effAvail), addedKeys[k]||0);
+  }
   const preUsedTotal=Object.values(preUsed).reduce((a,v)=>a+v,0);
   const pairLimit=Math.max(0,Math.floor(caps.reduce((a,v)=>a+v,0)/2)-preUsedTotal);
   // 最少改动以「保留基准 + 留足落点」为先，不主动用无限常驻花塞满空区块
@@ -2703,6 +2741,37 @@ function minimalUpdate(){
       if(freedPairs>=24) break;
     }
   }
+  // 当天新标记 / 新挖且仍有净库存的花：优先补摆到同花种可配对亲本的邻位（不堵正交落点、不超父本上限）
+  const placeAdded={};
+  for(const e of todayEntries){ const k=ckey(e.sp,e.c); placeAdded[k]=(placeAdded[k]||0)+e.n; }
+  for(const e of manualEntries){ const d=(e.applied??e.delta)||0; if(d>0){ const k=ckey(e.sp,e.c); placeAdded[k]=(placeAdded[k]||0)+d; } }
+  for(const [k,want] of Object.entries(placeAdded)){
+    const sp=cellSp(k), col=cellColor(k);
+    let left=Math.min(want, Math.max(0,(inv[k]||0)-(usedInGrids(work)[k]||0)));
+    while(left>0){
+      let best=null;
+      for(let ci=0;ci<N;ci++){
+        if(fl[ci]>=caps[ci]) continue;
+        const g=work[ci], mk=masks[ci], bs=budSetsOf([g])[0];
+        for(let r=0;r<16;r++) for(let c=0;c<16;c++){
+          if(!mk[r*16+c]||g[r][c]!=='.') continue;
+          let sc=0;
+          for(const [dr,dc] of DIRS8){
+            const rr=r+dr, cc=c+dc; if(rr<0||rr>=16||cc<0||cc>=16) continue;
+            const t=g[rr][cc]; if(t==='.'||cellSp(t)!==sp) continue;
+            if(hasRecipe(sp,cellColor(t),col)) sc+=10;
+          }
+          if(sc<=0) continue;   // 只补摆能立即参与杂交的新花，不塞落单花占落点
+          g[r][c]=k;
+          const ok=placementKeepsLanding(g,[[r,c]],bs,mk);
+          g[r][c]='.';
+          if(ok && (!best||sc>best.sc)) best={ci,r,c,sc};
+        }
+      }
+      if(!best) break;
+      work[best.ci][best.r][best.c]=k; fl[best.ci]++; left--;
+    }
+  }
   const speciesList=work.map(g=>[...new Set(g.flat().filter(t=>t!=='.').map(cellSp))]);
   const sim=buildCombinedSim(work,openBorder,budSets,masks,keepChildren);
   const ev=simulateCombined(sim,p,q,reps);
@@ -2766,7 +2835,7 @@ function snapshotState(){
   const val=id=>{const e=document.getElementById(id);return e?e.value:undefined;};
   const chk=id=>{const e=document.getElementById(id);return e?!!e.checked:undefined;};
   return {
-    version:SCHEMA_VERSION, savedAt:new Date().toISOString(),
+    version:SCHEMA_VERSION, savedAt:bjNowISO(),
     inv:encodeInv(inv), baseInv:baseInv?encodeInv(baseInv):null, invLocked:!!invLocked,
     todayEntries:deepCopy(todayEntries), crossResults:deepCopy(crossResults), todayEditorCollapsed:!!todayEditorCollapsed,
     manualEntries:deepCopy(manualEntries), degenEntries:deepCopy(degenEntries),
@@ -2855,7 +2924,22 @@ function restorePlanFromBaseline(grids){
 /* ---------- JsonSync 云端同步（浏览器端） ---------- */
 const CLOUD_KEY='petit_planet_flower_cloud_v1', CLOUD_CACHE_KEY='petit_planet_flower_cloud_cache_v1';
 let cloud={server:'https://sync.ycitus.top',username:'',token:'',ts:0,enabled:false,lastSyncAt:'',dirty:false,cache:null};
-let cloudBusy=false, cloudConfirmed=false, cloudTimer=null;
+let cloudBusy=false, cloudConfirmed=false, cloudTimer=null, cloudSyncBusy=false;
+function cloudProgress(title,pct,text){
+  document.getElementById('cloudProgTitleTxt').textContent=title||'云端同步中…';
+  const bar=document.getElementById('cloudProgBar');
+  bar.style.width=Math.max(0,Math.min(100,pct||0))+'%';
+  bar.classList.toggle('done',(pct||0)>=100);
+  if(text) document.getElementById('cloudProgressText').textContent=text;
+  document.getElementById('cloudProgressMask').style.display='flex';
+}
+function closeCloudProgress(){
+  document.getElementById('cloudProgTitleTxt').textContent='云端同步中…';
+  const bar=document.getElementById('cloudProgBar');
+  bar.style.width='0%'; bar.classList.remove('done');
+  document.getElementById('cloudProgressText').textContent='';
+  document.getElementById('cloudProgressMask').style.display='none';
+}
 function cloudLoad(){
   try{
     const s=JSON.parse(localStorage.getItem(CLOUD_KEY)||'{}');
@@ -2932,19 +3016,25 @@ function cloudStatus(msg,isErr){
   if(btn) btn.textContent=cloud.enabled?'☁ 已同步':'☁ 云端同步';
 }
 async function cloudSync(){
+  if(cloudSyncBusy) return 'busy';
   if(!cloud.username||!cloud.token) throw new Error('请先填写用户名与授权 token');
+  cloudSyncBusy=true;
   let status='up_to_date';
+  cloudProgress('云端同步中…',12,'正在连接云端并比较时间戳…');
   try{
     const probe=await cloudRequest('/api/data?ts='+cloud.ts+'&full=1','GET');
+    cloudProgress('云端同步中…',38,'已获取服务端状态，正在比对版本…');
     const remoteEmpty=probe.ts===0 && (!probe.data || !Object.keys(probe.data).length);
     const beforeDoc=cloudDoc();
     const localDirty=!!cloud.dirty || (!!cloud.cache && cloudStable(beforeDoc)!==cloudStable(cloud.cache));
     if(remoteEmpty){
+      cloudProgress('云端同步中…',65,'云端为空，正在上传本地数据…');
       const ts=Math.max(cloud.ts,Date.now())+1;
       const out=await cloudRequest('/api/data','PUT',{ts,data:beforeDoc});
       cloud.ts=out.ts; cloud.cache=beforeDoc; cloud.dirty=false; status='saved';
     } else if(probe.status==='behind'){
       // 以服务端最新 ts 为准，落后方拉取增量/全量回放
+      cloudProgress('正在拉取云端更新…',65,'服务端版本较新，正在回放 / 恢复本地数据…');
       const remoteDoc=probe.data || cloudApplyPatch(cloud.cache||{},probe.patch||[]);
       cloudApplyDoc(remoteDoc);
       cloud.ts=probe.ts; cloud.cache=remoteDoc; cloud.dirty=false; status='behind';
@@ -2952,55 +3042,72 @@ async function cloudSync(){
       cloud.ts=probe.ts;
       if(probe.data) cloud.cache=probe.data;
       if(localDirty){
+        cloudProgress('云端同步中…',65,'本地有更新，正在上传…');
         const doc=cloudDoc(), ts=Math.max(cloud.ts,Date.now())+1;
         const out=await cloudRequest('/api/data','PUT',{ts,data:doc});
         cloud.ts=out.ts; cloud.cache=doc; cloud.dirty=false; status='saved';
       }
     }
+    cloudProgress('云端同步中…',92,'正在保存同步时间戳…');
     cloudSave();
   }catch(e){
     const msg=e.name==='AbortError'?'请求超时':e.message;
     cloudStatus('同步失败：'+msg+(/fetch|Failed|CORS/i.test(e.message)?'（服务端未开启 CORS 时请重新部署支持 CORS 的 server.py）':''),true);
     throw e;
+  }finally{
+    cloudSyncBusy=false;
+    closeCloudProgress();
   }
-  cloud.enabled=true; cloudConfirmed=true; cloud.lastSyncAt=new Date().toISOString(); cloudSave();
+  cloud.enabled=true; cloudConfirmed=true; cloud.lastSyncAt=bjNowISO(); cloudSave();
   cloudStatus('同步成功：'+(status==='saved'?'已上传本地更新':status==='behind'?'已拉取云端更新':'已是最新')+' · ts='+cloud.ts);
   return status;
 }
 function scheduleCloudSync(){
-  if(!cloud.enabled||!cloudConfirmed||cloudBusy) return;
+  if(!cloud.enabled||!cloudConfirmed||cloudBusy||cloudSyncBusy) return;
   cloud.dirty=true;
   clearTimeout(cloudTimer);
   cloudTimer=setTimeout(()=>{ cloudSync().catch(()=>{}); },1500);
 }
-async function cloudLoadHistory(){
+async function cloudLoadHistory(inner){
+  if(!inner && cloudSyncBusy) return [];
   if(!cloud.username||!cloud.token) throw new Error('请先配置用户名与授权 token');
-  const out=await cloudRequest('/api/history?limit=50','GET');
-  const all=Array.isArray(out.history)?out.history:[];
-  const list=all.slice(-6,-1).reverse();   // 最近 5 个可回退版本（不含当前版本），新→旧
-  const box=document.getElementById('cloudHistoryList');
-  if(!list.length){
-    box.innerHTML='<div class="sub">暂无可回退的历史版本（服务端至少需要 2 次提交）。</div>';
+  if(!inner){ cloudSyncBusy=true; cloudProgress('读取版本历史…',40,'正在向服务端请求近 5 次版本…'); }
+  try{
+    const out=await cloudRequest('/api/history?limit=50','GET');
+    const all=Array.isArray(out.history)?out.history:[];
+    const list=all.slice(-6,-1).reverse();   // 最近 5 个可回退版本（不含当前版本），新→旧
+    const box=document.getElementById('cloudHistoryList');
+    if(!list.length){
+      box.innerHTML='<div class="sub">暂无可回退的历史版本（服务端至少需要 2 次提交）。</div>';
+      return list;
+    }
+    box.innerHTML=list.map((h,i)=>
+      `<div class="stat-line"><span><b>${i===0?'上一步':'前 '+(i+1)+' 步'}</b> · ${bjFormat(h.created_at)} · ${h.ops??0} 处变更 · ts=${h.ts}</span>`+
+      `<button class="btn sm" data-rollback="${h.ts}">回退到此版本</button></div>`).join('');
+    box.querySelectorAll('[data-rollback]').forEach(b=>b.addEventListener('click',()=>cloudRollback(Number(b.dataset.rollback))));
     return list;
-  }
-  box.innerHTML=list.map((h,i)=>
-    `<div class="stat-line"><span><b>${i===0?'上一步':'前 '+(i+1)+' 步'}</b> · ${h.created_at||''} · ${h.ops??0} 处变更 · ts=${h.ts}</span>`+
-    `<button class="btn sm" data-rollback="${h.ts}">回退到此版本</button></div>`).join('');
-  box.querySelectorAll('[data-rollback]').forEach(b=>b.addEventListener('click',()=>cloudRollback(Number(b.dataset.rollback))));
-  return list;
+  }finally{ if(!inner){ cloudSyncBusy=false; closeCloudProgress(); } }
 }
 async function cloudRollback(toTs){
+  if(cloudSyncBusy) return;
   if(!confirm(`确认回退服务端到 ts=${toTs}？\n将生成一条新提交（旧历史保留），并把回退后的数据同步到本页。`)) return;
+  cloudSyncBusy=true;
+  cloudProgress('服务端版本回退中…',30,'正在提交回退请求，请勿重复点击…');
   try{
     const out=await cloudRequest('/api/rollback','POST',{to_ts:toTs});
     if(out.status!=='rolled_back'||!out.data) throw new Error('回退响应异常：'+JSON.stringify(out));
+    cloudProgress('服务端版本回退中…',70,'正在恢复本地数据…');
     cloudApplyDoc(out.data);
-    cloud.ts=out.ts; cloud.cache=out.data; cloud.dirty=false; cloud.lastSyncAt=new Date().toISOString();
+    cloud.ts=out.ts; cloud.cache=out.data; cloud.dirty=false; cloud.lastSyncAt=bjNowISO();
     cloudSave();
+    cloudProgress('服务端版本回退中…',90,'正在刷新版本历史…');
+    await cloudLoadHistory(true);
     cloudStatus(`已回退到 ts=${toTs}，生成新提交 ts=${out.ts} · 本地已同步`,false);
-    await cloudLoadHistory();
   }catch(e){
     cloudStatus('回退失败：'+e.message,true);
+  }finally{
+    cloudSyncBusy=false;
+    closeCloudProgress();
   }
 }
 function openCloudModal(){
@@ -3010,7 +3117,7 @@ function openCloudModal(){
   const has=!!(cloud.username&&cloud.token);
   document.getElementById('cloudSaveSync').textContent=has?'立即同步':'保存并同步';
   cloudStatus(has
-    ? `已配置账号 ${cloud.username} · 上次同步 ${cloud.lastSyncAt||'尚未同步'} · 云端 ts=${cloud.ts}。点「立即同步」按时间戳规则同步；云端较新会自动拉取（首次接入以云端为准）。`
+    ? `已配置账号 ${cloud.username} · 上次同步 ${bjFormat(cloud.lastSyncAt)||'尚未同步'} · 云端 ts=${cloud.ts}（时间均为北京时间）。点「立即同步」按时间戳规则同步；云端较新会自动拉取（首次接入以云端为准）。`
     : '尚未配置凭据。向管理员获取服务地址、用户名与 token 后填入；凭据仅保存在本浏览器，不写入导出数据。');
   document.getElementById('cloudMask').style.display='flex';
 }
@@ -3042,7 +3149,14 @@ function initCloud(){
     openCloudModal();
   });
   document.getElementById('cloudMask').addEventListener('click',e=>{if(e.target===document.getElementById('cloudMask'))closeCloudModal();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('cloudMask').style.display!=='none')closeCloudModal();});
+  document.getElementById('cloudProgressMask').addEventListener('click',e=>{
+    if(e.target===document.getElementById('cloudProgressMask')&&!cloudSyncBusy)closeCloudProgress();
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape') return;
+    if(document.getElementById('cloudProgressMask').style.display!=='none'&&!cloudSyncBusy)closeCloudProgress();
+    else if(document.getElementById('cloudMask').style.display!=='none')closeCloudModal();
+  });
   openCloudModal();   // 每次打开网页优先弹窗确认
 }
 function saveBaseline(){
@@ -4096,7 +4210,7 @@ function addIslandLog(){
   if(!d||!k||!count) return false;
   const [sp,c]=k.split(':'), need=(COLOR_TIER[sp]&&COLOR_TIER[sp][c])||0;
   if(need>tier) return '该花色需要更高登岛档位，请先切换档位';
-  const e={z:d[0],island:d[1],alias:d[2],t:tier,sp,c,count,state,at:new Date().toISOString()};
+  const e={z:d[0],island:d[1],alias:d[2],t:tier,sp,c,count,state,at:bjNowISO()};
   applyIslandLog(e,1);
   islandLogs.push(e);
   buildInvTable(); renderTodayEntries(); renderAdjustEntries(); renderIslandLogs(); renderIslandPlan(); minimalUpdate();
@@ -4763,7 +4877,7 @@ document.getElementById('copyGrid').addEventListener('click',async()=>{
 });
 document.getElementById('exportJson').addEventListener('click',()=>{
   if(!currentPlan)return;
-  const out={format:'星布谷地花田完整数据',schemaVersion:SCHEMA_VERSION,exportedAt:new Date().toISOString(),
+  const out={format:'星布谷地花田完整数据',schemaVersion:SCHEMA_VERSION,exportedAt:bjNowISO(),
     ...snapshotState(),
     grids:baseline,
     meta:{loadPerFlower:LOAD_PER_FLOWER,loadCap:LOAD_CAP,maxFlowersPerChunk:MAX_FLOWERS,
@@ -4796,8 +4910,7 @@ document.getElementById('exportJson').addEventListener('click',()=>{
       grid:c.grid.map(r=>r.join(' '))}))};
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));
-  const d=new Date(), pad=n=>String(n).padStart(2,'0');
-  a.download=`星布谷地花田完整数据_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+  a.download=`星布谷地花田完整数据_${bjFileStamp()}.json`;
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 });
 document.getElementById('printPlan').addEventListener('click',()=>window.print());

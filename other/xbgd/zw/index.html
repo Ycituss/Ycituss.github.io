@@ -448,6 +448,17 @@ body.workbench .rule b{color:#b45309}
 /* 云端同步弹窗 */
 .cloud-mask{position:fixed;inset:0;z-index:10000;background:rgba(20,32,24,.48);display:flex;align-items:flex-start;justify-content:center;padding:5vh 16px 24px;overflow:auto}
 .cloud-mask[hidden]{display:none}
+.cloud-progress{position:fixed;inset:0;z-index:10001;background:rgba(15,23,42,.42);display:flex;align-items:center;justify-content:center;padding:20px}
+.cloud-progress[hidden]{display:none}
+.cloud-progress-card{width:min(360px,100%);background:#fff;border-radius:14px;box-shadow:0 18px 50px rgba(16,24,40,.3);padding:22px 24px;text-align:center}
+.cp-spin{width:30px;height:30px;margin:0 auto 12px;border:3px solid #dcfce7;border-top-color:#16a34a;border-radius:50%;animation:cp-rot .75s linear infinite}
+@keyframes cp-rot{to{transform:rotate(360deg)}}
+.cp-title{font-size:15px;font-weight:700;color:#14532d}
+.cp-sub{font-size:12px;color:#475467;margin-top:5px}
+.cp-bar{height:5px;border-radius:999px;background:#e2e8f0;overflow:hidden;margin-top:14px}
+.cp-bar i{display:block;width:40%;height:100%;background:#16a34a;border-radius:999px;animation:cp-slide 1.1s ease-in-out infinite}
+@keyframes cp-slide{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+.wb-btn:disabled{opacity:.55;cursor:not-allowed}
 .cloud-modal{width:min(680px,100%);background:#fff;border-radius:14px;box-shadow:0 18px 50px rgba(16,24,40,.28);overflow:hidden}
 .cloud-head{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;background:linear-gradient(120deg,#2F6849,#4D8C66);color:#fff}
 .cloud-head h2{font-size:15px}
@@ -854,6 +865,15 @@ body.workbench .rule b{color:#b45309}
   </div>
 </div>
 
+<div id="cloudProgress" class="cloud-progress" hidden>
+  <div class="cloud-progress-card" role="alert" aria-live="polite">
+    <div class="cp-spin"></div>
+    <div class="cp-title">☁️ 正在与云端同步…</div>
+    <div class="cp-sub" id="cloudProgressText">读取 / 提交数据中，请勿重复点击</div>
+    <div class="cp-bar"><i></i></div>
+  </div>
+</div>
+
 <script>
 (function(){
 "use strict";
@@ -863,6 +883,17 @@ window.addEventListener("error",function(ev){
   if(!box){box=document.createElement("div");box.id="__err";box.style.cssText="position:fixed;left:8px;top:8px;z-index:9999;background:#fff0f0;color:#a00;border:1px solid #e00;border-radius:6px;padding:8px 12px;font:12px monospace;max-width:90vw;white-space:pre-wrap";document.body.appendChild(box);}
   box.textContent+=(ev.message||"error")+" @ line "+ev.lineno+":"+ev.colno+"\n";
 });
+
+/* 统一北京时间（UTC+8），不依赖浏览器所在时区 */
+const BJ_OFFSET_MS=8*3600*1000;
+function bjDate(d){
+  const ms=d===undefined||d===null?Date.now():(d instanceof Date?d.getTime():Date.parse(d));
+  return new Date((isNaN(ms)?Date.now():ms)+BJ_OFFSET_MS);
+}
+const bjPad=x=>String(x).padStart(2,"0");
+function bjClock(d){const t=bjDate(d);return [t.getUTCHours(),t.getUTCMinutes(),t.getUTCSeconds()].map(bjPad).join(":");}
+function bjDateTime(d){const t=bjDate(d);return `${t.getUTCFullYear()}-${bjPad(t.getUTCMonth()+1)}-${bjPad(t.getUTCDate())} ${bjClock(d)}`;}
+function bjIso(d){const t=bjDate(d);return `${t.getUTCFullYear()}-${bjPad(t.getUTCMonth()+1)}-${bjPad(t.getUTCDate())}T${bjClock(d)}+08:00`;}
 
 /* ---------- 基础数据：PC live_1.0 静态配置实证（dataRevision 1885934）----------
    字段：stages=成熟阶段数，point=果王评分门槛，price=[普通果王/普通变色/水晶]
@@ -1158,52 +1189,69 @@ function buildUnits(layout, stock, unitMode){
     syncPool[c+"|1"]=rm[1]||0;
     syncPool[c+"|2"]=(rm[2]||0)+(stock.byCrop[c].seed||0);
   });
-  let usedAb=0,usedMu=0,judgeTotal=0,unitCount=0,syncShort=0;
+  let usedAb=0,usedMu=0,judgeTotal=0,unitCount=0,syncShort=0,noSpacePairs=0;
   const allowBand=(unitMode==="auto"||unitMode==="band3x3");
   const cropOrder=ALL_CROPS.slice().sort((x,y)=>
     Math.min(stock.byCrop[y].mutant,stock.byCrop[y].abundant)-Math.min(stock.byCrop[x].mutant,stock.byCrop[x].abundant));
+  const cstate={};
   cropOrder.forEach(crop=>{
     const a=stock.byCrop[crop].abundant, m=stock.byCrop[crop].mutant;
-    if(a<1||m<1) return;
-    let pairs=Math.min(a,m), spareAb=a-pairs, spareMu=m-pairs;
-    if((syncPool[crop+"|1"]||0)<4 && (syncPool[crop+"|2"]||0)<4){ syncShort += pairs; return; }
-    layout.zones.forEach((z,zi)=>{
-      const occ=occByZone.get(zi);
-      let guard=0;
-      while(pairs>0 && guard++<8){
-        /* 优先剩余 1 天组（D6>D4>D2），其次剩余 2 天组（D5>D3>D1） */
-        const remain=[1,2].find(r=>syncPool[crop+"|"+r]>=4);
-        if(!remain) break;
-        const pk=crop+"|"+remain;
-        // 3×3 带需额外 1 株母株 + 6 株同组判定苗；不足则退化为 3×2（4 株）
-        const canBand=allowBand && (spareAb>0||spareMu>0) && syncPool[pk]>=6;
-        const u=findUnit(z.cells,occ,3,canBand?3:2);
-        if(!u) break;
-        const unit={id:++unitCount,crop,zone:zi,remain,band:canBand,x:u.x,y:u.y,w:u.w,h:u.h,
-          variantCells:[],seedlingCells:[],judge:0,usedAb:1,usedMu:1};
-        if(canBand){
-          const extraAb=spareAb>0;
-          if(extraAb) spareAb--; else spareMu--;
-          unit.usedAb+=extraAb?1:0; unit.usedMu+=extraAb?0:1;
-          unit.variantCells.push(key(u.x,u.y+1),key(u.x+1,u.y+1),key(u.x+2,u.y+1));
-          for(let dx=0;dx<3;dx++) unit.seedlingCells.push(key(u.x+dx,u.y),key(u.x+dx,u.y+2));
-          unit.judge=6;
-        }else{
-          unit.variantCells.push(key(u.x+1,u.y),key(u.x+1,u.y+1));
-          for(let dy=0;dy<2;dy++) unit.seedlingCells.push(key(u.x,u.y+dy),key(u.x+2,u.y+dy));
-          unit.judge=4;
+    const pairs=(a<1||m<1)?0:Math.min(a,m);
+    cstate[crop]={pairs,spareAb:Math.max(0,a-pairs),spareMu:Math.max(0,m-pairs)};
+  });
+  /* 三轮排阵：① 每个有配对的品种先各排 1 组 3×2，避免被前面 3×3 带挤掉；
+     ② 排剩余组并允许 3×3 双母株带；③ 3×2/3×3 都放不下时退 PDF Row22 的 2×2 最小阵（1 丰+1 奇+2 判定格）。 */
+  for(let pass=0;pass<3;pass++){
+    cropOrder.forEach(crop=>{
+      const st=cstate[crop]; if(!st||st.pairs<=0) return;
+      const maxPlace=pass===0?1:st.pairs, mini=pass===2;
+      let placed=0;
+      layout.zones.forEach((z,zi)=>{
+        const occ=occByZone.get(zi);
+        let guard=0;
+        while(st.pairs>0 && placed<maxPlace && guard++<8){
+          /* 优先剩余 1 天组（D6>D4>D2），其次剩余 2 天组（D5>D3>D1） */
+          const need=mini?2:4;
+          const remain=[1,2].find(r=>syncPool[crop+"|"+r]>=need);
+          if(!remain) break;
+          const pk=crop+"|"+remain;
+          // 3×3 带需额外 1 株母株 + 6 株同组判定苗；仅第二轮且空间允许时启用
+          const canBand=pass===1 && allowBand && (st.spareAb>0||st.spareMu>0) && syncPool[pk]>=6;
+          const u=findUnit(z.cells,occ,mini?2:3,mini?2:(canBand?3:2));
+          if(!u) break;
+          const unit={id:++unitCount,crop,zone:zi,remain,band:canBand,mini,x:u.x,y:u.y,w:u.w,h:u.h,
+            variantCells:[],seedlingCells:[],judge:0,usedAb:1,usedMu:1};
+          if(mini){
+            unit.variantCells.push(key(u.x,u.y),key(u.x+1,u.y));
+            unit.seedlingCells.push(key(u.x,u.y+1),key(u.x+1,u.y+1));
+            unit.judge=2;
+          }else if(canBand){
+            const extraAb=st.spareAb>0;
+            if(extraAb) st.spareAb--; else st.spareMu--;
+            unit.usedAb+=extraAb?1:0; unit.usedMu+=extraAb?0:1;
+            unit.variantCells.push(key(u.x,u.y+1),key(u.x+1,u.y+1),key(u.x+2,u.y+1));
+            for(let dx=0;dx<3;dx++) unit.seedlingCells.push(key(u.x+dx,u.y),key(u.x+dx,u.y+2));
+            unit.judge=6;
+          }else{
+            unit.variantCells.push(key(u.x+1,u.y),key(u.x+1,u.y+1));
+            for(let dy=0;dy<2;dy++) unit.seedlingCells.push(key(u.x,u.y+dy),key(u.x+2,u.y+dy));
+            unit.judge=4;
+          }
+          syncPool[pk]-=unit.judge; usedSyncByCrop[crop]+=unit.judge;
+          u.rect.forEach(c=>occ.add(c));
+          if(!byZone.has(zi)) byZone.set(zi,[]);
+          byZone.get(zi).push(unit); units.push(unit);
+          st.pairs--; placed++; usedAb+=unit.usedAb; usedMu+=unit.usedMu; judgeTotal+=unit.judge;
+          usedAbByCrop[crop]+=unit.usedAb; usedMuByCrop[crop]+=unit.usedMu;
         }
-        syncPool[pk]-=unit.judge; usedSyncByCrop[crop]+=unit.judge;
-        u.rect.forEach(c=>occ.add(c));
-        if(!byZone.has(zi)) byZone.set(zi,[]);
-        byZone.get(zi).push(unit); units.push(unit);
-        pairs--; usedAb+=unit.usedAb; usedMu+=unit.usedMu; judgeTotal+=unit.judge;
-        usedAbByCrop[crop]+=unit.usedAb; usedMuByCrop[crop]+=unit.usedMu;
+      });
+      if(pass===2 && st.pairs>0){
+        const hasJudge=(syncPool[crop+"|1"]||0)>=4 || (syncPool[crop+"|2"]||0)>=4;
+        if(hasJudge) noSpacePairs+=st.pairs; else syncShort+=st.pairs;
       }
     });
-    syncShort += pairs;
-  });
-  return {byZone,usedAb,usedMu,usedAbByCrop,usedMuByCrop,usedSyncByCrop,syncShort,unitCount,judgeTotal,units};
+  }
+  return {byZone,usedAb,usedMu,usedAbByCrop,usedMuByCrop,usedSyncByCrop,syncShort,noSpacePairs,unitCount,judgeTotal,units};
 }
 
 /* 逐格校验：待测格所有可能覆盖它的 2×2 中，至少一个含同品种 1 丰 + 1 奇 */
@@ -1245,7 +1293,7 @@ function buildPlan(layout, goal, stock, mainCrop, focusForm, unitMode){
   const zoneMeta = [];
   const units = (goal==="dual" || goal==="king")
     ? buildUnits(layout, stock, unitMode)
-    : {byZone:new Map(),usedAb:0,usedMu:0,usedAbByCrop:{},usedMuByCrop:{},usedSyncByCrop:{},syncShort:0,unitCount:0,judgeTotal:0,units:[]};
+    : {byZone:new Map(),usedAb:0,usedMu:0,usedAbByCrop:{},usedMuByCrop:{},usedSyncByCrop:{},syncShort:0,noSpacePairs:0,unitCount:0,judgeTotal:0,units:[]};
 
   /* 严格按库存落地：可播种池只含库存里真实存在的种子 / 幼苗 / 成熟 / 再生苗 */
   const avail={}, availPool=[];
@@ -1318,11 +1366,11 @@ function buildPlan(layout, goal, stock, mainCrop, focusForm, unitMode){
     /* ① 果王阵：母株稳定在位 + 同品种 Day1 同步幼苗判定格 */
     zoneUnits.forEach(u=>{
       const nm=CROPS[u.crop].name;
-      const label=u.band?"3×3 双母株高效带":"3×2 共享母株阵";
+      const label=u.mini?"2×2 最小果王阵":(u.band?"3×3 双母株高效带":"3×2 共享母株阵");
       const firstH=harvestDays(u.crop)[0];
       kingSlots++; activeKings++;
       u.variantCells.forEach((k,i)=>{
-        const form=(u.band ? (u.usedAb>=2 ? (i===1?"mutant":"abundant") : (i===1?"abundant":"mutant")) : (i===0?"abundant":"mutant"));
+        const form=(u.band && !u.mini ? (u.usedAb>=2 ? (i===1?"mutant":"abundant") : (i===1?"abundant":"mutant")) : (i===0?"abundant":"mutant"));
         put(k,u.crop,form,"果王母株","第 "+u.id+" 组"+label+"（"+nm+"）：已成熟「"+(form==="abundant"?"丰硕":"奇异")+"」母株，稳定在位不随周期日流转，须从判定苗第 1 阶段起全程在位，不可采摘或移动（ALL_OR_NOTHING）。",u.id,{day:0,sync:"mother"});
       });
       u.seedlingCells.forEach(k=>{
@@ -1421,6 +1469,7 @@ function buildPlan(layout, goal, stock, mainCrop, focusForm, unitMode){
   plan.judgeTotal=judgeTotal;
   plan.invalidJudge=invalidJudge;
   plan.syncShort=units.syncShort||0;
+  plan.noSpacePairs=units.noSpacePairs||0;
   plan.usedSyncByCrop=units.usedSyncByCrop||{};
   plan.usedAb=units.usedAb;
   plan.usedMu=units.usedMu;
@@ -1677,9 +1726,11 @@ function renderUnused(layout,plan){
     ? "当前目标不排果王母株阵，变异株全部未入阵。"
     : (state.unitMode==="share3x2"
       ? "当前固定「仅 3×2 阵」每阵只用 1 丰 + 1 奇，多出的同品种母株未入阵。"
-      : (plan.syncShort>0
-        ? `同品种缺少<b>第 1 轮同步幼苗（D1 / 2天熟D2）或库存种子</b>（合计需 ${plan.syncShort} 株才能再开阵）；错峰苗不能作全周期判定格，请先补录同品种种子 / 第 1 轮同步苗。`
-        : "同品种缺少能配对的另一类变异株（不可跨品种配对），或各区阵位已满。"));
+      : (plan.noSpacePairs>0
+        ? `判定苗 / 种子充足，但 90 格已排满、连 2×2 空位都找不到（还有 ${plan.noSpacePairs} 组开不出阵）；可腾出空间或先采收部分在田苗。`
+        : (plan.syncShort>0
+          ? `同品种缺少<b>剩余成熟天数同组的幼苗或库存种子</b>（合计需 ${plan.syncShort} 株才能再开阵）；请先补录同品种种子 / 对应天数幼苗。`
+          : "同品种缺少能配对的另一类变异株（不可跨品种配对），或各区阵位已满。")));
   const canSmart=!noKingGoal && state.unitMode==="share3x2";
   el.className="wb-note";
   el.innerHTML=`<div>🎒 <b>计算后未用到的丰硕 / 奇异：${total} 株</b>（丰硕 ${ua} + 奇异 ${um}，未入阵） <span class="wb-sub">${reason}</span></div>
@@ -1707,10 +1758,13 @@ function renderSyncBox(layout,plan){
     }).join("；")} —— 已拆成独立批次，按剩余成熟天数同组进阵（D2/D4/D6 可同阵、优先大天数；D1 / D3 / D5 同组）。</div>`);
   }
   if(plan.syncShort>0){
-    lines.push(`<div class="sync-line" style="color:#b45309">⚠ <b>同步缺口：</b>${plan.syncShort} 组同品种丰/奇缺第 1 轮同步幼苗（D1 / 2天熟D2）或库存种子而无法开阵；补录同品种种子或第 1 轮同步苗，错峰苗不能补位。</div>`);
+    lines.push(`<div class="sync-line" style="color:#b45309">⚠ <b>同步缺口：</b>${plan.syncShort} 组同品种丰/奇缺剩余天数同组的幼苗或库存种子而无法开阵；补录同品种种子或对应天数幼苗，不同剩余天数的苗不能混阵。</div>`);
+  }
+  if(plan.noSpacePairs>0){
+    lines.push(`<div class="sync-line" style="color:#b45309">⚠ <b>阵位不足：</b>${plan.noSpacePairs} 组同品种丰/奇有判定苗却连 2×2 空位都没有；90 格已排满，可腾出空间或先采收部分在田苗。</div>`);
   }
   el.innerHTML=lines.join("");
-  el.className="wb-note "+(plan.syncShort||plan.invalidJudge?"warn":"info")+" sync-box";
+  el.className="wb-note "+(plan.syncShort||plan.noSpacePairs||plan.invalidJudge?"warn":"info")+" sync-box";
 }
 
 function statusAction(e, need, seed, seedling, grown){
@@ -1963,7 +2017,7 @@ function renderAdvice(layout, plan){
   }else{
     plan.units.forEach(u=>{
       const c=CROPS[u.crop];
-      const shape=u.band?"3×3 双母株带（"+(u.usedAb>=2?"丰 奇 丰":"奇 丰 奇")+"）":"3×2 共享母株阵（中列 丰/奇）";
+      const shape=u.mini?"2×2 最小果王阵（上排 丰/奇 + 下排 2 判定格）":(u.band?"3×3 双母株带（"+(u.usedAb>=2?"丰 奇 丰":"奇 丰 奇")+"）":"3×2 共享母株阵（中列 丰/奇）");
       lines.push(`<b>阵 #${u.id} · ${cropImg(u.crop,"king","inline-img")}${c.name} ${shape}：</b>投入 ${u.usedAb} 丰 + ${u.usedMu} 奇（成熟母株），驱动 <b>${u.judge} 格</b>同品种未成熟幼苗判定；单格 ${plan.kingRate}%，本阵每轮至少出 1 果王的概率 ${(100*(1-Math.pow(1-plan.kingRate/100,u.judge))).toFixed(1)}%。母株从第 1 阶段持续在位，不可采收移动。`);
     });
     if(!plan.units.length) lines.push(`当前无同品种 1 丰 + 1 奇可配对，<b>所有 2×2 果王判定均锁死 0%</b>；请先用补货九宫格刷母株（同种刷丰、异种+施肥刷奇）。`);
@@ -2599,7 +2653,7 @@ function commitDayAdvance(){
   state.maturedBatchIds=eff.maturedBatchIds;
   state.marks=[];state.kingPick=[];state.markMode="none";state.markWarn="";
   const from=state.day;state.day++;
-  const n=new Date(),time=[n.getHours(),n.getMinutes(),n.getSeconds()].map(x=>String(x).padStart(2,"0")).join(":");
+  const time=bjClock();
   state.dayLog.unshift({from,to:state.day,ab:0,mu:0,kings:0,seed:0,details:eff.details,time});
   state.lastCalc=time;
   const mTxt=ALL_CROPS.filter(c=>eff.newMature[c]).map(c=>CROPS[c].name+" "+eff.newMature[c]+" 株").join("、")||"无";
@@ -2961,7 +3015,7 @@ function renderMarkPanel(){
   }else renderKingPickInfo(plan);
   renderCommitPreview(computeMarkEffects());
   document.getElementById("dayLogTable").innerHTML=state.dayLog.length
-    ? `<thead><tr><th>推进</th><th>新熟</th><th>丰硕</th><th>奇异</th><th>果王</th><th>时间</th></tr></thead><tbody>`+
+    ? `<thead><tr><th>推进</th><th>新熟</th><th>丰硕</th><th>奇异</th><th>果王</th><th>北京时间</th></tr></thead><tbody>`+
       state.dayLog.map(r=>`<tr><td>第 ${r.from} → ${r.to} 天</td><td>${r.mature||0}</td><td>+${r.ab}</td><td>+${r.mu}</td><td>+${r.kings}</td><td>${r.time}</td></tr>`).join("")+`</tbody>`
     : `<tbody><tr><td class="wb-sub">暂无推进记录</td></tr></tbody>`;
   renderDayDetail();
@@ -2978,7 +3032,7 @@ function commitMarks(){
     if(crystal){state.commonnum=0;eff.details.push({kind:"king",crop:state.mainCrop,text:"焕彩命中：连续普通果王 commonnum 清零"});}
     else state.commonnum=Math.min(4,state.commonnum+eff.totals.kg);
   }
-  const n=new Date(),time=[n.getHours(),n.getMinutes(),n.getSeconds()].map(x=>String(x).padStart(2,"0")).join(":");
+  const time=bjClock();
   if(state.dayLog[0]){
     const last=state.dayLog[0];
     last.details=eff.details.concat(last.details||[]);
@@ -3066,14 +3120,17 @@ document.addEventListener("click",e=>{
     cloudStartSync();return;
   }
   if(e.target.closest("#btnCloudTest")){
+    if(cloud.busy) return;
     const base=document.getElementById("cloudBase").value.trim().replace(/\/+$/,"");
     const user=document.getElementById("cloudUser").value.trim();
     const token=document.getElementById("cloudToken").value.trim();
     if(!base||!user||!token){cloudMsg("请先填齐服务地址、用户名与 token",true);return;}
     Object.assign(cloud.cfg,{base,user,token});
+    cloudBusyStart("正在测试云端连接…");
     (async()=>{
       try{const h=await cloudFetch("/health"),d=await cloudFetch("/api/data?ts=0");cloudMsg(`✅ 连接成功：服务 v${h.version||"1.0"} · 用户 ${user} · 云端 ts=${d.ts}（${d.status}）`);}
       catch(err){cloudMsg("连接测试失败："+err.message,true);}
+      finally{cloudBusyEnd();}
     })();return;
   }
   if(e.target.closest("#btnCloudSyncNow")){cloudPush();return;}
@@ -3102,7 +3159,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#btnNextDayTop")){commitDayAdvance();return;}
   if(e.target.closest("#btnRecalcTop")){
     state.planFrozen=false;state.planDirty=false;cachedPlan=null;
-    const n=new Date();state.lastCalc=[n.getHours(),n.getMinutes(),n.getSeconds()].map(v=>String(v).padStart(2,"0")).join(":");
+    state.lastCalc=bjClock();
     render();return;
   }
   const mb=e.target.closest("[data-markmode]");
@@ -3193,8 +3250,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#btnCommonReset")){state.commonnum=0;render();return;}
   if(e.target.closest("#btnRecalc")){
     state.planFrozen=false;state.planDirty=false;cachedPlan=null;
-    const n=new Date();
-    state.lastCalc=[n.getHours(),n.getMinutes(),n.getSeconds()].map(v=>String(v).padStart(2,"0")).join(":");
+    state.lastCalc=bjClock();
     render();
     const b=document.getElementById("btnRecalc");
     b.textContent="✓ 已重算"; setTimeout(()=>b.textContent="↻ 重新计算摆放方案",1200);
@@ -3278,7 +3334,7 @@ const PERSIST_KEYS = ["layoutId","goalId","mainCrop","focusForm","unitMode","fer
   "onlyUsed","lastCalc","pane","day","marks","markMode","kingPick","dayLog","markWarn","maturedBatchIds","planFrozen","shopSelected",
   "score","targetCrop","targetVar","kingSeries","scoreMsg","showTint","showWater","showCoords","focusZone","verifyOpen"];
 function snapshotState(){
-  const o={schemaVersion:SCHEMA_VERSION,savedAt:new Date().toISOString()};
+  const o={schemaVersion:SCHEMA_VERSION,savedAt:bjIso()};
   PERSIST_KEYS.forEach(k=>{o[k]=state[k];});
   return o;
 }
@@ -3458,7 +3514,7 @@ function renderCloudPanel(){
     document.getElementById("cloudStatus").innerHTML=
       `<span><span class="cloud-dot ${cloud.cfg.lastStatus==="error"?"err":(cloud.dirty?"dirty":(cloud.cfg.enabled?"on":""))}"></span><b>${cloud.busy?"同步中…":(cloud.cfg.lastStatus==="error"?"上次同步失败":(cloud.dirty?"有未同步改动":(cloud.cfg.enabled?"自动同步已开启":"自动同步已暂停")))}</b></span>`+
       `<span>用户 <b>${cloud.cfg.user}</b></span><span>云端 ts <b>${cloud.cfg.ts}</b></span>`+
-      `<span>上次同步 <b>${cloud.cfg.lastSync||"未同步"}</b></span>`;
+      `<span>上次同步（北京） <b>${cloud.cfg.lastSync||"未同步"}</b></span>`;
     const tb=document.getElementById("btnCloudToggleAuto");
     tb.textContent=cloud.cfg.enabled?"⏸ 暂停自动同步":"▶ 开启自动同步";
     loadCloudHistory();
@@ -3471,16 +3527,31 @@ function openCloudModal(mode){
   const msg=document.getElementById("cloudMsg");if(msg) msg.style.display="none";
   renderCloudPanel();
 }
-function closeCloudModal(){document.getElementById("cloudMask").hidden=true;}
+function closeCloudModal(){if(cloud.busy) return;document.getElementById("cloudMask").hidden=true;}
+const CLOUD_BUSY_IDS=["btnCloudPull","btnCloudSyncNow","btnCloudTest","btnCloudSaveCred","btnCloudRefreshHist"];
+function cloudBusyStart(label){
+  cloud.busy=true;updateCloudBadge();
+  const ov=document.getElementById("cloudProgress");if(ov) ov.hidden=false;
+  const tx=document.getElementById("cloudProgressText");if(tx) tx.textContent=label||"读取 / 提交数据中，请勿重复点击";
+  CLOUD_BUSY_IDS.forEach(id=>{const b=document.getElementById(id);if(b) b.disabled=true;});
+  document.querySelectorAll("[data-cloud-rollback]").forEach(b=>b.disabled=true);
+}
+function cloudBusyEnd(){
+  cloud.busy=false;updateCloudBadge();
+  const ov=document.getElementById("cloudProgress");if(ov) ov.hidden=true;
+  CLOUD_BUSY_IDS.forEach(id=>{const b=document.getElementById(id);if(b) b.disabled=false;});
+  document.querySelectorAll("[data-cloud-rollback]").forEach(b=>b.disabled=false);
+  if(cloud.mode==="manage") renderCloudPanel();
+}
 async function cloudPush(){
   if(!cloudHasCred()){cloudMsg("请先填写服务地址、用户名与 token",true);return null;}
   if(cloud.busy) return null;
-  cloud.busy=true;updateCloudBadge();
+  cloudBusyStart("正在提交本机改动到云端…");
   try{
     const ts=Math.max(cloud.cfg.ts,Date.now())+1;
     const r=await cloudFetch("/api/data",{method:"PUT",body:JSON.stringify({ts,data:snapshotState()})});
     if(r.status==="saved"||r.status==="up_to_date"){
-      cloud.cfg.ts=r.ts;cloud.dirty=false;cloud.cfg.lastSync=new Date().toLocaleString();cloud.cfg.lastStatus="saved";
+      cloud.cfg.ts=r.ts;cloud.dirty=false;cloud.cfg.lastSync=bjDateTime();cloud.cfg.lastStatus="saved";
       saveCloudCfg();renderCloudPanel();
       cloudMsg(r.status==="saved"?`✅ 已自动同步到云端：版本 ts ${r.ts}（${r.ops} 处变更）`:"✅ 云端与本机一致，无需变更");
       return r;
@@ -3489,12 +3560,12 @@ async function cloudPush(){
     throw new Error("未预期的同步状态 "+r.status);
   }catch(err){
     cloud.cfg.lastStatus="error";saveCloudCfg();updateCloudBadge();cloudMsg("云端同步失败："+err.message,true);return null;
-  }finally{cloud.busy=false;updateCloudBadge();if(cloud.mode==="manage") renderCloudPanel();}
+  }finally{cloudBusyEnd();}
 }
 async function cloudPull(fromConflict){
   if(!cloudHasCred()){cloudMsg("请先填写服务地址、用户名与 token",true);return null;}
   if(cloud.busy) return null;
-  cloud.busy=true;updateCloudBadge();
+  cloudBusyStart("正在拉取云端数据并校验版本…");
   let deferPush=false,r=null;
   try{
     r=await cloudFetch(`/api/data?ts=${cloud.cfg.ts}&full=1`);
@@ -3502,23 +3573,25 @@ async function cloudPull(fromConflict){
       let applied=false;
       if(r.data&&Object.keys(r.data).length){
         if(cloud.dirty&&!fromConflict){
+          const tx=document.getElementById("cloudProgressText");if(tx) tx.textContent="等待本机 / 云端冲突选择…";
           if(confirm("云端有更新（ts "+r.ts+"），但本机也有未同步改动。\n\n【确定】以云端为准覆盖本机\n【取消】以本机为准覆盖云端")) applied=applyCloudData(r.data);
           else deferPush=true;
+          if(tx) tx.textContent="正在应用同步结果…";
         }else applied=applyCloudData(r.data);
       }else if(r.changes&&r.changes.length){
         applied=applyCloudData(applyJsonPatch(snapshotState(),r.patch||[]));
       }
       if(applied){
-        cloud.cfg.ts=r.ts;cloud.dirty=false;cloud.cfg.lastSync=new Date().toLocaleString();cloud.cfg.lastStatus="pulled";saveCloudCfg();
+        cloud.cfg.ts=r.ts;cloud.dirty=false;cloud.cfg.lastSync=bjDateTime();cloud.cfg.lastStatus="pulled";saveCloudCfg();
         cloudMsg(`✅ 已按规则同步云端版本 ts ${r.ts}${fromConflict?"（服务端较新，以服务端为准）":""}`);
       }else if(!deferPush) cloudMsg("云端返回空数据，未覆盖本机",true);
     }else{
-      cloud.cfg.ts=r.ts;cloud.dirty=false;saveCloudCfg();
+      cloud.cfg.ts=r.ts;cloud.dirty=false;cloud.cfg.lastSync=bjDateTime();cloud.cfg.lastStatus="pulled";saveCloudCfg();
       cloudMsg("云端已是最新，无需拉取");
     }
   }catch(err){
     cloud.cfg.lastStatus="error";saveCloudCfg();updateCloudBadge();cloudMsg("拉取失败："+err.message,true);return null;
-  }finally{cloud.busy=false;updateCloudBadge();if(cloud.mode==="manage") renderCloudPanel();}
+  }finally{cloudBusyEnd();}
   return deferPush?cloudPush():r;
 }
 /* 用户确认开启：先读后写，避免盲目覆盖云端已有历史 */
@@ -3531,30 +3604,35 @@ async function cloudStartSync(){
   if(r.status==="up_to_date"&&(cloud.dirty||!cloud.cfg.lastSync)) await cloudPush();
 }
 async function loadCloudHistory(){
-  const el=document.getElementById("cloudHistoryList");if(!el||!cloudHasCred()) return;
+  const el=document.getElementById("cloudHistoryList");if(!el||!cloudHasCred()||cloud.busy) return;
+  const rf=document.getElementById("btnCloudRefreshHist");if(rf) rf.disabled=true;
   try{
     const r=await cloudFetch("/api/history?limit=5");
     const list=(r.history||[]).slice(-5).reverse();
     el.innerHTML=list.length?list.map((h,i)=>{
-      const time=(h.created_at||"").replace("T"," ").replace("Z"," UTC");
+      const time=h.created_at?bjDateTime(h.created_at):"";
       const cur=h.ts===r.ts?" · 当前版本":"";
       return `<div class="hrow"><span class="hts">${i===0?"最新":(list.length-i)+" 版前"} · ${h.ts}</span>`+
         `<span class="hmeta">${time} · ${h.ops||0} 处变更${cur}</span>`+
         `<button type="button" class="wb-btn sm danger" data-cloud-rollback="${h.ts}">↩ 回退到此版本</button></div>`;
     }).join(""):`<div class="wb-sub">服务端暂无提交历史；本机有改动后会自动创建第一个版本。</div>`;
   }catch(err){el.innerHTML=`<div class="wb-sub" style="color:#b91c1c">版本历史加载失败：${err.message}</div>`;}
+  finally{if(rf&&!cloud.busy) rf.disabled=false;}
 }
 async function cloudRollback(toTs){
+  if(cloud.busy){cloudMsg("正在同步中，请等待完成再操作",true);return;}
   if(!confirm(`确定将云端与本机回退到版本 ts=${toTs} 吗？\n\n服务端会生成一条新提交，旧历史全部保留；本机摆田与库存会同步恢复为该版本数据。`)) return;
+  cloudBusyStart("正在回退云端版本并恢复本机…");
   try{
     const r=await cloudFetch("/api/rollback",{method:"POST",body:JSON.stringify({to_ts:Number(toTs)})});
     if(r.status==="rolled_back"){
       if(r.data&&Object.keys(r.data).length) applyCloudData(r.data);
-      cloud.cfg.ts=r.ts;cloud.dirty=false;cloud.cfg.lastSync=new Date().toLocaleString();cloud.cfg.lastStatus="rolled_back";saveCloudCfg();
+      cloud.cfg.ts=r.ts;cloud.dirty=false;cloud.cfg.lastSync=bjDateTime();cloud.cfg.lastStatus="rolled_back";saveCloudCfg();
       renderCloudPanel();await loadCloudHistory();
       cloudMsg(`✅ 已回退到 ts=${r.to_ts}，生成新版本 ts=${r.ts}；本机数据已同步恢复`);
     }
   }catch(err){cloudMsg("回退失败："+err.message,true);}
+  finally{cloudBusyEnd();}
 }
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&!document.getElementById("cloudMask").hidden) closeCloudModal();
