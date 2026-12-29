@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:1fdca3720349947d */
+   src:153be89d87619906 */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -3314,6 +3314,11 @@ function stateFromCloudDoc(doc) {
 }
 
 
+/** 云端历史：取最近 limit 条（含最新），按时间倒序返回（第一条即最新版本） */
+function historyLatest(all, limit = 10) {
+  return (Array.isArray(all) ? all : []).slice(-limit).reverse();
+}
+
   __def(__exports, "validGrids", () => validGrids);
   __def(__exports, "buildExportDoc", () => buildExportDoc);
   __def(__exports, "mapLegacyFields", () => mapLegacyFields);
@@ -3330,6 +3335,7 @@ function stateFromCloudDoc(doc) {
   __def(__exports, "cloudApplyPatch", () => cloudApplyPatch);
   __def(__exports, "cloudRequest", () => cloudRequest);
   __def(__exports, "stateFromCloudDoc", () => stateFromCloudDoc);
+  __def(__exports, "historyLatest", () => historyLatest);
   __def(__exports, "STORE_KEY", () => STORE_KEY);
   __def(__exports, "FOLD_KEY", () => FOLD_KEY);
   __def(__exports, "CLOUD_KEY", () => CLOUD_KEY);
@@ -3825,50 +3831,50 @@ function bindParams(app) {
     st.params.model = key;
     const m = MODELS[key];
     if (m && m.pDefault) st.params.p = m.pDefault;
-    app.recalc(); app.render();
+    app.markStale(); app.render();
   });
   on('pVal', 'change', (e) => {
     const v = Number(e.target.value);
     st.params.p = Math.min(1, Math.max(0.01, Number.isFinite(v) ? v : 0.406));
-    app.recalc(); app.render();
+    app.markStale(); app.render();
   });
   on('qVal', 'change', (e) => {
     const v = Number(e.target.value);
     st.params.q = Math.min(1, Math.max(0.001, Number.isFinite(v) ? v : 0.2913));
     st.params.qPreset = 'custom';
-    app.recalc(); app.render();
+    app.markStale(); app.render();
   });
   on('qPreset', 'change', (e) => {
     const key = e.target.value;
     st.params.qPreset = key;
     const preset = Q_PRESETS[key];
     if (preset && preset.q) st.params.q = preset.q;
-    app.recalc(); app.render();
+    app.markStale(); app.render();
   });
-  on('landingSel', 'change', (e) => { st.params.landing = e.target.value; app.recalc(); app.render(); });
-  on('waterSel', 'change', (e) => { st.params.water = Number(e.target.value) | 0; app.recalc(); app.render(); });
+  on('landingSel', 'change', (e) => { st.params.landing = e.target.value; app.markStale(); app.render(); });
+  on('waterSel', 'change', (e) => { st.params.water = Number(e.target.value) | 0; app.markStale(); app.render(); });
   on('chunks', 'change', (e) => {
     const n = Math.min(8, Math.max(1, Math.floor(Number(e.target.value) || 1)));
     st.params.chunks = n;
     app.syncMapCells();
-    app.recalc(); app.render();
+    app.markStale(); app.render();
   });
-  on('objective', 'change', (e) => { st.params.objective = e.target.value; app.recalc(); app.render(); });
-  on('reserveAuto', 'change', (e) => { st.params.reserveAuto = e.target.checked; app.recalc(); app.render(); });
+  on('objective', 'change', (e) => { st.params.objective = e.target.value; app.markStale(); app.render(); });
+  on('reserveAuto', 'change', (e) => { st.params.reserveAuto = e.target.checked; app.markStale(); app.render(); });
   on('reserve', 'change', (e) => {
     st.params.reserve = String(Math.min(80, Math.max(0, Math.floor(Number(e.target.value) || 0))));
     if (st.params.reserveAuto !== false) return;
-    app.recalc(); app.render();
+    app.markStale(); app.render();
   });
-  on('openBorder', 'change', (e) => { st.params.openBorder = e.target.checked; app.recalc(); app.render(); });
-  on('keepChildren', 'change', (e) => { st.params.keepChildren = e.target.checked; app.recalc(); app.render(); });
-  on('fillExtra', 'change', (e) => { st.params.fillExtra = e.target.checked; app.recalc(); app.render(); });
-  on('confidence', 'change', (e) => { st.params.confidence = e.target.value; app.recalc(); app.render(); });
-  on('whiteCap', 'change', (e) => { st.params.whiteCap = e.target.checked; app.recalc(); app.render(); });
+  on('openBorder', 'change', (e) => { st.params.openBorder = e.target.checked; app.markStale(); app.render(); });
+  on('keepChildren', 'change', (e) => { st.params.keepChildren = e.target.checked; app.markStale(); app.render(); });
+  on('fillExtra', 'change', (e) => { st.params.fillExtra = e.target.checked; app.markStale(); app.render(); });
+  on('confidence', 'change', (e) => { st.params.confidence = e.target.value; app.markStale(); app.render(); });
+  on('whiteCap', 'change', (e) => { st.params.whiteCap = e.target.checked; app.markStale(); app.render(); });
   on('calc', 'click', () => app.askFreshReplan());
   on('sample', 'click', () => {
     if (st.invLocked) { toast('初始库存已锁定，请先解锁', true); return; }
-    st.inv = sampleInvCopy(); app.recalc(); app.render();
+    st.inv = sampleInvCopy(); app.markStale(); app.render();
     toast('已载入示例库存（仅用于预览效果）');
   });
   on('clearInv', 'click', () => {
@@ -3990,7 +3996,7 @@ function bindMapEvents(app) {
     st.brushMode = 'partial'; refreshBrush();
     if (!st.mapCells.some((c) => c.type === 'partial') && st.mapCells.length) {
       const last = st.mapCells.length - 1; st.mapCells[last].type = 'partial'; st.editPartialIdx = last;
-      app.recalc();
+      app.markStale();
     }
     renderMap(app); app.save();
   });
@@ -4005,7 +4011,7 @@ function bindMapEvents(app) {
       st.mapCells.forEach((c) => { c.type = 'full'; });
       st.brushMode = 'full';
     }
-    refreshBrush(); app.syncMapCells(); renderMap(app); app.recalc(); app.save();
+    refreshBrush(); app.syncMapCells(); renderMap(app); app.markStale(); app.save();
   });
   on('autoPlace', 'click', () => {
     const N = chunkCount(st);
@@ -4013,9 +4019,9 @@ function bindMapEvents(app) {
     st.params.hasPartial = false;
     const cb = $('#hasPartial'); if (cb) cb.checked = false;
     st.brushMode = 'full'; refreshBrush();
-    renderMap(app); app.recalc(); app.save();
+    renderMap(app); app.markStale(); app.save();
   });
-  on('clearMap', 'click', () => { st.mapCells = []; app.syncMapCells(); renderMap(app); app.recalc(); app.save(); });
+  on('clearMap', 'click', () => { st.mapCells = []; app.syncMapCells(); renderMap(app); app.markStale(); app.save(); });
   on('mapGrid', 'click', (e) => {
     const el = e.target.closest('.map-cell'); if (!el) return;
     onMapClick(app, Number(el.dataset.mr), Number(el.dataset.mc));
@@ -4024,22 +4030,22 @@ function bindMapEvents(app) {
   on('partialLoad', 'change', (e) => {
     const c = st.mapCells[st.editPartialIdx]; if (!c) return;
     c.loadCap = Math.max(0, Math.min(LOAD_CAP, Math.floor(Number(e.target.value) || 0)));
-    renderMap(app); app.recalc(); app.save();
+    renderMap(app); app.markStale(); app.save();
   });
   on('partialAll', 'click', () => {
     const c = st.mapCells[st.editPartialIdx]; if (!c) return;
-    c.mask = new Array(256).fill(1); renderMap(app); app.recalc(); app.save();
+    c.mask = new Array(256).fill(1); renderMap(app); app.markStale(); app.save();
   });
   on('partialClear', 'click', () => {
     const c = st.mapCells[st.editPartialIdx]; if (!c) return;
-    c.mask = new Array(256).fill(0); renderMap(app); app.recalc(); app.save();
+    c.mask = new Array(256).fill(0); renderMap(app); app.markStale(); app.save();
   });
   on('partialGrid', 'click', (e) => {
     const el = e.target.closest('.pcell'); if (!el) return;
     const c = st.mapCells[st.editPartialIdx]; if (!c) return;
     const i = Number(el.dataset.r) * 16 + Number(el.dataset.c);
     c.mask[i] = c.mask[i] ? 0 : 1;
-    renderMap(app); app.recalc(); app.save();
+    renderMap(app); app.markStale(); app.save();
   });
   // 列表中的切换按钮（委托）
   const list = $('#chunkList');
@@ -4054,7 +4060,7 @@ function bindMapEvents(app) {
       const cb = $('#hasPartial'); if (cb) cb.checked = true;
       st.editPartialIdx = i;
     }
-    app.syncMapCells(); renderMap(app); app.recalc(); app.save();
+    app.syncMapCells(); renderMap(app); app.markStale(); app.save();
   });
   refreshBrush();
 }
@@ -4070,7 +4076,7 @@ function onMapClick(app, mr, mc) {
   const idx = st.mapCells.findIndex((c) => c.mr === mr && c.mc === mc);
   if (idx >= 0) {
     st.mapCells.splice(idx, 1);
-    renderMap(app); app.recalc(); app.save(); return;
+    renderMap(app); app.markStale(); app.save(); return;
   }
   const N = chunkCount(st);
   if (st.mapCells.length >= N) {
@@ -4080,7 +4086,7 @@ function onMapClick(app, mr, mc) {
   const usePartial = st.brushMode === 'partial' && st.params.hasPartial;
   st.mapCells.push({ mr, mc, type: usePartial ? 'partial' : 'full', loadCap: LOAD_CAP, mask: new Array(256).fill(1) });
   if (usePartial) st.editPartialIdx = st.mapCells.length - 1;
-  renderMap(app); app.recalc(); app.save();
+  renderMap(app); app.markStale(); app.save();
 }
 
 /* ------------------------------------------------------------------ *
@@ -4582,7 +4588,7 @@ function renderDegEntries(app) {
   const note = $('#degNote');
   if (note && !note.dataset.custom) {
     note.innerHTML = n
-      ? `本次登记 <b>${n}</b> 株退化，已同步库存并更新摆放；点条目右侧 × 可撤销。`
+      ? `本次登记 <b>${n}</b> 株退化，已同步库存（摆放未重算，点「按最少改动更新摆放」后生效）；点条目右侧 × 可撤销。`
       : '尚未登记退化：花田里蓝 7 / 紫 6 / 金 5 次采满后会退化为同品种白品质；可在这里按条登记（也可在下方按格登记表点「标记退化」）。';
   }
 }
@@ -4608,7 +4614,7 @@ function renderToday(app) {
   const note = $('#todayNote');
   if (note) {
     note.innerHTML = st.todayEntries.length
-      ? `本次录入 <b>${Object.values(tn).reduce((a, b) => a + b, 0)}</b> 株新花（其中花苞 <b>${buds}</b> 株）。当日新花不参与<b>当天</b>结算，从次日起可用（花苞形态也能参与杂交）；已计入库存并触发最少改动更新，若因区块不足或负载已满无法全部摆入会明确提示。`
+      ? `本次录入 <b>${Object.values(tn).reduce((a, b) => a + b, 0)}</b> 株新花（其中花苞 <b>${buds}</b> 株）。当日新花不参与<b>当天</b>结算，从次日起可用（花苞形态也能参与杂交）；已计入库存（摆放未重算，点「按最少改动更新摆放」后生效）；若因区块不足或负载已满无法全部摆入会明确提示。`
       : `结算后把今天新杂交出的花录进来即可（默认按<b>花苞</b>录入，花苞同样可参与杂交；也可改选花朵）；也可以直接点击 16×16 摆放图上的浅灰空格登记，自动同步到这里。没有新花时，也可以直接点「按最少改动更新摆放」按当前库存微调；或「保存当前摆放为基准」把今天实际摆法存下来，明天继续承接。`;
   }
   applyTodayEditor(app);
@@ -5050,18 +5056,18 @@ function bindPanelEvents(app) {
     const n = Math.max(1, Math.floor(Number($('#adjCount').value) || 0));
     const stateVal = $('#adjState').value;
     addAdjustment(st, { sp, c, dir, n, state: stateVal });
-    app.recalcMinimal();
+    app.markStale();
     app.render();
   });
   on('undoAllAdj', 'click', () => {
     undoAllAdjustments(st);
-    app.recalcMinimal(); app.render();
+    app.markStale(); app.render();
   });
   const adjEntries = $('#adjEntries');
   if (adjEntries) adjEntries.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-adj-undo]'); if (!b) return;
     undoAdjustment(st, Number(b.dataset.adjUndo));
-    app.recalcMinimal(); app.render();
+    app.markStale(); app.render();
   });
 
   // 当日新花
@@ -5070,13 +5076,13 @@ function bindPanelEvents(app) {
     const n = Math.max(1, Math.floor(Number($('#newCount').value) || 0));
     const stateVal = $('#newState').value;
     addTodayEntry(st, { sp, c, n, state: stateVal });
-    app.recalcMinimal(); app.render();
+    app.markStale(); app.render();
   });
   const todayEntries = $('#todayEntries');
   if (todayEntries) todayEntries.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-today-undo]'); if (!b) return;
     removeTodayEntry(st, Number(b.dataset.todayUndo));
-    app.recalcMinimal(); app.render();
+    app.markStale(); app.render();
   });
   on('todayEditorToggle', 'click', () => {
     st.todayEditorCollapsed = !st.todayEditorCollapsed;
@@ -5091,7 +5097,7 @@ function bindPanelEvents(app) {
   on('clearToday', 'click', () => {
     while (st.todayEntries.length) removeTodayEntry(st, st.todayEntries.length - 1);
     st.crossResults = {};
-    app.recalcMinimal(); app.render();
+    app.markStale(); app.render();
   });
 
   // 采摘表
@@ -5106,7 +5112,7 @@ function bindPanelEvents(app) {
         const tok = st.baseline[ci][r][c];
         const lim = PICK_LIMIT[cdepth(cellSp(tok), cellColor(tok))] || 0;
         setCellPick(st, ci, r, c, { picks: lim ? Math.min(lim, v) : v, degraded: v ? cur.degraded : false });
-        app.recalcMinimal(); app.render();
+        app.markStale(); app.render();
         return;
       }
       const sel = e.target.closest('select[data-state]');
@@ -5115,7 +5121,7 @@ function bindPanelEvents(app) {
         const picked = sel.value === 'picked';
         const bud = sel.value === 'bud' || picked;
         setCellPick(st, ci, r, c, { pickedToday: picked, bud });
-        app.recalcMinimal(); app.render();
+        app.markStale(); app.render();
       }
     });
     pickTbl.addEventListener('click', (e) => {
@@ -5130,7 +5136,7 @@ function bindPanelEvents(app) {
         const [ci, r, c] = b.dataset.reset.split(':').map(Number);
         setCellPick(st, ci, r, c, { picks: 0, bud: false, pickedToday: false, degraded: false });
       } else return;
-      app.recalcMinimal(); app.render();
+      app.markStale(); app.render();
     });
   }
   // 库存采摘表
@@ -5148,22 +5154,22 @@ function bindPanelEvents(app) {
         ip.picks = Math.min(lim, ip.picks);
       }
       st.invPick[k] = ip;
-      app.recalcMinimal(); app.render();
+      app.markStale(); app.render();
     });
     invPick.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-ipick]'); if (!b) return;
       recordInvPick(st, b.dataset.ipick);
-      app.recalcMinimal(); app.render();
+      app.markStale(); app.render();
     });
   }
   on('advanceDay', 'click', () => {
-    advanceDay(st); app.recalcMinimal(); app.render(); toast('已推进到次日：花苞恢复开放花朵');
+    advanceDay(st); app.markStale(); app.render(); toast('已推进到次日：花苞恢复开放花朵（摆放方案待重算）');
   });
-  on('clearBuds', 'click', () => { clearAllBuds(st); app.recalcMinimal(); app.render(); });
+  on('clearBuds', 'click', () => { clearAllBuds(st); app.markStale(); app.render(); });
   on('clearPickState', 'click', () => {
     if (!confirm('清空所有格子的采摘 / 花苞 / 退化状态？（不会改动库存与摆放）')) return;
     st.cellState = {};
-    app.recalcMinimal(); app.render();
+    app.markStale(); app.render();
   });
 
   // 退化登记
@@ -5174,13 +5180,13 @@ function bindPanelEvents(app) {
     const r = addDegenerate(st, { sp, from, to, fromState, toState, n });
     const note = $('#degNote');
     if (note) { note.dataset.custom = r.ok ? '1' : ''; note.innerHTML = r.ok ? r.msg : `<span style="color:var(--red)">${esc(r.msg)}</span>`; }
-    if (r.ok) { app.recalcMinimal(); app.render(); }
+    if (r.ok) { app.markStale(); app.render(); }
   });
   const degEntries = $('#degEntries');
   if (degEntries) degEntries.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-i]'); if (!b) return;
     removeDegEntry(st, Number(b.dataset.i));
-    app.recalcMinimal(); app.render();
+    app.markStale(); app.render();
   });
 
   // 保留区 / 闲置区
@@ -5192,7 +5198,7 @@ function bindPanelEvents(app) {
       const ip = { ...getInvPick(st, k) };
       ip.picks = Math.max(0, Math.min(PICK_LIMIT[cdepth(...k.split(':'))] || 0, Math.floor(Number(inp.value) || 0)));
       st.invPick[k] = ip;
-      app.recalcMinimal(); app.render();
+      app.markStale(); app.render();
     });
     keepTbl.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-zoneidle]'); if (!b) return;
@@ -5209,12 +5215,12 @@ function bindPanelEvents(app) {
         const ip = { ...getInvPick(st, k) };
         ip.picks = Math.max(0, Math.min(PICK_LIMIT[cdepth(...k.split(':'))] || 0, Math.floor(Number(inp.value) || 0)));
         st.invPick[k] = ip;
-        app.recalcMinimal(); app.render();
+        app.markStale(); app.render();
       } else if (inp.dataset.idleenabled) {
         const k = inp.dataset.idleenabled, max = Number(inp.max) || 0;
         const v = Math.max(0, Math.min(max, Math.floor(Number(inp.value) || 0)));
         if (v) st.idleEnabled[k] = v; else delete st.idleEnabled[k];
-        app.recalcMinimal(); app.render();
+        app.markStale(); app.render();
       }
     });
     idleTbl.addEventListener('click', (e) => {
@@ -5233,7 +5239,7 @@ function bindPanelEvents(app) {
   });
   on('idleMarkAllPicked', 'click', () => {
     const r = markAllIdlePicked(st, app.zone.idle);
-    app.recalcMinimal(); app.render();
+    app.markStale(); app.render();
     toast(`已标记 ${r.total} 株闲置花今日已采${r.degraded ? `，其中 ${r.degraded} 株采满退化为白品质` : ''}`);
   });
 
@@ -5250,14 +5256,14 @@ function bindPanelEvents(app) {
       state: $('#islandState').value,
     });
     if (!r.ok) { toast(r.msg, true); return; }
-    app.recalcMinimal(); app.render();
+    app.markStale(); app.render();
     toast(r.msg);
   });
   const logs = $('#islandLogs');
   if (logs) logs.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-island-undo]'); if (!b) return;
     removeIslandLog(st, Number(b.dataset.islandUndo));
-    app.recalcMinimal(); app.render();
+    app.markStale(); app.render();
   });
   on('copyIslandPlan', 'click', async () => {
     const txt = renderIslandPlan(app);
@@ -5375,7 +5381,7 @@ const { createState, defaultMapPositions, normalizeMapCell, computeZoneRows, dec
 const { cloneGrids, usedInGrids } = __require("js/core/sim.js");
 const { chunkCount, chunkParentCells, chunkParentSummary, currentChunkGrid, crossSuggestions, nonBudInv, freshReplan, minimalUpdate, restorePlanFromBaseline, remapCellState } = __require("js/core/planner.js");
 const { advanceDay: actAdvanceDay, recordCrossResult, removeCrossResult, resetInventory: actResetInventory, exportCrossCSV } = __require("js/core/actions.js");
-const { saveLocal, loadLocal, saveFold, loadFold, saveUI, loadUI, loadCloud, saveCloud, cloudDoc, cloudApplyPatch, cloudRequest, stateFromCloudDoc, buildExportDoc, parseExportDoc, validGrids, CLOUD_KEY, CLOUD_CACHE_KEY } = __require("js/core/store.js");
+const { saveLocal, loadLocal, saveFold, loadFold, saveUI, loadUI, loadCloud, saveCloud, cloudDoc, cloudApplyPatch, cloudRequest, stateFromCloudDoc, buildExportDoc, parseExportDoc, validGrids, historyLatest, CLOUD_KEY, CLOUD_CACHE_KEY } = __require("js/core/store.js");
 const { buildUpstreamDoc, buildIssueUrl, UP_DEFAULT_SOURCE } = __require("js/core/upstream.js");
 const { bjNowISO, bjToday, bjFileStamp, bjFormat } = __require("js/core/time.js");
 const { $, $$, esc, chipHtml, speciesOptions, colorOptions, toast, copyText, downloadText } = __require("js/app/dom.js");
@@ -5397,6 +5403,7 @@ const app = {
   fullCellShown: 20,
   simInfo: '',
   zone: { keep: [], idle: [] },
+  stale: false, // 库存 / 参数 / 区块已变动但尚未重算
   used() {
     const st = this.state;
     const grids = st.baseline && st.baseline.length ? st.baseline : (st.currentPlan ? st.currentPlan.chunks.map((c) => c.grid) : []);
@@ -5405,14 +5412,24 @@ const app = {
   // 路线清单与重算口径一致：全部库存（含闲置区）都算数
   effectiveInv() { return nonBudInv(this.state); },
   refreshZone() { this.zone = computeZoneRows(this.state, this.used()); },
+  /** 数据变动后调用：只标记「待重算」，不自动重算（重算只在点击重算按钮时触发） */
+  markStale() {
+    this.stale = true;
+    syncStaleHint();
+    this.save();
+  },
   recalc() {
     freshReplan(this.state);
     this.refreshZone();
+    this.stale = false;
+    syncStaleHint();
     this.save();
   },
   recalcMinimal() {
     minimalUpdate(this.state);
     this.refreshZone();
+    this.stale = false;
+    syncStaleHint();
     this.save();
   },
   render() { renderAll(); },
@@ -5421,7 +5438,7 @@ const app = {
   resetInventory(mode) {
     const st = this.state;
     if (!actResetInventory(st, mode)) { toast('初始库存已锁定，请先解锁', true); return false; }
-    this.recalc();
+    this.markStale();
     return true;
   },
   openCodexModal() { openCodexModal(); },
@@ -5435,6 +5452,13 @@ function persist() {
   st.savedAt = bjNowISO();
   saveLocal(st);
   saveFold(st.foldState || {});
+}
+
+/** 顶栏「数据已变动 · 待重算」提示 */
+function syncStaleHint() {
+  const el = $('#staleHint');
+  if (el) el.style.display = app.stale ? '' : 'none';
+  document.body.classList.toggle('calc-stale', !!app.stale);
 }
 
 /* ------------------------------------------------------------------ *
@@ -5484,6 +5508,7 @@ function renderAll() {
   renderChunks(app);
   renderFullField(app);
   applyFoldState();
+  syncStaleHint();
 }
 
 /* ------------------------------------------------------------------ *
@@ -5523,6 +5548,7 @@ function closeRecalcModal() {
   setRecalcProgress(0, '准备中…', '正在计算，请勿关闭页面…');
 }
 
+// 重算时在弹窗内显示进度条（仅由重算按钮触发）
 async function withProgress(title, fn, frames, delay = 120) {
   if (progressBusy) return;
   progressBusy = true;
@@ -5570,6 +5596,7 @@ function doFreshReplan() {
   remapCellState(st, oldGrids, st.baseline);
   st.params.keepZoneManual = {};
   app.refreshZone();
+  app.stale = false;
   persist();
   renderAll();
   toast('已按当前库存完全重排摆放方案');
@@ -5654,7 +5681,7 @@ function bindCodexModal() {
     if (st.params.objective === 'codex') st.params.objective = 'gold';
     applyCodexDraft();
     closeCodexModal();
-    app.recalc(); renderAll();
+    app.markStale(); renderAll();
   });
   on('codexSave', () => {
     const st = app.state;
@@ -5665,7 +5692,7 @@ function bindCodexModal() {
       const oldGrids = cloneGrids(st.baseline || []);
       freshReplan(st);
       remapCellState(st, oldGrids, st.baseline);
-      app.refreshZone(); persist(); renderAll();
+      app.refreshZone(); app.stale = false; persist(); renderAll();
       return '已按图鉴优先重排方案';
     }, FRESH_FRAMES, 90);
   });
@@ -5742,15 +5769,15 @@ function bindResultModal() {
     const state = $('#resState').value;
     recordCrossResult(app.state, ci, r, c, sp, col, n, state);
     closeResultModal();
-    app.recalcMinimal(); renderAll();
-    toast('已登记实际杂交结果并同步到当日新花');
+    app.markStale(); renderAll();
+    toast('已登记实际杂交结果并同步到当日新花（方案待重算）');
   });
   on('resClear', () => {
     if (!resultTarget) return;
     const { ci, r, c } = resultTarget;
     removeCrossResult(app.state, ci, r, c);
     closeResultModal();
-    app.recalcMinimal(); renderAll();
+    app.markStale(); renderAll();
   });
   const m = $('#resultMask');
   if (m) m.addEventListener('click', (e) => { if (e.target === m) closeResultModal(); });
@@ -5900,6 +5927,7 @@ function cloudApplyDoc(doc) {
     } else {
       app.recalc(); renderAll();
     }
+    app.stale = false; syncStaleHint();
     return true;
   } finally { cloudBusy = false; }
 }
@@ -5981,11 +6009,11 @@ async function cloudLoadHistory(inner) {
   try {
     const out = await cloudRequest(cloud, '/api/history?limit=50', 'GET');
     const all = Array.isArray(out.history) ? out.history : [];
-    const list = all.slice(-11, -1).reverse(); // 最近 10 条可回退版本（不含最新）
+    const list = historyLatest(all, 10); // 最近 10 条版本（含最新，第一条即最新）
     const box = $('#cloudHistoryList');
     if (!box) return list;
     if (!list.length) {
-      box.innerHTML = '<div class="sub">暂无可回退的历史版本（服务端至少需要 2 次提交）。</div>';
+      box.innerHTML = '<div class="sub">云端暂无历史版本。</div>';
       return list;
     }
     // 简介：优先用 /api/history 返回的 note；旧服务端没有该字段时回退到 /api/commit 的 patch 里找 /note
@@ -6001,12 +6029,55 @@ async function cloudLoadHistory(inner) {
       } catch (e) { return ''; }
     }));
     box.innerHTML = list.map((h, i) =>
-      `<div class="stat-line"><span><b>${i === 0 ? '上一步' : '前 ' + (i + 1) + ' 步'}</b> · ${esc(bjFormat(h.created_at))} · ${h.ops ?? 0} 处变更 · ts=${h.ts}` +
+      `<div class="stat-line"><span><b>${i === 0 ? '最新 · 当前版本' : (i === 1 ? '上一步' : '前 ' + i + ' 步')}</b> · ${esc(bjFormat(h.created_at))} · ${h.ops ?? 0} 处变更 · ts=${h.ts}` +
       `<br><span class="sub">简介：${esc(notes[i] || '（无）')}</span></span>` +
-      `<button class="btn sm" data-rollback="${h.ts}">回退到此版本</button></div>`).join('');
+      (i === 0
+        ? `<span class="badge ok">最新</span><button class="btn sm primary" data-pull="${h.ts}">拉取此版本</button>`
+        : `<button class="btn sm" data-rollback="${h.ts}">回退到此版本</button>`) + '</div>').join('');
     box.querySelectorAll('[data-rollback]').forEach((b) => b.addEventListener('click', () => cloudRollback(Number(b.dataset.rollback))));
+    box.querySelectorAll('[data-pull]').forEach((b) => b.addEventListener('click', () => cloudPullVersion(Number(b.dataset.pull))));
     return list;
   } finally { if (!inner) { cloudSyncBusy = false; closeCloudProgress(); } }
+}
+
+/**
+ * 历史第一条（云端最新版本）的「拉取此版本」按钮：
+ * 强制取云端当前最新完整数据覆盖本地（即使本地时间戳领先或相等）。
+ */
+async function cloudPullVersion(ts) {
+  if (cloudSyncBusy) return;
+  if (!cloud.username || !cloud.token) { cloudStatus('请先填写用户名与授权 token', true); return; }
+  cloudSyncBusy = true;
+  cloudProgress('拉取云端版本…', 30, '正在获取云端最新数据…');
+  try {
+    // ts=0 + full=1：无论本地时间戳处于什么状态，都返回服务器当前最新的完整数据
+    let out;
+    try {
+      out = await cloudRequest(cloud, '/api/data?ts=0&full=1', 'GET');
+    } catch (e) {
+      if (e.status === 400 && e.body && e.body.error === 'missing_data') {
+        cloudStatus('云端还没有上传过数据。', true);
+        return;
+      }
+      throw e;
+    }
+    if (out.status !== 'behind' || !out.data) throw new Error('服务端返回异常：' + JSON.stringify(out));
+    cloudProgress('拉取云端版本…', 70, '正在应用云端数据…');
+    cloudApplyDoc(out.data);
+    cloud.ts = out.ts; cloud.cache = out.data; cloud.lastSyncAt = bjNowISO();
+    if (typeof out.data.note === 'string') cloud.note = out.data.note;
+    saveCloud(cloud);
+    const n = $('#cloudNote'); if (n && cloud.note) n.value = cloud.note;
+    cloudProgress('拉取云端版本…', 90, '正在刷新版本历史…');
+    await cloudLoadHistory(true);
+    cloudStatus(`已拉取云端最新版本 ts=${out.ts}${cloud.note ? ' · 简介：' + cloud.note : ''}`);
+  } catch (e) {
+    const msg = e.name === 'AbortError' ? '请求超时' : e.message;
+    cloudStatus('拉取失败：' + msg, true);
+  } finally {
+    cloudSyncBusy = false;
+    closeCloudProgress();
+  }
 }
 
 async function cloudRollback(toTs) {
@@ -6121,6 +6192,7 @@ function doImportJson(raw) {
   app.refreshZone();
   renderAll();
   restorePlanFromBaseline(st, grids);
+  app.stale = false;
   renderAll();
   persist();
   toast(`导入成功：已原样还原 ${grids.length} 块摆放、库存、录入条目、采摘状态、地图与参数`);
@@ -6150,10 +6222,10 @@ function bindImportExport() {
       app.recalcMinimal(); renderAll();
       return '已按最少改动更新摆放';
     }, UPDATE_FRAMES, 100);
-    else if (act === 'advanceDay') withProgress('推进次日（花苞恢复花朵）', () => {
-      actAdvanceDay(app.state); app.recalcMinimal(); renderAll();
-      return '已推进到次日：花苞恢复开放花朵';
-    }, UPDATE_FRAMES, 100);
+    else if (act === 'advanceDay') {
+      actAdvanceDay(app.state); app.markStale(); renderAll();
+      toast('已推进到次日：花苞恢复开放花朵（摆放方案待重算，点「最少改动更新」应用）');
+    }
     else if (act === 'exportJson') doExportJson();
     else if (act === 'importJson') imp();
     if (['calc', 'minimalUpdate'].includes(act)) setPane('board', false);

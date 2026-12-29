@@ -31,6 +31,7 @@
     </div>
     <div class="topbar">
       <span class="view-name" id="viewName"></span>
+      <span class="badge warn" id="staleHint" style="display:none" title="库存 / 参数 / 区块等数据已变动，当前摆放方案尚未重算；请点「重新生成」或「最少改动更新」">数据已变动 · 待重算</span>
       <button class="btn sm primary" data-act="calc" title="重新生成摆放方案">重新生成</button>
       <button class="btn sm" data-act="minimalUpdate" title="按最少改动更新摆放">最少改动更新</button>
       <button class="btn sm" data-act="advanceDay" title="推进到次日">推进次日</button>
@@ -152,7 +153,7 @@
           <option value="bud">花苞（同样可参与杂交）</option>
         </select>
       </label>
-      <button class="btn gold" id="addAdjustment">＋ 录入调整并更新摆放</button>
+      <button class="btn gold" id="addAdjustment">＋ 录入调整</button>
     </div>
     <div class="entry-list" id="adjEntries"></div>
     <div class="row" style="margin-top:10px">
@@ -164,7 +165,7 @@
   <!-- 当日新花 -->
   <section class="card pane" id="todayCard" data-pane="data">
     <h2>当日新杂交出的花 → 最少改动更新摆放 <span class="sub" style="font-weight:400">当天新出不参与当天结算，次日起可用（花苞也能参与杂交）</span></h2>
-    <div class="sub">每天结算后把新长出的花填在这里：会自动加入库存，并在<b>保留现有摆放基准</b>的前提下，优先把新花补进空格或与现有落单亲本配对；只有空间/负载不够时才移除价值最低的旧配对。橙色描边 = 本次新增，红色 × = 本次移除。<br><b>花苞与开放花朵都可参与杂交</b>，所以新花从次日起即可用；这里录的是当天结算产物，用于给<b>次日</b>排布，不必等「推进到次日」才摆进方案。</div>
+    <div class="sub">每天结算后把新长出的花填在这里：会自动加入库存（<b>不会自动重算摆放</b>），录入完点下方「按最少改动更新摆放」，会在<b>保留现有摆放基准</b>的前提下，优先把新花补进空格或与现有落单亲本配对；只有空间/负载不够时才移除价值最低的旧配对。橙色描边 = 本次新增，红色 × = 本次移除。<br><b>花苞与开放花朵都可参与杂交</b>，所以新花从次日起即可用；这里录的是当天结算产物，用于给<b>次日</b>排布，不必等「推进到次日」才摆进方案。</div>
     <div class="today-editor-head">
       <button class="btn sm" id="todayEditorToggle">收起新花录入</button>
       <span class="sub" id="todayEditorSummary"></span>
@@ -186,7 +187,7 @@
             <option value="flower">花朵（次日可用 · 可参与配对）</option>
           </select>
         </label>
-        <button class="btn gold" id="addNewFlower">＋ 录入并最少改动更新</button>
+        <button class="btn gold" id="addNewFlower">＋ 录入当日新花</button>
       </div>
       <div class="entry-list" id="todayEntries"></div>
       <div class="diff-box" id="diffBox"></div>
@@ -267,7 +268,7 @@
       <span class="badge">默认退化成同品种白品质花（实际退化前后状态可在下方自选）</span>
       <span class="badge t">摘完当场变花苞：花苞仍可参与杂交，次日恢复花朵</span>
     </div>
-    <div class="sub" style="margin-top:12px">像「当日新花」一样按条登记：选<b>退化前</b>的花种 / 花色 / 状态与株数，再选<b>退化后</b>的花色 / 状态；录入后自动扣减原花色、增加退化后花色并触发最少改动更新。摆放中的单朵退化也可用下方「按格登记表」的「标记退化」。</div>
+    <div class="sub" style="margin-top:12px">像「当日新花」一样按条登记：选<b>退化前</b>的花种 / 花色 / 状态与株数，再选<b>退化后</b>的花色 / 状态；录入后自动扣减原花色、增加退化后花色（<b>不会自动重算摆放</b>，点「按最少改动更新摆放」后生效）。摆放中的单朵退化也可用下方「按格登记表」的「标记退化」。</div>
     <div class="new-grid" style="margin-top:12px">
       <label class="field">花种
         <select id="degSp"></select>
@@ -423,7 +424,7 @@
   </section>
 </div>
 
-<!-- 弹窗：完全重算确认 + 进度 -->
+<!-- 弹窗：完全重算确认（不再显示进度条弹窗） -->
 <div class="modal-mask" id="recalcMask" style="display:none" role="dialog" aria-modal="true" aria-labelledby="recalcTitle">
   <div class="modal">
     <h3 id="recalcTitle"><span class="warn-ico">⚠</span> 完全重算将覆盖当前摆放</h3>
@@ -597,7 +598,7 @@
         <b style="font-size:13px">云端历史预览（近 10 条）</b>
         <button class="btn sm" id="cloudHistoryBtn">刷新历史</button>
       </div>
-      <div id="cloudHistoryList" class="sub">点「刷新历史」列出近 10 条可回退版本（含简介）；回退会生成一条新提交，旧历史全部保留。</div>
+      <div id="cloudHistoryList" class="sub">点「刷新历史」列出云端最近 10 条版本（最上面第一条为最新数据，含简介）；最新版本可点「拉取此版本」同步到本地，其余版本可点「回退到此版本」（会生成一条新提交，旧历史全部保留）。</div>
     </div>
     <div class="modal-actions" style="margin-top:12px">
       <button class="btn sm" id="cloudClear">清除凭据</button>
