@@ -576,7 +576,7 @@
 <div class="modal-mask" id="cloudMask" style="display:none" role="dialog" aria-modal="true" aria-labelledby="cloudTitle">
   <div class="modal" style="max-width:560px">
     <h3 id="cloudTitle"><span class="warn-ico" style="color:var(--accent)">☁</span> 云端数据同步</h3>
-    <p id="cloudIntro">接入 JsonSync 轻量云端同步：凭据只保存在<b>本浏览器</b>（localStorage），不会写入导出 JSON。数据有更新时按时间戳规则自动增量同步；旧版本地 / 云端数据均可兼容。</p>
+    <p id="cloudIntro">接入 JsonSync 轻量云端同步：凭据只保存在<b>本浏览器</b>（localStorage），不会写入导出 JSON。<b>拉取与上传都需手动点击</b>（不再自动同步）；旧版本地 / 云端数据均可兼容。</p>
     <div class="new-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
       <label class="field">服务地址
         <input type="text" id="cloudServer" placeholder="https://sync.ycitus.top" value="https://sync.ycitus.top">
@@ -587,19 +587,22 @@
       <label class="field" style="grid-column:1/-1">授权 token
         <input type="password" id="cloudToken" placeholder="已保存时留空即沿用旧 token" autocomplete="off">
       </label>
+      <label class="field" style="grid-column:1/-1">上传简介（选填）
+        <input type="text" id="cloudNote" maxlength="200" placeholder="留空默认为当前北京时间，上传后显示在云端历史预览里">
+      </label>
     </div>
     <div class="note" id="cloudStatus" style="margin-top:10px"></div>
     <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
       <div class="row" style="margin-bottom:6px">
-        <b style="font-size:13px">服务端版本回退（近 5 次）</b>
-        <button class="btn sm" id="cloudHistoryBtn">查看近 5 次版本</button>
+        <b style="font-size:13px">云端历史预览（近 10 条）</b>
+        <button class="btn sm" id="cloudHistoryBtn">刷新历史</button>
       </div>
-      <div id="cloudHistoryList" class="sub">点「查看」列出可回退版本；回退会生成一条新提交，旧历史全部保留。</div>
+      <div id="cloudHistoryList" class="sub">点「刷新历史」列出近 10 条可回退版本（含简介）；回退会生成一条新提交，旧历史全部保留。</div>
     </div>
     <div class="modal-actions" style="margin-top:12px">
-      <button class="btn sm" id="cloudLocalOnly">本次仅本地</button>
       <button class="btn sm" id="cloudClear">清除凭据</button>
-      <button class="btn sm primary" id="cloudSaveSync">保存并同步</button>
+      <button class="btn sm" id="cloudPull">拉取云端</button>
+      <button class="btn sm primary" id="cloudSaveSync">上传同步</button>
     </div>
   </div>
 </div>

@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:2b330db829c5cc9a */
+   src:1fdca3720349947d */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -3235,7 +3235,7 @@ function loadUI() {
 
 function loadCloud() {
   const ls = storage();
-  const out = { server: 'https://sync.ycitus.top', username: '', token: '', ts: 0, enabled: false, lastSyncAt: '', dirty: false, cache: null };
+  const out = { server: 'https://sync.ycitus.top', username: '', token: '', ts: 0, enabled: false, lastSyncAt: '', note: '', dirty: false, cache: null };
   if (!ls) return out;
   try {
     const s = JSON.parse(ls.getItem(CLOUD_KEY) || '{}');
@@ -3253,20 +3253,17 @@ function saveCloud(cloud) {
   try {
     ls.setItem(CLOUD_KEY, JSON.stringify({
       server: cloud.server, username: cloud.username, token: cloud.token,
-      ts: cloud.ts, enabled: cloud.enabled, lastSyncAt: cloud.lastSyncAt,
+      ts: cloud.ts, enabled: false, lastSyncAt: cloud.lastSyncAt, note: cloud.note || '',
     }));
     ls.setItem(CLOUD_CACHE_KEY, JSON.stringify({ ts: cloud.ts, data: cloud.cache || {} }));
   } catch (e) { /* 忽略 */ }
 }
 
-function cloudDoc(state) {
-  return { app: 'petit-planet-flower-planner', schema: 1, ...snapshotState(state), grids: state.baseline || [] };
-}
-
-function cloudStable(doc) {
-  const o = { ...doc };
-  delete o.savedAt; delete o.updatedAt; delete o.exportedAt;
-  return JSON.stringify(o);
+/** 云端数据：在快照基础上带一个「简介」字段（历史预览用） */
+function cloudDoc(state, note) {
+  const doc = { app: 'petit-planet-flower-planner', schema: 1, ...snapshotState(state), grids: state.baseline || [] };
+  doc.note = String(note ?? '').trim().slice(0, 200);
+  return doc;
 }
 
 function cloudApplyPatch(doc, patch) {
@@ -3298,7 +3295,11 @@ async function cloudRequest(cloud, path, method, body) {
       method, headers, signal: ctrl.signal, body: body ? JSON.stringify(body) : undefined,
     });
     let out; try { out = await r.json(); } catch (e) { out = {}; }
-    if (!r.ok) throw new Error(out.message || out.error || ('HTTP ' + r.status));
+    if (!r.ok) {
+      const err = new Error(out.message || out.error || ('HTTP ' + r.status));
+      err.status = r.status; err.body = out;
+      throw err;
+    }
     return out;
   } finally { clearTimeout(timer); }
 }
@@ -3326,7 +3327,6 @@ function stateFromCloudDoc(doc) {
   __def(__exports, "loadCloud", () => loadCloud);
   __def(__exports, "saveCloud", () => saveCloud);
   __def(__exports, "cloudDoc", () => cloudDoc);
-  __def(__exports, "cloudStable", () => cloudStable);
   __def(__exports, "cloudApplyPatch", () => cloudApplyPatch);
   __def(__exports, "cloudRequest", () => cloudRequest);
   __def(__exports, "stateFromCloudDoc", () => stateFromCloudDoc);
@@ -5375,7 +5375,7 @@ const { createState, defaultMapPositions, normalizeMapCell, computeZoneRows, dec
 const { cloneGrids, usedInGrids } = __require("js/core/sim.js");
 const { chunkCount, chunkParentCells, chunkParentSummary, currentChunkGrid, crossSuggestions, nonBudInv, freshReplan, minimalUpdate, restorePlanFromBaseline, remapCellState } = __require("js/core/planner.js");
 const { advanceDay: actAdvanceDay, recordCrossResult, removeCrossResult, resetInventory: actResetInventory, exportCrossCSV } = __require("js/core/actions.js");
-const { saveLocal, loadLocal, saveFold, loadFold, saveUI, loadUI, loadCloud, saveCloud, cloudDoc, cloudStable, cloudApplyPatch, cloudRequest, stateFromCloudDoc, buildExportDoc, parseExportDoc, validGrids, CLOUD_KEY, CLOUD_CACHE_KEY } = __require("js/core/store.js");
+const { saveLocal, loadLocal, saveFold, loadFold, saveUI, loadUI, loadCloud, saveCloud, cloudDoc, cloudApplyPatch, cloudRequest, stateFromCloudDoc, buildExportDoc, parseExportDoc, validGrids, CLOUD_KEY, CLOUD_CACHE_KEY } = __require("js/core/store.js");
 const { buildUpstreamDoc, buildIssueUrl, UP_DEFAULT_SOURCE } = __require("js/core/upstream.js");
 const { bjNowISO, bjToday, bjFileStamp, bjFormat } = __require("js/core/time.js");
 const { $, $$, esc, chipHtml, speciesOptions, colorOptions, toast, copyText, downloadText } = __require("js/app/dom.js");
@@ -5435,7 +5435,6 @@ function persist() {
   st.savedAt = bjNowISO();
   saveLocal(st);
   saveFold(st.foldState || {});
-  scheduleCloudSync();
 }
 
 /* ------------------------------------------------------------------ *
@@ -5853,11 +5852,11 @@ function bindUpstreamModal() {
 }
 
 /* ------------------------------------------------------------------ *
- * 云端同步（沿用旧版 JsonSync 协议）
+ * 云端同步（手动拉取 / 手动上传；沿用 JsonSync 协议）
  * ------------------------------------------------------------------ */
 
-let cloud = { server: 'https://sync.ycitus.top', username: '', token: '', ts: 0, enabled: false, lastSyncAt: '', dirty: false, cache: null };
-let cloudBusy = false, cloudConfirmed = false, cloudTimer = null, cloudSyncBusy = false;
+let cloud = { server: 'https://sync.ycitus.top', username: '', token: '', ts: 0, lastSyncAt: '', note: '', cache: null };
+let cloudBusy = false, cloudSyncBusy = false;
 
 function cloudProgress(title, pct, text) {
   const t = $('#cloudProgTitleTxt'), bar = $('#cloudProgBar'), tx = $('#cloudProgressText'), m = $('#cloudProgressMask');
@@ -5877,7 +5876,7 @@ function cloudStatus(msg, isErr) {
   const el = $('#cloudStatus');
   if (el) { el.className = 'note ' + (isErr ? 'danger' : 'ok'); el.textContent = msg; }
   const btn = $('#cloudBtn');
-  if (btn) btn.textContent = cloud.enabled ? '☁ 已同步' : '☁ 云端同步';
+  if (btn) btn.textContent = '☁ 云端同步';
 }
 
 function cloudApplyDoc(doc) {
@@ -5889,6 +5888,7 @@ function cloudApplyDoc(doc) {
     app.state = parsed.state;
     const st = app.state;
     const grids = parsed.grids;
+    if (typeof doc.note === 'string') cloud.note = doc.note;
     if (validGrids(grids)) {
       st.params.chunks = Math.min(8, grids.length);
       st.baseline = cloneGrids(grids);
@@ -5904,76 +5904,105 @@ function cloudApplyDoc(doc) {
   } finally { cloudBusy = false; }
 }
 
-async function cloudSync() {
+/** 手动上传：把本地当前数据（带简介）提交为新版本 */
+async function cloudUpload(noteInput) {
   if (cloudSyncBusy) return 'busy';
   if (!cloud.username || !cloud.token) throw new Error('请先填写用户名与授权 token');
   cloudSyncBusy = true;
-  let status = 'up_to_date';
-  cloudProgress('云端同步中…', 12, '正在连接云端并比较时间戳…');
+  const note = String(noteInput ?? '').trim() || bjFormat(bjNowISO());
+  cloudProgress('上传云端…', 20, '正在比较云端状态…');
   try {
-    const probe = await cloudRequest(cloud, '/api/data?ts=' + cloud.ts + '&full=1', 'GET');
-    cloudProgress('云端同步中…', 38, '已获取服务端状态，正在比对版本…');
-    const remoteEmpty = probe.ts === 0 && (!probe.data || !Object.keys(probe.data).length);
-    const beforeDoc = cloudDoc(app.state);
-    const localDirty = !!cloud.dirty || (!!cloud.cache && cloudStable(beforeDoc) !== cloudStable(cloud.cache));
-    if (remoteEmpty) {
-      cloudProgress('云端同步中…', 65, '云端为空，正在上传本地数据…');
-      const ts = Math.max(cloud.ts, Date.now()) + 1;
-      const out = await cloudRequest(cloud, '/api/data', 'PUT', { ts, data: beforeDoc });
-      cloud.ts = out.ts; cloud.cache = beforeDoc; cloud.dirty = false; status = 'saved';
-    } else if (probe.status === 'behind') {
-      cloudProgress('正在拉取云端更新…', 65, '服务端版本较新，正在回放 / 恢复本地数据…');
-      const remoteDoc = probe.data || cloudApplyPatch(cloud.cache || {}, probe.patch || []);
-      cloudApplyDoc(remoteDoc);
-      cloud.ts = probe.ts; cloud.cache = remoteDoc; cloud.dirty = false; status = 'behind';
-    } else {
-      cloud.ts = probe.ts;
-      if (probe.data) cloud.cache = probe.data;
-      if (localDirty) {
-        cloudProgress('云端同步中…', 65, '本地有更新，正在上传…');
-        const doc = cloudDoc(app.state), ts = Math.max(cloud.ts, Date.now()) + 1;
-        const out = await cloudRequest(cloud, '/api/data', 'PUT', { ts, data: doc });
-        cloud.ts = out.ts; cloud.cache = doc; cloud.dirty = false; status = 'saved';
-      }
+    let probe = null;
+    try { probe = await cloudRequest(cloud, '/api/data?ts=' + (Number(cloud.ts) || 0), 'GET'); } catch (e) { probe = null; }
+    if (probe && probe.status === 'behind' && probe.ts && probe.ts !== Number(cloud.ts)) {
+      const ok = confirm(`云端已有更新的版本（云端 ts=${probe.ts}，本地记录 ts=${cloud.ts}）。\n继续上传会用本地数据覆盖云端最新版（旧版本仍可在历史里回退），确认上传？`);
+      if (!ok) return 'cancelled';
     }
-    cloudProgress('云端同步中…', 92, '正在保存同步时间戳…');
+    const doc = cloudDoc(app.state, note);
+    const ts = Math.max(Number(cloud.ts) || 0, Date.now()) + 1;
+    cloudProgress('上传云端…', 60, '正在提交本地数据…');
+    const out = await cloudRequest(cloud, '/api/data', 'PUT', { ts, data: doc });
+    if (out.status !== 'saved') throw new Error('服务端返回异常：' + JSON.stringify(out));
+    cloud.ts = out.ts; cloud.cache = doc; cloud.note = note; cloud.lastSyncAt = bjNowISO();
+    cloudProgress('上传云端…', 96, '正在保存同步时间戳…');
     saveCloud(cloud);
+    const n = $('#cloudNote'); if (n) n.value = note;
+    cloudStatus(`上传成功：已生成版本 ts=${cloud.ts} · 简介：${note}`);
+    return 'saved';
   } catch (e) {
     const msg = e.name === 'AbortError' ? '请求超时' : e.message;
-    cloudStatus('同步失败：' + msg + (/fetch|Failed|CORS/i.test(e.message) ? '（服务端未开启 CORS 时请重新部署支持 CORS 的 server.py）' : ''), true);
+    cloudStatus('上传失败：' + msg + (/fetch|Failed|CORS/i.test(msg) ? '（服务端未开启 CORS 时请重新部署支持 CORS 的 server.py）' : ''), true);
     throw e;
-  } finally {
-    cloudSyncBusy = false;
-    closeCloudProgress();
-  }
-  cloud.enabled = true; cloudConfirmed = true; cloud.lastSyncAt = bjNowISO(); saveCloud(cloud);
-  cloudStatus('同步成功：' + (status === 'saved' ? '已上传本地更新' : status === 'behind' ? '已拉取云端更新' : '已是最新') + ' · ts=' + cloud.ts);
-  return status;
+  } finally { cloudSyncBusy = false; closeCloudProgress(); }
 }
 
-function scheduleCloudSync() {
-  if (!cloud.enabled || !cloudConfirmed || cloudBusy || cloudSyncBusy) return;
-  cloud.dirty = true;
-  clearTimeout(cloudTimer);
-  cloudTimer = setTimeout(() => { cloudSync().catch(() => {}); }, 1500);
+/** 手动拉取：把云端较新的数据应用到本地 */
+async function cloudPull() {
+  if (cloudSyncBusy) return 'busy';
+  if (!cloud.username || !cloud.token) throw new Error('请先填写用户名与授权 token');
+  cloudSyncBusy = true;
+  cloudProgress('拉取云端…', 30, '正在获取云端数据…');
+  try {
+    let probe;
+    try {
+      probe = await cloudRequest(cloud, '/api/data?ts=' + (Number(cloud.ts) || 0) + '&full=1', 'GET');
+    } catch (e) {
+      if (e.status === 400 && e.body && e.body.error === 'missing_data') {
+        cloudStatus('云端没有比本地更新的版本（本地时间戳更新）。若确认以本地为准，请点「上传同步」把本地存上去。');
+        return 'up_to_date';
+      }
+      throw e;
+    }
+    if (probe.status === 'up_to_date') {
+      cloudStatus('云端没有比本地更新的版本（已是最新）。');
+      return 'up_to_date';
+    }
+    if (probe.status !== 'behind') throw new Error('服务端返回异常：' + JSON.stringify(probe));
+    const doc = probe.data || cloudApplyPatch(cloud.cache || {}, probe.patch || []);
+    cloudProgress('拉取云端…', 70, '正在应用云端数据…');
+    cloudApplyDoc(doc);
+    cloud.ts = probe.ts; cloud.cache = doc; cloud.lastSyncAt = bjNowISO();
+    if (typeof doc.note === 'string') cloud.note = doc.note;
+    saveCloud(cloud);
+    const n = $('#cloudNote'); if (n && cloud.note) n.value = cloud.note;
+    cloudStatus(`拉取成功：已应用云端版本 ts=${cloud.ts}${cloud.note ? ' · 简介：' + cloud.note : ''}`);
+    return 'pulled';
+  } catch (e) {
+    const msg = e.name === 'AbortError' ? '请求超时' : e.message;
+    cloudStatus('拉取失败：' + msg + (/fetch|Failed|CORS/i.test(msg) ? '（服务端未开启 CORS 时请重新部署支持 CORS 的 server.py）' : ''), true);
+    throw e;
+  } finally { cloudSyncBusy = false; closeCloudProgress(); }
 }
 
 async function cloudLoadHistory(inner) {
   if (!inner && cloudSyncBusy) return [];
   if (!cloud.username || !cloud.token) throw new Error('请先配置用户名与授权 token');
-  if (!inner) { cloudSyncBusy = true; cloudProgress('读取版本历史…', 40, '正在向服务端请求近 5 次版本…'); }
+  if (!inner) { cloudSyncBusy = true; cloudProgress('读取版本历史…', 40, '正在向服务端请求近 10 条版本…'); }
   try {
     const out = await cloudRequest(cloud, '/api/history?limit=50', 'GET');
     const all = Array.isArray(out.history) ? out.history : [];
-    const list = all.slice(-6, -1).reverse();
+    const list = all.slice(-11, -1).reverse(); // 最近 10 条可回退版本（不含最新）
     const box = $('#cloudHistoryList');
     if (!box) return list;
     if (!list.length) {
       box.innerHTML = '<div class="sub">暂无可回退的历史版本（服务端至少需要 2 次提交）。</div>';
       return list;
     }
+    // 简介：优先用 /api/history 返回的 note；旧服务端没有该字段时回退到 /api/commit 的 patch 里找 /note
+    const notes = await Promise.all(list.map(async (h) => {
+      if (typeof h.note === 'string') return h.note;
+      try {
+        const c = await cloudRequest(cloud, '/api/commit/' + h.ts, 'GET');
+        let n = '';
+        for (const op of (c.commit && c.commit.patch) || []) {
+          if (op.path === '/note') n = op.op === 'remove' ? '' : String(op.value || '');
+        }
+        return n;
+      } catch (e) { return ''; }
+    }));
     box.innerHTML = list.map((h, i) =>
-      `<div class="stat-line"><span><b>${i === 0 ? '上一步' : '前 ' + (i + 1) + ' 步'}</b> · ${esc(bjFormat(h.created_at))} · ${h.ops ?? 0} 处变更 · ts=${h.ts}</span>` +
+      `<div class="stat-line"><span><b>${i === 0 ? '上一步' : '前 ' + (i + 1) + ' 步'}</b> · ${esc(bjFormat(h.created_at))} · ${h.ops ?? 0} 处变更 · ts=${h.ts}` +
+      `<br><span class="sub">简介：${esc(notes[i] || '（无）')}</span></span>` +
       `<button class="btn sm" data-rollback="${h.ts}">回退到此版本</button></div>`).join('');
     box.querySelectorAll('[data-rollback]').forEach((b) => b.addEventListener('click', () => cloudRollback(Number(b.dataset.rollback))));
     return list;
@@ -5990,7 +6019,8 @@ async function cloudRollback(toTs) {
     if (out.status !== 'rolled_back' || !out.data) throw new Error('回退响应异常：' + JSON.stringify(out));
     cloudProgress('服务端版本回退中…', 70, '正在恢复本地数据…');
     cloudApplyDoc(out.data);
-    cloud.ts = out.ts; cloud.cache = out.data; cloud.dirty = false; cloud.lastSyncAt = bjNowISO();
+    cloud.ts = out.ts; cloud.cache = out.data; cloud.lastSyncAt = bjNowISO();
+    if (typeof out.data.note === 'string') cloud.note = out.data.note;
     saveCloud(cloud);
     cloudProgress('服务端版本回退中…', 90, '正在刷新版本历史…');
     await cloudLoadHistory(true);
@@ -6004,14 +6034,20 @@ async function cloudRollback(toTs) {
 }
 
 function openCloudModal() {
-  const s = $('#cloudServer'), u = $('#cloudUser'), t = $('#cloudToken'), btn = $('#cloudSaveSync');
+  const s = $('#cloudServer'), u = $('#cloudUser'), t = $('#cloudToken'), btn = $('#cloudSaveSync'), note = $('#cloudNote');
   if (s) s.value = cloud.server || 'https://sync.ycitus.top';
   if (u) u.value = cloud.username || '';
   if (t) t.value = '';
+  if (note) {
+    note.value = '';
+    note.placeholder = cloud.note
+      ? `留空默认为当前北京时间（上次：${cloud.note}）`
+      : '留空默认为当前北京时间，上传后显示在云端历史预览里';
+  }
   const has = !!(cloud.username && cloud.token);
-  if (btn) btn.textContent = has ? '立即同步' : '保存并同步';
+  if (btn) btn.textContent = has ? '上传同步' : '保存并上传';
   cloudStatus(has
-    ? `已配置账号 ${cloud.username} · 上次同步 ${bjFormat(cloud.lastSyncAt) || '尚未同步'} · 云端 ts=${cloud.ts}（时间均为北京时间）。点「立即同步」按时间戳规则同步；云端较新会自动拉取（首次接入以云端为准）。`
+    ? `已配置账号 ${cloud.username} · 上次同步 ${bjFormat(cloud.lastSyncAt) || '尚未同步'} · 云端 ts=${cloud.ts}。拉取与上传均为手动：点「拉取云端」拿最新版本，或点「上传同步」把本地存上去（时间均为北京时间）。`
     : '尚未配置凭据。向管理员获取服务地址、用户名与 token 后填入；凭据仅保存在本浏览器，不写入导出数据。');
   const m = $('#cloudMask'); if (m) m.style.display = 'flex';
 }
@@ -6020,27 +6056,25 @@ function closeCloudModal() { const m = $('#cloudMask'); if (m) m.style.display =
 function initCloud() {
   cloud = loadCloud();
   const on = (id, ev, fn) => { const el = $('#' + id); if (el) el.addEventListener(ev, fn); };
-  on('cloudBtn', 'click', openCloudModal);
-  on('cloudHistoryBtn', 'click', () => { cloudLoadHistory().catch((e) => cloudStatus('读取历史失败：' + e.message, true)); });
-  on('cloudLocalOnly', 'click', () => {
-    cloud.enabled = false; cloudConfirmed = false; saveCloud(cloud); closeCloudModal();
-    cloudStatus('本次仅使用本地数据，未开启自动同步');
-  });
-  on('cloudSaveSync', 'click', async () => {
-    const srv = ($('#cloudServer').value.trim() || 'https://sync.ycitus.top');
-    const usr = $('#cloudUser').value.trim();
-    const tok = $('#cloudToken').value.trim() || cloud.token;
+  const withCreds = async (fn) => {
+    const srv = ($('#cloudServer') && $('#cloudServer').value.trim()) || 'https://sync.ycitus.top';
+    const usr = ($('#cloudUser') && $('#cloudUser').value.trim()) || '';
+    const tok = ($('#cloudToken') && $('#cloudToken').value.trim()) || cloud.token || '';
     if (!usr || !tok) { cloudStatus('请填写用户名与授权 token', true); return; }
     cloud.server = srv; cloud.username = usr; cloud.token = tok;
-    const btn = $('#cloudSaveSync'); btn.disabled = true;
-    try { await cloudSync(); closeCloudModal(); }
-    catch (e) { /* 详细提示留在弹窗内 */ }
-    finally { btn.disabled = false; }
-  });
+    try { await fn(); } catch (e) { cloudStatus(e.message, true); }
+  };
+  on('cloudBtn', 'click', openCloudModal);
+  on('cloudHistoryBtn', 'click', () => withCreds(() => cloudLoadHistory()));
+  on('cloudPull', 'click', () => withCreds(() => cloudPull()));
+  on('cloudSaveSync', 'click', () => withCreds(async () => {
+    const btn = $('#cloudSaveSync'); if (btn) btn.disabled = true;
+    try { await cloudUpload($('#cloudNote') ? $('#cloudNote').value : ''); }
+    finally { if (btn) btn.disabled = false; }
+  }));
   on('cloudClear', 'click', () => {
     if (!confirm('清除本浏览器保存的用户名、token 与云端缓存？本地花田数据不受影响。')) return;
-    cloud = { server: 'https://sync.ycitus.top', username: '', token: '', ts: 0, enabled: false, lastSyncAt: '', dirty: false, cache: null };
-    cloudConfirmed = false;
+    cloud = { server: 'https://sync.ycitus.top', username: '', token: '', ts: 0, lastSyncAt: '', note: '', cache: null };
     try { localStorage.removeItem(CLOUD_KEY); localStorage.removeItem(CLOUD_CACHE_KEY); } catch (e) { /* 忽略 */ }
     openCloudModal();
   });
@@ -6048,9 +6082,7 @@ function initCloud() {
   if (m) m.addEventListener('click', (e) => { if (e.target === m) closeCloudModal(); });
   const pm = $('#cloudProgressMask');
   if (pm) pm.addEventListener('click', (e) => { if (e.target === pm && !cloudSyncBusy) closeCloudProgress(); });
-  cloudStatus(cloud.enabled
-    ? `自动同步已开启 · 账号 ${cloud.username} · 上次同步 ${bjFormat(cloud.lastSyncAt) || '尚未同步'} · ts=${cloud.ts}`
-    : '云端同步未开启（点「☁ 云端同步」配置后启用）');
+  cloudStatus('云端同步为手动模式：点「☁ 云端同步」后，用「拉取云端」获取最新版本，或用「上传同步」把本地存上去。');
 }
 
 /* ------------------------------------------------------------------ *
