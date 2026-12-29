@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:e4d6486da7a3102a */
+   src:2b330db829c5cc9a */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -2476,7 +2476,7 @@ function isValidDate(s) {
  * 所有函数直接修改 state；调用方负责在之后触发重算与渲染。
  */
 
-const { ALL_RECIPES, BREEDABLE_KEYS, COLOR_TIER, DEPTH_NAME, FLOWER_BOOK, GOLD_RECIPES, ISLAND_DB, PICK_LIMIT, cdepth, ckey, cname, cellColor, cellSp, degradedToken } = __require("js/core/data.js");
+const { ALL_RECIPES, BREEDABLE_KEYS, COLOR_TIER, DEPTH_NAME, FLOWER_BOOK, GOLD_RECIPES, ISLAND_DB, PICK_LIMIT, catRankOf, cdepth, ckey, cname, cellColor, cellSp, degradedToken } = __require("js/core/data.js");
 const { defaultInv: makeDefaultInv, getCellState, getInvPick, sampleInv, setCellState } = __require("js/core/state.js");
 const { bjNowISO } = __require("js/core/time.js");
 const { crossSuggestions } = __require("js/core/planner.js");
@@ -2967,10 +2967,22 @@ function computeIslandPlan(state) {
       byIsland.get(i).miss.set(b, { tier, unlocks });
     });
   }
+  // 推荐优先级：与排布一致 —— 先看缺失花色的花种类别（限定 > 星海 > 常驻），
+  // 再看能解锁的金花路线数（有出金路线优先）、缺几种、所需档位、单趟花数
+  const islStat = (r) => {
+    const keys = [...r.miss.keys()];
+    return {
+      cat: Math.max(...keys.map((k) => catRankOf(k.split(':')[0]))),
+      unlock: new Set([].concat(...[...r.miss.values()].map((x) => x.unlocks))).size,
+      miss: r.miss.size,
+      tier: Math.min(...[...r.miss.values()].map((x) => x.tier)),
+      flowers: r.d[5] || 0,
+    };
+  };
   const rows = [...byIsland.values()].sort((a, b) => {
-    const tA = Math.min(...[...a.miss.values()].map((x) => x.tier));
-    const tB = Math.min(...[...b.miss.values()].map((x) => x.tier));
-    return b.miss.size - a.miss.size || tA - tB || (b.d[5] || 0) - (a.d[5] || 0) || a.i - b.i;
+    const A = islStat(a), B = islStat(b);
+    return (B.cat - A.cat) || (B.unlock - A.unlock) || (B.miss - A.miss)
+      || (A.tier - B.tier) || (B.flowers - A.flowers) || (a.i - b.i);
   });
   return { lines, missing, rows };
 }
