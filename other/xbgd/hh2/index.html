@@ -34,7 +34,7 @@
       <span class="badge warn" id="staleHint" style="display:none" title="库存 / 参数 / 区块等数据已变动，当前摆放方案尚未重算；请点「重新生成」或「最少改动更新」">数据已变动 · 待重算</span>
       <button class="btn sm primary" data-act="calc" title="重新生成摆放方案">重新生成</button>
       <button class="btn sm" data-act="minimalUpdate" title="按最少改动更新摆放">最少改动更新</button>
-      <button class="btn sm" data-act="advanceDay" title="推进到次日">推进次日</button>
+      <button class="btn sm" data-act="advanceDay" title="推进到次日：花苞恢复开放，并最少改动更新摆放">推进次日</button>
       <span class="sep"></span>
       <button class="btn sm" data-act="exportJson" title="完整导出数据 JSON">导出</button>
       <button class="btn sm" data-act="importJson" title="完整导入数据 JSON">导入</button>
@@ -165,11 +165,12 @@
   <!-- 当日新花 -->
   <section class="card pane" id="todayCard" data-pane="data">
     <h2>当日新杂交出的花 → 最少改动更新摆放 <span class="sub" style="font-weight:400">当天新出不参与当天结算，次日起可用（花苞也能参与杂交）</span></h2>
-    <div class="sub">每天结算后把新长出的花填在这里：会自动加入库存（<b>不会自动重算摆放</b>），录入完点下方「按最少改动更新摆放」，会在<b>保留现有摆放基准</b>的前提下，优先把新花补进空格或与现有落单亲本配对；只有空间/负载不够时才移除价值最低的旧配对。橙色描边 = 本次新增，红色 × = 本次移除。<br><b>花苞与开放花朵都可参与杂交</b>，所以新花从次日起即可用；这里录的是当天结算产物，用于给<b>次日</b>排布，不必等「推进到次日」才摆进方案。</div>
+    <div class="sub">每天结算后把新长出的花填在这里：会自动加入库存（<b>不会自动重算摆放</b>），录入完点下方「按最少改动更新摆放」，会在<b>保留现有摆放基准</b>的前提下，优先把新花补进空格或与现有落单亲本配对；只有空间/负载不够时才移除价值最低的旧配对。橙色描边 = 本次新增，红色 × = 本次移除。<br><b>花苞与开放花朵都可参与杂交</b>，所以新花从次日起即可用；这里录的是当天结算产物，用于给<b>次日</b>排布；点「推进到次日」后这里会清空（当日新花已并入库存，不会扣减）。</div>
     <div class="today-editor-head">
       <button class="btn sm" id="todayEditorToggle">收起新花录入</button>
       <span class="sub" id="todayEditorSummary"></span>
     </div>
+    <div class="row" id="todayStats" style="margin-top:8px;gap:6px"></div>
     <div id="todayEditor">
       <div class="new-grid" style="margin-top:4px">
         <label class="field">花种
@@ -304,7 +305,7 @@
       <button class="btn primary sm" id="advanceDay">推进到次日（花苞恢复花朵）</button>
       <button class="btn sm" id="clearBuds">全部恢复花朵</button>
       <button class="btn sm danger" id="clearPickState">清空采摘记录</button>
-      <span class="sub">「记录今日采摘」会 +1 次，<b>当场变花苞</b>并标为「今日已摘」；点「推进到次日」后花苞恢复为开放花朵（花苞形态也能参与杂交）。满次采摘会直接退化成白品质花。</span>
+      <span class="sub">「记录今日采摘」会 +1 次，<b>当场变花苞</b>并标为「今日已摘」；点「推进到次日」后花苞恢复为开放花朵（花苞形态也能参与杂交），并接着按当前状态做一次<b>最少改动更新摆放</b>。满次采摘会直接退化成白品质花。</span>
     </div>
     <div class="pick-scroll" style="margin-top:12px"><table class="pick-table" id="pickTable"></table></div>
     <h3 style="margin-top:16px">库存 / 闲置采集区花材的采摘与退化</h3>

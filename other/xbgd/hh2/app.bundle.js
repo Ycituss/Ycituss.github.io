@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:ecc78dbf3af65fed */
+   src:782b77e9f84b8d25 */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -2800,17 +2800,24 @@ function setCellPick(state, ci, r, c, patch) {
 }
 
 function advanceDay(state) {
+  let cells = 0, buds = 0;
   state.idleAlertsGlobal = [];
   for (const k of Object.keys(state.cellState)) {
     const st = state.cellState[k];
+    if (st.bud) cells++;
     st.bud = false; st.pickedToday = false;
     if (!st.picks && !st.degraded) delete state.cellState[k];
   }
   for (const k of Object.keys(state.invPick)) {
     const ip = state.invPick[k];
+    buds += ip.buds || 0;
     ip.buds = 0; ip.pickedToday = 0;
     if (!ip.picks && !ip.degraded) delete state.invPick[k];
   }
+  // 当日新花已并入库存，推进次日清空「当日新花」列表与图上登记（不改库存）
+  state.todayEntries = [];
+  state.crossResults = {};
+  return { cells, buds };
 }
 
 function clearAllBuds(state) {
@@ -4576,7 +4583,7 @@ function bindBoardEvents(app) {
 
 const { ALL_RECIPES, CATEGORY, COLOR_TIER, DEPTH_NAME, FLOWER_BOOK, ISLAND_DB, LOAD_PER_FLOWER, MAX_FLOWERS, PICK_LIMIT, SP_MAP, TIER_NAME, TIER_SHORT, ZONE_NAME, cdepth, ckey, cname, degradedToken, cellSp, cellColor } = __require("js/core/data.js");
 const { getCellState, getInvPick, invBuds, todayNewMap } = __require("js/core/state.js");
-const { addAdjustment, addTodayEntry, addDegenerate, addIslandLog, computeIslandPlan, computeRoutes, degStateLabel, markAllIdlePicked, recordInvPick, recordPick, markDegraded, removeDegEntry, removeIslandLog, removeTodayEntry, setInvValue, undoAdjustment, undoAllAdjustments, setCellPick, advanceDay, clearAllBuds } = __require("js/core/actions.js");
+const { addAdjustment, addTodayEntry, addDegenerate, addIslandLog, computeIslandPlan, computeRoutes, degStateLabel, markAllIdlePicked, recordInvPick, recordPick, markDegraded, removeDegEntry, removeIslandLog, removeTodayEntry, setInvValue, undoAdjustment, undoAllAdjustments, setCellPick, clearAllBuds } = __require("js/core/actions.js");
 const { $, esc, chipHtml, catBadge, colorOptions, toast, copyText } = __require("js/app/dom.js");
 
 /* ------------------------------------------------------------------ *
@@ -4706,6 +4713,18 @@ function renderToday(app) {
         ${e.cell ? `<span class="badge" style="padding:1px 6px;font-size:10px;background:#dcfce7;color:#166534">图上登记 · 区块${e.cell.ci + 1} (${e.cell.r + 1},${e.cell.c + 1})</span>` : ''}
         <button data-today-undo="${i}" title="撤销这条录入">×</button></span>`).join('');
     }
+  }
+  // 当日新花按品质（金 / 紫 / 蓝 / 白）分档统计
+  const stats = $('#todayStats');
+  if (stats) {
+    const cnt = [0, 0, 0, 0];
+    for (const e of st.todayEntries) cnt[cdepth(e.sp, e.c)] += e.n;
+    const total = cnt.reduce((a, b) => a + b, 0);
+    stats.innerHTML = `<span class="sub">当日新花共 <b>${total}</b> 株：</span>`
+      + `<span class="badge g">金 ${cnt[3]}</span>`
+      + `<span class="badge p">紫 ${cnt[2]}</span>`
+      + `<span class="badge b">蓝 ${cnt[1]}</span>`
+      + `<span class="badge">白 ${cnt[0]}</span>`;
   }
   const tn = todayNewMap(st), buds = st.todayEntries.filter((e) => e.state === 'bud').reduce((a, e) => a + e.n, 0);
   const note = $('#todayNote');
@@ -5281,9 +5300,7 @@ function bindPanelEvents(app) {
       app.markStale(); app.render();
     });
   }
-  on('advanceDay', 'click', () => {
-    advanceDay(st); app.markStale(); app.render(); toast('已推进到次日：花苞恢复开放花朵（摆放方案待重算）');
-  });
+  on('advanceDay', 'click', () => app.advanceDayAction());
   on('clearBuds', 'click', () => { clearAllBuds(st); app.markStale(); app.render(); });
   on('clearPickState', 'click', () => {
     if (!confirm('清空所有格子的采摘 / 花苞 / 退化状态？（不会改动库存与摆放）')) return;
@@ -5560,6 +5577,7 @@ const app = {
     this.markStale();
     return true;
   },
+  advanceDayAction() { advanceDayWithReplan(); },
   openCodexModal() { openCodexModal(); },
   openResultModal(ci, r, c) { openResultModal(ci, r, c); },
   askFreshReplan() { askFreshReplan(); },
@@ -5705,6 +5723,22 @@ function askFreshReplan() {
   if (b) b.textContent = '先导出备份';
   setRecalcProgress(0, '准备中…', '正在计算，请勿关闭页面…');
   if (m) m.style.display = 'flex';
+}
+
+/**
+ * 推进次日：花苞恢复开放、清「今日已摘」标记，然后按新一天的状态做「最少改动更新摆放」
+ * （顶栏「推进次日」与采摘面板按钮共用；进度弹窗只在用户点按钮时出现）。
+ */
+function advanceDayWithReplan() {
+  withProgress('推进次日（花苞恢复花朵）', () => {
+    const r = actAdvanceDay(app.state);
+    app.recalcMinimal();
+    renderAll();
+    const parts = [];
+    if (r && r.cells) parts.push(`恢复 ${r.cells} 格花苞`);
+    if (r && r.buds) parts.push(`恢复 ${r.buds} 株库存花苞`);
+    return `已推进到次日${parts.length ? '：' + parts.join('、') : '（当前没有花苞 / 今日已摘标记）'}，已按最少改动更新摆放`;
+  }, UPDATE_FRAMES, 100);
 }
 
 function doFreshReplan() {
@@ -6341,10 +6375,7 @@ function bindImportExport() {
       app.recalcMinimal(); renderAll();
       return '已按最少改动更新摆放';
     }, UPDATE_FRAMES, 100);
-    else if (act === 'advanceDay') {
-      actAdvanceDay(app.state); app.markStale(); renderAll();
-      toast('已推进到次日：花苞恢复开放花朵（摆放方案待重算，点「最少改动更新」应用）');
-    }
+    else if (act === 'advanceDay') advanceDayWithReplan();
     else if (act === 'exportJson') doExportJson();
     else if (act === 'importJson') imp();
     if (['calc', 'minimalUpdate'].includes(act)) setPane('board', false);
