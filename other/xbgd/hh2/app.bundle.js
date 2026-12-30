@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:4f27d4d9aa69d5b0 */
+   src:25a815bbdf64508d */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -5740,6 +5740,21 @@ function persist() {
   saveFold(st.foldState || {});
 }
 
+/**
+ * 用新 state 替换当前状态，但保留 app.state 的对象身份。
+ * 面板 / 地图等事件绑定在初始化时捕获了当时的 state 引用；若直接 `app.state = newObj`，
+ * 这些事件仍会改旧对象，出现「提示成功但库存 / 记录没变」。这里把新内容原地合并进当前对象，
+ * 并删掉新 state 里没有的临时字段（currentPlan / diffInfo 等）。
+ */
+function swapState(next) {
+  if (!next) return app.state;
+  if (!app.state || app.state === next) { app.state = next; return next; }
+  const cur = app.state;
+  for (const k of Object.keys(cur)) if (!(k in next)) delete cur[k];
+  Object.assign(cur, next);
+  return cur;
+}
+
 /** 顶栏「数据已变动 · 待重算」提示 */
 function syncStaleHint() {
   const el = $('#staleHint');
@@ -6215,8 +6230,7 @@ function cloudApplyDoc(doc) {
   try {
     const parsed = stateFromCloudDoc(doc);
     if (!parsed) return false;
-    app.state = parsed.state;
-    const st = app.state;
+    const st = swapState(parsed.state);
     const grids = parsed.grids;
     if (typeof doc.note === 'string') cloud.note = doc.note;
     if (validGrids(grids)) {
@@ -6488,13 +6502,13 @@ function doImportJson(raw) {
       st.baseInv = null;
     }
   }
-  app.state = st;
-  st.params.chunks = Math.min(8, grids.length);
-  st.baseline = cloneGrids(grids);
-  syncMapCells(st);
+  const cur = swapState(st);
+  cur.params.chunks = Math.min(8, grids.length);
+  cur.baseline = cloneGrids(grids);
+  syncMapCells(cur);
   app.refreshZone();
   renderAll();
-  restorePlanFromBaseline(st, grids);
+  restorePlanFromBaseline(cur, grids);
   app.stale = false;
   renderAll();
   persist();
