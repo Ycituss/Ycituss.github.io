@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:153be89d87619906 */
+   src:ecc78dbf3af65fed */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -2476,9 +2476,10 @@ function isValidDate(s) {
  * 所有函数直接修改 state；调用方负责在之后触发重算与渲染。
  */
 
-const { ALL_RECIPES, BREEDABLE_KEYS, COLOR_TIER, DEPTH_NAME, FLOWER_BOOK, GOLD_RECIPES, ISLAND_DB, PICK_LIMIT, catRankOf, cdepth, ckey, cname, cellColor, cellSp, degradedToken } = __require("js/core/data.js");
+const { ALL_RECIPES, BREEDABLE_KEYS, CAPS, COLOR_TIER, DEPTH_NAME, FLOWER_BOOK, GOLD_RECIPES, ISLAND_DB, PICK_LIMIT, catRankOf, cdepth, ckey, cname, cellColor, cellSp, degradedToken } = __require("js/core/data.js");
 const { defaultInv: makeDefaultInv, getCellState, getInvPick, sampleInv, setCellState } = __require("js/core/state.js");
 const { bjNowISO } = __require("js/core/time.js");
+const { neededPairs } = __require("js/core/sim.js");
 const { crossSuggestions } = __require("js/core/planner.js");
 
 /* ------------------------------------------------------------------ *
@@ -2937,54 +2938,149 @@ function goldBaseNeeds(sp, color, seen = new Set()) {
   return [key];
 }
 
+/**
+ * 某花色展开为基础色（品质 0）的每单位需求。
+ * 如冰凌花金线 1 对（W+B→G，B=W+H，H=W+O）= 3 株 W + 1 株 O。
+ */
+function baseNeedOf(sp, color, memo = {}) {
+  const key = `${sp}:${color}`;
+  if (memo[key]) return memo[key];
+  const info = FLOWER_BOOK[sp];
+  if (!info || !info.colors[color]) return (memo[key] = {});
+  if (info.colors[color][3] === 0) return (memo[key] = { [key]: 1 });
+  const rec = Object.entries(info.recipes).find(([, v]) => v[1] === color);
+  if (!rec) return (memo[key] = { [key]: 1 });
+  const out = {};
+  for (const ch of rec[0]) {
+    for (const [bk, n] of Object.entries(baseNeedOf(sp, ch, memo))) out[bk] = (out[bk] || 0) + n;
+  }
+  return (memo[key] = out);
+}
+
+/**
+ * 星海采集计划（两阶段）：
+ * 1) missing：有金花路线的基础色还没拿到（库存 0）→ 优先去能拿到的岛；
+ * 2) boost：基础色都已齐 → 按每条金线「当前基础色库存可支撑的对数」找最卡的瓶颈基础色，
+ *    继续推荐能采到这些瓶颈色的岛去补亲本数量（提高金花产能）。
+ */
 function computeIslandPlan(state) {
   const inv = state.inv;
   const lines = [];
   for (const [sp, info] of Object.entries(FLOWER_BOOK)) {
     for (const [k, v] of Object.entries(info.recipes)) {
       const res = v[1];
-      if (info.colors[res] && info.colors[res][3] === 3) {
-        lines.push({
-          sp, res, label: info.name + '·' + info.colors[res][0],
-          bases: [...new Set([...goldBaseNeeds(sp, k[0]), ...goldBaseNeeds(sp, k[1])])],
-        });
+      if (!(info.colors[res] && info.colors[res][3] === 3)) continue;
+      const need = {};
+      for (const ch of k) {
+        for (const [bk, n] of Object.entries(baseNeedOf(sp, ch))) need[bk] = (need[bk] || 0) + n;
       }
+      lines.push({ sp, res, label: info.name + '·' + info.colors[res][0], bases: Object.keys(need), need, key: k });
     }
   }
   const missing = {};
   for (const ln of lines) {
     for (const b of ln.bases) {
-      const [sp, c] = b.split(':');
       if (!(inv[b] > 0)) (missing[b] = missing[b] || []).push(ln.label);
     }
   }
-  const byIsland = new Map();
-  for (const [b, unlocks] of Object.entries(missing)) {
-    const [sp, c] = b.split(':'), tier = (COLOR_TIER[sp] && COLOR_TIER[sp][c]) || 0;
-    ISLAND_DB.forEach((d, i) => {
-      if (!d[6].includes(b)) return;
-      if (!byIsland.has(i)) byIsland.set(i, { i, d, miss: new Map() });
-      byIsland.get(i).miss.set(b, { tier, unlocks });
-    });
+  const P = state.params || {};
+  const p = Number(P.p) || 0.406, q = Number(P.q) || 0.2913;
+  const conf = Number(P.confidence) || 0.999;
+  // 金花子代只能来自新色判定：有效产率 = p×q；打满金花日上限所需对数
+  const goalPairs = Math.max(1, Math.ceil(neededPairs(CAPS[3], p * q, conf)));
+
+  // 每条金线按当前基础色库存可支撑的对数，以及瓶颈基础色（∞ 基础色不构成瓶颈）
+  for (const ln of lines) {
+    const caps = Object.entries(ln.need)
+      .filter(([b]) => inv[b] !== Infinity)
+      .map(([b, per]) => ({ b, per, stock: inv[b] || 0, pairs: Math.floor((inv[b] || 0) / per) }));
+    ln.goalPairs = goalPairs;
+    if (!caps.length) { ln.pairs = Infinity; ln.bottlenecks = []; ln.caps = []; continue; }
+    const minPairs = Math.min(...caps.map((x) => x.pairs));
+    ln.pairs = minPairs;
+    ln.caps = caps;
+    ln.bottlenecks = caps.filter((x) => x.pairs === minPairs).map((x) => x.b);
   }
-  // 推荐优先级：与排布一致 —— 先看缺失花色的花种类别（限定 > 星海 > 常驻），
-  // 再看能解锁的金花路线数（有出金路线优先）、缺几种、所需档位、单趟花数
-  const islStat = (r) => {
-    const keys = [...r.miss.keys()];
+
+  // ---------- 阶段一：补缺（0 → 1） ----------
+  if (Object.keys(missing).length) {
+    const byIsland = new Map();
+    for (const [b, unlocks] of Object.entries(missing)) {
+      const [sp, c] = b.split(':'), tier = (COLOR_TIER[sp] && COLOR_TIER[sp][c]) || 0;
+      ISLAND_DB.forEach((d, i) => {
+        if (!d[6].includes(b)) return;
+        if (!byIsland.has(i)) byIsland.set(i, { i, d, miss: new Map() });
+        byIsland.get(i).miss.set(b, { tier, unlocks });
+      });
+    }
+    // 推荐优先级：与排布一致 —— 先看缺失花色的花种类别（限定 > 星海 > 常驻），
+    // 再看能解锁的金花路线数（有出金路线优先）、缺几种、所需档位、单趟花数
+    const islStat = (r) => {
+      const keys = [...r.miss.keys()];
+      return {
+        cat: Math.max(...keys.map((k) => catRankOf(k.split(':')[0]))),
+        unlock: new Set([].concat(...[...r.miss.values()].map((x) => x.unlocks))).size,
+        miss: r.miss.size,
+        tier: Math.min(...[...r.miss.values()].map((x) => x.tier)),
+        flowers: r.d[5] || 0,
+      };
+    };
+    const rows = [...byIsland.values()].sort((a, b) => {
+      const A = islStat(a), B = islStat(b);
+      return (B.cat - A.cat) || (B.unlock - A.unlock) || (B.miss - A.miss)
+        || (A.tier - B.tier) || (B.flowers - A.flowers) || (a.i - b.i);
+    });
+    return { lines, missing, rows, stage: 'missing', goalPairs };
+  }
+
+  // ---------- 阶段二：补量（基础色已齐，继续补瓶颈基础色数量） ----------
+  const baseInfo = new Map(); // base -> { tier, pairs, lines: [{label, pairs}] }
+  for (const ln of lines) {
+    for (const b of ln.bottlenecks) {
+      if (!baseInfo.has(b)) {
+        const [sp, c] = b.split(':');
+        baseInfo.set(b, { tier: (COLOR_TIER[sp] && COLOR_TIER[sp][c]) || 0, pairs: ln.pairs, lines: [] });
+      }
+      const e = baseInfo.get(b);
+      e.lines.push({ label: ln.label, pairs: ln.pairs });
+      e.pairs = Math.min(e.pairs, ln.pairs);
+    }
+  }
+  const byIsland = new Map();
+  ISLAND_DB.forEach((d, i) => {
+    if (!d[6].length) return;
+    const hits = d[6].filter((b) => baseInfo.has(b));
+    if (!hits.length) return;
+    const miss = new Map();
+    for (const b of hits) {
+      const bi = baseInfo.get(b);
+      miss.set(b, {
+        tier: bi.tier,
+        unlocks: [...new Set(bi.lines.map((x) => x.label))],
+        pairs: bi.pairs,
+        lines: bi.lines,
+      });
+    }
+    byIsland.set(i, { i, d, miss });
+  });
+  const boostStat = (r) => {
+    const ms = [...r.miss.values()];
     return {
-      cat: Math.max(...keys.map((k) => catRankOf(k.split(':')[0]))),
-      unlock: new Set([].concat(...[...r.miss.values()].map((x) => x.unlocks))).size,
-      miss: r.miss.size,
-      tier: Math.min(...[...r.miss.values()].map((x) => x.tier)),
+      cat: Math.max(...[...r.miss.keys()].map((k) => catRankOf(k.split(':')[0]))),
+      pairs: Math.min(...ms.map((x) => x.pairs)),
+      size: r.miss.size,
+      tier: Math.min(...ms.map((x) => x.tier)),
       flowers: r.d[5] || 0,
     };
   };
+  // 排序：先类别（限定 > 星海 > 常驻）→ 最卡的金线（可支撑对数越少越优先）
+  // → 一次能补的瓶颈色种数 → 所需档位低 → 单趟花数多
   const rows = [...byIsland.values()].sort((a, b) => {
-    const A = islStat(a), B = islStat(b);
-    return (B.cat - A.cat) || (B.unlock - A.unlock) || (B.miss - A.miss)
+    const A = boostStat(a), B = boostStat(b);
+    return (B.cat - A.cat) || (A.pairs - B.pairs) || (B.size - A.size)
       || (A.tier - B.tier) || (B.flowers - A.flowers) || (a.i - b.i);
   });
-  return { lines, missing, rows };
+  return { lines, missing, rows, stage: 'boost', goalPairs };
 }
 
 /* ------------------------------------------------------------------ *
@@ -3073,6 +3169,7 @@ function setCodexAll(state, mode) {
   __def(__exports, "routeDays", () => routeDays);
   __def(__exports, "computeRoutes", () => computeRoutes);
   __def(__exports, "goldBaseNeeds", () => goldBaseNeeds);
+  __def(__exports, "baseNeedOf", () => baseNeedOf);
   __def(__exports, "computeIslandPlan", () => computeIslandPlan);
   __def(__exports, "buildCrossRecords", () => buildCrossRecords);
   __def(__exports, "exportCrossCSV", () => exportCrossCSV);
@@ -4963,23 +5060,30 @@ function renderIslandLogs(app) {
 
 function renderIslandPlan(app) {
   const st = app.state;
-  const { lines, missing, rows } = computeIslandPlan(st);
+  const { lines, missing, rows, stage, goalPairs } = computeIslandPlan(st);
   const box = $('#islandPlan');
   if (!box) return '';
   const readyEl = $('#islandReady'), foot = $('#islandPlanFoot');
   if (!rows.length) {
-    box.innerHTML = '<div class="note ok" style="margin:0">7 条金花路线所需的<b>基础花色已全部齐备</b>，无需再专程登岛采花；直接按「路线与说明 → 金花路线与亲本缺口」排布培育即可。</div>';
+    box.innerHTML = '<div class="note ok" style="margin:0">7 条金花路线的基础色与数量都已足够（无限或高库存），暂无需继续登岛补量；直接按「路线与说明 → 金花路线与亲本缺口」排布培育即可。</div>';
     if (readyEl) readyEl.style.display = 'none';
-    if (foot) foot.textContent = '金花基础色已齐';
+    if (foot) foot.textContent = '无需登岛补量';
     return '';
   }
-  let html = '<table class="plan-table"><thead><tr><th>顺序</th><th>区域 / 星屿</th><th>要采的花色（所需档位）</th><th>解锁金花</th><th>花数</th><th>操作</th></tr></thead><tbody>';
+  const boost = stage === 'boost';
+  let html = boost
+    ? `<div class="note ok" style="margin-bottom:8px"><b>基础色已齐 → 进入补量阶段</b>：7 条金花路线都已能开育，但按现有基础色库存，每条线能配的对数有限（打满金花日上限约需 ${goalPairs} 对）。下面按 <b>限定 &gt; 星海 &gt; 常驻</b> 与「最卡瓶颈（可支撑对数最少）」推荐继续去这些岛补亲本数量。</div>`
+    : '';
+  html += '<table class="plan-table"><thead><tr><th>顺序</th><th>区域 / 星屿</th><th>要采的花色（所需档位）</th><th>' + (boost ? '瓶颈金线（当前可支撑）' : '解锁金花') + '</th><th>花数</th><th>操作</th></tr></thead><tbody>';
   rows.forEach((r, idx) => {
     const cells = [...r.miss.entries()].sort((a, b) => a[1].tier - b[1].tier).map(([b, o]) => {
       const [sp, c] = b.split(':');
-      return `<span class="badge ${o.tier === 0 ? '' : o.tier === 1 ? 'b' : 'g'}" style="padding:2px 6px;margin:1px 2px">${chipHtml(sp, c, 'sm')}${esc(FLOWER_BOOK[sp].name)}·${esc(cname(sp, c))} <span class="tier-pill t${o.tier}">${TIER_SHORT[o.tier]}</span></span>`;
+      const extra = (boost && o.pairs !== undefined && o.pairs !== Infinity) ? ` <span class="sub">仅够 ${o.pairs} 对</span>` : '';
+      return `<span class="badge ${o.tier === 0 ? '' : o.tier === 1 ? 'b' : 'g'}" style="padding:2px 6px;margin:1px 2px">${chipHtml(sp, c, 'sm')}${esc(FLOWER_BOOK[sp].name)}·${esc(cname(sp, c))} <span class="tier-pill t${o.tier}">${TIER_SHORT[o.tier]}</span>${extra}</span>`;
     }).join('');
-    const unlocks = [...new Set([].concat(...[...r.miss.values()].map((o) => o.unlocks)))].join(' / ');
+    const unlocks = boost
+      ? [...new Set([].concat(...[...r.miss.values()].map((o) => (o.lines || []).map((x) => `${x.label}（${x.pairs === Infinity ? '∞' : x.pairs} 对）`))))].join(' / ')
+      : [...new Set([].concat(...[...r.miss.values()].map((o) => o.unlocks)))].join(' / ');
     html += `<tr class="r${Math.min(2, idx + 1)}"><td><b>${idx + 1}</b></td><td><b>${esc(r.d[1])}</b><br><span class="sub">${ZONE_NAME[r.d[0]]} · 别名${esc(r.d[2])} · 漂流星×${r.d[4]}</span></td>
       <td>${cells}</td><td>${esc(unlocks)}</td><td>${r.d[5] ? '×' + r.d[5] : '<span class="sub">未标</span>'}</td>
       <td><button class="btn sm" data-goto="${r.i}">填入收获</button></td></tr>`;
@@ -4987,12 +5091,27 @@ function renderIslandPlan(app) {
   html += '</tbody></table>';
   box.innerHTML = html;
   const ready = lines.filter((ln) => ln.bases.every((b) => st.inv[b] > 0)).map((ln) => ln.label);
+  const pairsTxt = lines.map((ln) => `${ln.label} ${ln.pairs === Infinity ? '∞' : ln.pairs} 对`).join(' / ');
   if (readyEl) {
     readyEl.style.display = 'block';
-    readyEl.innerHTML = `<b>基础色已齐、可直接开育的金花（${ready.length} 条）：</b>${esc(ready.join(' / '))}。仍缺 ${Object.keys(missing).length} 种基础花色，集中在 ${rows.length} 座岛。`;
+    readyEl.innerHTML = boost
+      ? `<b>7 条金花路线基础色已齐</b>；按现有基础色库存可支撑对数：${esc(pairsTxt)}；打满金花日上限约需 ${goalPairs} 对（各线共享上限）。缺的不是「有没有」而是「够不够」，继续补最卡的基础色才能提高产量。`
+      : `<b>基础色已齐、可直接开育的金花（${ready.length} 条）：</b>${esc(ready.join(' / '))}。仍缺 ${Object.keys(missing).length} 种基础花色，集中在 ${rows.length} 座岛。`;
   }
-  if (foot) foot.textContent = `当前缺 ${Object.keys(missing).length} 种基础花色，最优 ${rows.length} 座岛`;
-  return rows.map((r, idx) => `${idx + 1}. ${ZONE_NAME[r.d[0]]} · ${r.d[1]}（别名${r.d[2]}）：${[...r.miss.entries()].map(([b, o]) => { const [sp, c] = b.split(':'); return FLOWER_BOOK[sp].name + '·' + cname(sp, c) + '（' + TIER_SHORT[o.tier] + '）'; }).join('、')} → ${[...new Set([].concat(...[...r.miss.values()].map((o) => o.unlocks)))].join(' / ')}`).join('\n');
+  if (foot) foot.textContent = boost
+    ? `基础色已齐 · 补量阶段（最卡金线 ${Math.min(...lines.map((l) => l.pairs))} 对）`
+    : `当前缺 ${Object.keys(missing).length} 种基础花色，最优 ${rows.length} 座岛`;
+  return rows.map((r, idx) => {
+    const per = [...r.miss.entries()].map(([b, o]) => {
+      const [sp, c] = b.split(':');
+      const suf = boost && o.pairs !== undefined && o.pairs !== Infinity ? `（仅够${o.pairs}对）` : '';
+      return FLOWER_BOOK[sp].name + '·' + cname(sp, c) + '（' + TIER_SHORT[o.tier] + suf + '）';
+    }).join('、');
+    const why = boost
+      ? [...new Set([].concat(...[...r.miss.values()].map((o) => (o.lines || []).map((x) => `${x.label}（${x.pairs} 对）`))))].join(' / ')
+      : [...new Set([].concat(...[...r.miss.values()].map((o) => o.unlocks)))].join(' / ');
+    return `${idx + 1}. ${ZONE_NAME[r.d[0]]} · ${r.d[1]}（别名${r.d[2]}）：${per} → ${why}`;
+  }).join('\n');
 }
 
 /* ------------------------------------------------------------------ *
@@ -5267,7 +5386,7 @@ function bindPanelEvents(app) {
   });
   on('copyIslandPlan', 'click', async () => {
     const txt = renderIslandPlan(app);
-    if (!txt) { toast('基础色已齐，无需计划', true); return; }
+    if (!txt) { toast('无需登岛计划（基础色与数量都已足够）', true); return; }
     const ok = await copyText(txt);
     toast(ok ? '已复制下一步计划' : '复制失败', !ok);
   });
