@@ -481,7 +481,19 @@ body.workbench .rule b{color:#b45309}
 .cloud-hist .hrow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:12px;background:#fff}
 .cloud-hist .hrow:first-child{background:#F4FAF5;border-color:#BFD8C5}
 .cloud-hist .hts{font-weight:800;color:var(--green);font-family:ui-monospace,monospace}
-.cloud-hist .hmeta{color:var(--ink3);flex:1}
+.cloud-hist .hmeta{color:var(--ink3);flex:1;min-width:0}
+.cloud-hist .hnote{display:block;margin-top:3px;color:var(--ink2);font-size:11.5px;word-break:break-word}
+.cloud-note{width:100%;padding:7px 9px;border:1px solid #d0d5dd;border-radius:8px;font:inherit;font-size:12.5px;color:var(--ink);box-sizing:border-box}
+/* 重算全局防误触弹窗 */
+.recalc-mask{position:fixed;inset:0;z-index:10020;background:rgba(15,23,42,.48);display:flex;align-items:center;justify-content:center;padding:20px}
+.recalc-mask[hidden]{display:none}
+.recalc-card{width:min(430px,100%);background:#fff;border-radius:14px;box-shadow:0 18px 50px rgba(16,24,40,.3);padding:20px 22px}
+.recalc-card h2{font-size:16px;color:#14532d;margin:0 0 9px;display:flex;align-items:center;gap:7px}
+.recalc-detail{border:1px solid var(--line);border-radius:10px;background:#FAFCF9;padding:9px 12px;font-size:12.5px;color:var(--ink2);line-height:1.7}
+.recalc-detail b{color:var(--ink)}
+.recalc-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+.recalc-progress{position:fixed;inset:0;z-index:10030;background:rgba(15,23,42,.36);display:flex;align-items:center;justify-content:center;padding:20px}
+.recalc-progress[hidden]{display:none}
 @media(max-width:640px){.cloud-form{grid-template-columns:1fr}}
 @media(max-width:1020px){body.workbench{display:block;height:auto;overflow:auto}body.workbench .top{position:sticky;top:0}.sidenav{position:sticky;top:55px;height:auto;display:flex;flex-wrap:nowrap;overflow-x:auto;border-right:0;border-bottom:1px solid var(--wb-line);padding:6px 8px;gap:4px;z-index:40}.nav-group,.nav-foot{display:none}.nav-item{width:auto;flex:none;padding:7px 11px;margin:0}.mark-layout{grid-template-columns:1fr}}
 @media(max-width:640px){body.workbench .wrap{padding:12px}.grid{--cell:27px}.summary{grid-template-columns:1fr 1fr}}
@@ -497,7 +509,7 @@ body.workbench .rule b{color:#b45309}
       <button type="button" class="wb-btn primary sm" id="btnNextDayTop" title="计算成熟状态 → 在本轮成熟格上标丰硕/奇异/果王 → 结算并重算布局">⏭ 推进到下一天</button>
       <button type="button" class="wb-btn sm" id="btnRecalcTop" title="按当前库存重算布局">↻ 重算布局</button>
       <span class="sep"></span>
-      <button type="button" class="wb-btn sm" id="btnCloud" title="云端同步设置、立即同步与近 5 次版本回退"><span class="cloud-dot" id="cloudDot"></span>☁️ 云端同步</button>
+      <button type="button" class="wb-btn sm" id="btnCloud" title="云端同步设置、手动拉取与提交、近 10 次版本回退"><span class="cloud-dot" id="cloudDot"></span>☁️ 云端同步</button>
       <button type="button" class="wb-btn sm" id="navToggle" title="收起 / 展开侧栏">⇤</button>
     </div>
   </div>
@@ -818,7 +830,7 @@ body.workbench .rule b{color:#b45309}
       <div class="cloud-section" id="cloudConfirmBox">
         <div class="cloud-confirm" id="cloudConfirmInfo"></div>
         <div class="wb-row" style="margin-top:10px">
-          <button type="button" class="wb-btn primary" id="btnCloudYes">☁️ 开启并同步</button>
+          <button type="button" class="wb-btn primary" id="btnCloudYes">☁️ 开启云端（手动同步）</button>
           <button type="button" class="wb-btn" id="btnCloudLocalOnly">💻 本次仅本地使用</button>
           <button type="button" class="wb-btn" id="btnCloudEditCred">⚙️ 修改凭据 / 服务地址</button>
         </div>
@@ -842,10 +854,13 @@ body.workbench .rule b{color:#b45309}
 
       <div class="cloud-section" id="cloudStatusBox" hidden>
         <div class="cloud-status" id="cloudStatus"></div>
+        <div style="margin-top:10px">
+          <label class="wb-sub" for="cloudNote" style="display:block;margin-bottom:4px">本次上传简介（note，留空默认当前北京时间，最多 200 字）</label>
+          <input type="text" id="cloudNote" class="cloud-note" maxlength="200" placeholder="例如：第 14 天番茄 2×2 果王阵结算 → 留空自动填当前北京时间" autocomplete="off">
+        </div>
         <div class="wb-row" style="margin-top:9px">
-          <button type="button" class="wb-btn primary sm" id="btnCloudSyncNow">↑ 立即同步</button>
+          <button type="button" class="wb-btn primary sm" id="btnCloudSyncNow">↑ 同步到云端</button>
           <button type="button" class="wb-btn sm" id="btnCloudPull">↓ 拉取云端</button>
-          <button type="button" class="wb-btn sm" id="btnCloudToggleAuto">⏸ 暂停自动同步</button>
           <button type="button" class="wb-btn sm" id="btnCloudForget">清除本机凭据</button>
           <button type="button" class="wb-btn primary sm" id="btnCloudDone">完成 · 关闭弹窗</button>
         </div>
@@ -853,7 +868,7 @@ body.workbench .rule b{color:#b45309}
 
       <div class="cloud-section" id="cloudHistoryBox" hidden>
         <div class="cloud-hist-head">
-          <h3>🕒 近 5 次服务端版本回退</h3>
+          <h3>🕒 近 10 次服务端版本回退</h3>
           <button type="button" class="wb-btn sm" id="btnCloudRefreshHist">↻ 刷新版本</button>
         </div>
         <div class="wb-sub">回退会生成一条新提交，旧历史全部保留；确认后本机摆田与库存同步恢复为该版本。</div>
@@ -870,6 +885,26 @@ body.workbench .rule b{color:#b45309}
     <div class="cp-spin"></div>
     <div class="cp-title">☁️ 正在与云端同步…</div>
     <div class="cp-sub" id="cloudProgressText">读取 / 提交数据中，请勿重复点击</div>
+    <div class="cp-bar"><i></i></div>
+  </div>
+</div>
+
+<!-- ============ 重算全局防误触弹窗 ============ -->
+<div id="recalcMask" class="recalc-mask" hidden>
+  <div class="recalc-card" role="dialog" aria-modal="true" aria-labelledby="recalcTitle">
+    <h2 id="recalcTitle">↻ 重新计算摆放方案</h2>
+    <div class="recalc-detail" id="recalcDetail"></div>
+    <div class="recalc-actions">
+      <button type="button" class="wb-btn sm" id="btnRecalcCancel">取消</button>
+      <button type="button" class="wb-btn primary sm" id="btnRecalcConfirm">✓ 确定重算</button>
+    </div>
+  </div>
+</div>
+<div id="recalcProgress" class="recalc-progress" hidden>
+  <div class="cloud-progress-card" role="alert" aria-live="polite">
+    <div class="cp-spin"></div>
+    <div class="cp-title">↻ 正在重算布局…</div>
+    <div class="cp-sub">按当前库存生成摆田、落实播种，请勿重复点击</div>
     <div class="cp-bar"><i></i></div>
   </div>
 </div>
@@ -3096,6 +3131,38 @@ function makeList(){
   return lines.join("\n");
 }
 
+/* ---------- 重算全局防误触：先确认、执行期间全屏遮罩拦截 ---------- */
+let recalcBusy=false;
+function openRecalcConfirm(){
+  if(recalcBusy||!document.getElementById("recalcMask").hidden) return;
+  const batchCnt=state.batches.filter(b=>b.n>0).length;
+  const total=state.batches.reduce((s,b)=>s+b.n,0);
+  const seed=state.batches.filter(b=>b.st==="seed").reduce((s,b)=>s+b.n,0);
+  document.getElementById("recalcDetail").innerHTML=
+    `<div>当前 <b>第 ${state.day} 天</b> · 库存 <b>${batchCnt} 批 / ${total} 株·粒</b>（其中种子 <b>${seed}</b> 粒）</div>`+
+    `<div style="margin-top:5px">确认后按当前库存生成 90 格摆田；播种用到的种子会<b>即时扣减并转成在田 D1 幼苗</b>。天数、天数日志与云端历史均不变。</div>`;
+  document.getElementById("recalcMask").hidden=false;
+}
+function closeRecalcConfirm(){if(recalcBusy) return;document.getElementById("recalcMask").hidden=true;}
+function runRecalc(){
+  if(recalcBusy) return;
+  recalcBusy=true;
+  document.getElementById("recalcMask").hidden=true;
+  document.getElementById("recalcProgress").hidden=false;
+  setTimeout(()=>{
+    try{
+      state.planFrozen=false;state.planDirty=false;cachedPlan=null;
+      state.lastCalc=bjClock();
+      render();
+      const b=document.getElementById("btnRecalc");
+      if(b){b.textContent="✓ 已重算";setTimeout(()=>{b.textContent="↻ 重新计算摆放方案";},1200);}
+      document.getElementById("recalcMsg").textContent="已按当前库存重算布局";
+    }finally{
+      setTimeout(()=>{document.getElementById("recalcProgress").hidden=true;recalcBusy=false;},180);
+    }
+  },40);
+}
+
 /* ---------- 事件 ---------- */
 document.addEventListener("click",e=>{
   /* 云端同步弹窗 */
@@ -3135,13 +3202,10 @@ document.addEventListener("click",e=>{
   }
   if(e.target.closest("#btnCloudSyncNow")){cloudPush();return;}
   if(e.target.closest("#btnCloudPull")){cloudPull();return;}
-  if(e.target.closest("#btnCloudToggleAuto")){
-    cloud.cfg.enabled=!cloud.cfg.enabled;saveCloudCfg();renderCloudPanel();return;
-  }
   if(e.target.closest("#btnCloudForget")){
     if(!confirm("确定清除本机保存的用户名与 token 吗？云端数据不会被删除，下次可重新填凭据连接。")) return;
     try{localStorage.removeItem(CLOUD_KEY);}catch{}
-    Object.assign(cloud.cfg,{base:CLOUD_DEFAULT_BASE,user:"",token:"",ts:0,enabled:true,lastSync:"",lastStatus:""});
+    Object.assign(cloud.cfg,{base:CLOUD_DEFAULT_BASE,user:"",token:"",ts:0,lastSync:"",lastStatus:""});
     cloud.confirmed=false;cloud.dirty=false;openCloudModal("cred");return;
   }
   if(e.target.closest("#btnCloudRefreshHist")){loadCloudHistory();return;}
@@ -3157,11 +3221,9 @@ document.addEventListener("click",e=>{
     return;
   }
   if(e.target.closest("#btnNextDayTop")){commitDayAdvance();return;}
-  if(e.target.closest("#btnRecalcTop")){
-    state.planFrozen=false;state.planDirty=false;cachedPlan=null;
-    state.lastCalc=bjClock();
-    render();return;
-  }
+  if(e.target.closest("#btnRecalcTop")||e.target.closest("#btnRecalc")){openRecalcConfirm();return;}
+  if(e.target.closest("#btnRecalcCancel")){closeRecalcConfirm();return;}
+  if(e.target.closest("#btnRecalcConfirm")){runRecalc();return;}
   const mb=e.target.closest("[data-markmode]");
   if(mb){clearKingHover();state.markMode=mb.dataset.markmode;state.markWarn="";renderMarkPanel();return;}
   const mc=e.target.closest("[data-mark-cell]");
@@ -3248,14 +3310,6 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#btnUseSmartUnit")){state.unitMode="auto";render();return;}
   if(e.target.closest("#btnCommonInc")){state.commonnum=Math.min(4,state.commonnum+1);render();return;}
   if(e.target.closest("#btnCommonReset")){state.commonnum=0;render();return;}
-  if(e.target.closest("#btnRecalc")){
-    state.planFrozen=false;state.planDirty=false;cachedPlan=null;
-    state.lastCalc=bjClock();
-    render();
-    const b=document.getElementById("btnRecalc");
-    b.textContent="✓ 已重算"; setTimeout(()=>b.textContent="↻ 重新计算摆放方案",1200);
-    return;
-  }
   const sc=e.target.closest("[data-scare]");
   if(sc){
     const i=Number(sc.dataset.scare);
@@ -3402,12 +3456,13 @@ function importJsonFile(f){
   rd.readAsText(f,"utf-8");
 }
 
-/* ---------- JsonSync 云端同步：浏览器凭据 + 启动确认 + 自动同步 + 近 5 次回退 ---------- */
+/* ---------- JsonSync 云端同步：浏览器凭据 + 启动确认 + 手动拉取/提交 + note 简介 + 近 10 次回退 ---------- */
 const CLOUD_KEY = "xingbugudi_cloud_v1";
 const CLOUD_DEFAULT_BASE = "https://sync.ycitus.top";
+const CLOUD_HISTORY_LIMIT = 10;
 const cloud = {
-  cfg:{base:CLOUD_DEFAULT_BASE,user:"",token:"",ts:0,enabled:true,lastSync:"",lastStatus:""},
-  dirty:false, busy:false, timer:null, confirmed:false, suppress:false, mode:"confirm"
+  cfg:{base:CLOUD_DEFAULT_BASE,user:"",token:"",ts:0,lastSync:"",lastStatus:""},
+  dirty:false, busy:false, confirmed:false, suppress:false, mode:"confirm"
 };
 function loadCloudCfg(){
   try{
@@ -3416,7 +3471,6 @@ function loadCloudCfg(){
   }catch{}
   cloud.cfg.base=(cloud.cfg.base||CLOUD_DEFAULT_BASE).replace(/\/+$/,"");
   cloud.cfg.ts=Math.max(0,Number(cloud.cfg.ts)||0);
-  cloud.cfg.enabled=cloud.cfg.enabled!==false;
 }
 function saveCloudCfg(){try{localStorage.setItem(CLOUD_KEY,JSON.stringify(cloud.cfg));}catch{}}
 function cloudHasCred(){return !!(cloud.cfg.base&&cloud.cfg.user&&cloud.cfg.token);}
@@ -3433,9 +3487,10 @@ async function cloudFetch(path,opts={}){
 }
 function updateCloudBadge(){
   const d=document.getElementById("cloudDot");if(!d) return;
-  d.className="cloud-dot"+(cloud.cfg.lastStatus==="error"?" err":(cloud.dirty?" dirty":(cloud.confirmed&&cloud.cfg.enabled?" on":"")));
-  d.title=cloud.cfg.lastStatus==="error"?"上次同步失败":(cloud.dirty?"有未同步改动":(cloud.confirmed&&cloud.cfg.enabled?"云端自动同步已开启":"云端同步未开启"));
+  d.className="cloud-dot"+(cloud.cfg.lastStatus==="error"?" err":(cloud.dirty?" dirty":(cloud.confirmed?" on":"")));
+  d.title=cloud.cfg.lastStatus==="error"?"上次同步失败":(cloud.dirty?"有未提交到云端的改动":(cloud.confirmed?"云端手动同步已开启":"云端同步未开启"));
 }
+function cloudEsc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function cloudMsg(text,bad){
   const el=document.getElementById("cloudMsg");if(!el) return;
   el.style.display="block";el.className=bad?"wb-note":"wb-note ok";
@@ -3445,9 +3500,6 @@ function cloudMsg(text,bad){
 }
 function markCloudDirty(){
   cloud.dirty=true;updateCloudBadge();
-  if(!cloud.confirmed||!cloud.cfg.enabled||!cloudHasCred()) return;
-  clearTimeout(cloud.timer);
-  cloud.timer=setTimeout(()=>{if(cloud.cfg.enabled&&cloud.confirmed) cloudPush();},900);
 }
 /* 云端数据落到本机状态：只取白名单字段， restoreState 自动兼容旧版 inv/entries/vstock 等 */
 function applyCloudData(obj){
@@ -3496,12 +3548,12 @@ function renderCloudPanel(){
   const cancel=document.getElementById("btnCloudCancelCred");if(cancel) cancel.hidden=!(cloud.mode==="cred"&&has);
   if(cloud.mode==="confirm"){
     document.getElementById("cloudIntro").innerHTML=
-      `每次打开网页都会先请你确认是否启用云端同步；确认后，<b>本机有改动会自动提交到云端</b>，云端较新时自动拉取并按规则兼容旧数据。`;
+      `每次打开网页都会先请你确认是否启用云端同步；确认后<b>不会自动上传或拉取</b>，需要时手动点「同步到云端」或「拉取云端」，并兼容旧数据。`;
     document.getElementById("cloudConfirmInfo").innerHTML=
       `<div class="row"><span class="k">服务地址</span><span>${cloud.cfg.base}</span></div>`+
       `<div class="row"><span class="k">用户名</span><span><b>${cloud.cfg.user||"未配置"}</b>　token ${cloudMaskText()}</span></div>`+
       `<div class="row"><span class="k">云端版本</span><span>ts ${cloud.cfg.ts||0}${cloud.cfg.lastSync?" · 上次同步 "+cloud.cfg.lastSync:" · 尚未同步"}</span></div>`+
-      `<div class="row"><span class="k">本机状态</span><span>${cloud.dirty?"<b style='color:#b45309'>有未同步改动</b>":"与上次同步一致"} · 自动同步${cloud.cfg.enabled?"开启":"暂停"}</span></div>`;
+      `<div class="row"><span class="k">本机状态</span><span>${cloud.dirty?"<b style='color:#b45309'>有未提交到云端的改动</b>":"与上次同步一致"} · 手动同步模式</span></div>`;
   }else if(cloud.mode==="cred"){
     document.getElementById("cloudIntro").innerHTML=
       `填写服务地址、用户名与授权 token（会保存在本机浏览器，仅用于直连 <code>/api/*</code>）；也可直接选「仅本地使用」跳过云端。`;
@@ -3510,13 +3562,11 @@ function renderCloudPanel(){
     document.getElementById("cloudToken").value=cloud.cfg.token;
   }else if(cloud.mode==="manage"){
     document.getElementById("cloudIntro").innerHTML=
-      `协议：<code>GET|PUT /api/data</code> · <code>/api/history</code> · <code>/api/rollback</code>；本地改动自动增 ts 提交，落后时拉取增量／完整数据。`;
+      `协议：<code>GET|PUT /api/data</code> · <code>/api/history</code> · <code>/api/rollback</code>；<b>手动同步</b>时自动递增 ts 提交完整数据并附简介 note，落后时拉取增量／完整数据。`;
     document.getElementById("cloudStatus").innerHTML=
-      `<span><span class="cloud-dot ${cloud.cfg.lastStatus==="error"?"err":(cloud.dirty?"dirty":(cloud.cfg.enabled?"on":""))}"></span><b>${cloud.busy?"同步中…":(cloud.cfg.lastStatus==="error"?"上次同步失败":(cloud.dirty?"有未同步改动":(cloud.cfg.enabled?"自动同步已开启":"自动同步已暂停")))}</b></span>`+
+      `<span><span class="cloud-dot ${cloud.cfg.lastStatus==="error"?"err":(cloud.dirty?"dirty":"on")}"></span><b>${cloud.busy?"同步中…":(cloud.cfg.lastStatus==="error"?"上次同步失败":(cloud.dirty?"有未提交到云端的改动":"手动同步模式"))}</b></span>`+
       `<span>用户 <b>${cloud.cfg.user}</b></span><span>云端 ts <b>${cloud.cfg.ts}</b></span>`+
       `<span>上次同步（北京） <b>${cloud.cfg.lastSync||"未同步"}</b></span>`;
-    const tb=document.getElementById("btnCloudToggleAuto");
-    tb.textContent=cloud.cfg.enabled?"⏸ 暂停自动同步":"▶ 开启自动同步";
     loadCloudHistory();
   }
   updateCloudBadge();
@@ -3546,21 +3596,24 @@ function cloudBusyEnd(){
 async function cloudPush(){
   if(!cloudHasCred()){cloudMsg("请先填写服务地址、用户名与 token",true);return null;}
   if(cloud.busy) return null;
+  const noteEl=document.getElementById("cloudNote");
+  const note=((noteEl?noteEl.value.trim():"")||bjDateTime()).slice(0,200);
   cloudBusyStart("正在提交本机改动到云端…");
+  let behind=false,r=null;
   try{
     const ts=Math.max(cloud.cfg.ts,Date.now())+1;
-    const r=await cloudFetch("/api/data",{method:"PUT",body:JSON.stringify({ts,data:snapshotState()})});
+    const payload=Object.assign(snapshotState(),{note});
+    r=await cloudFetch("/api/data",{method:"PUT",body:JSON.stringify({ts,data:payload})});
     if(r.status==="saved"||r.status==="up_to_date"){
       cloud.cfg.ts=r.ts;cloud.dirty=false;cloud.cfg.lastSync=bjDateTime();cloud.cfg.lastStatus="saved";
-      saveCloudCfg();renderCloudPanel();
-      cloudMsg(r.status==="saved"?`✅ 已自动同步到云端：版本 ts ${r.ts}（${r.ops} 处变更）`:"✅ 云端与本机一致，无需变更");
-      return r;
-    }
-    if(r.status==="behind") return cloudPull(true);
-    throw new Error("未预期的同步状态 "+r.status);
+      saveCloudCfg();if(noteEl) noteEl.value="";renderCloudPanel();
+      cloudMsg(r.status==="saved"?`✅ 已提交到云端：版本 ts ${r.ts}（${r.ops} 处变更）· 简介「${note}」`:"✅ 云端与本机一致，无需变更");
+    }else if(r.status==="behind") behind=true;
+    else throw new Error("未预期的同步状态 "+r.status);
   }catch(err){
     cloud.cfg.lastStatus="error";saveCloudCfg();updateCloudBadge();cloudMsg("云端同步失败："+err.message,true);return null;
   }finally{cloudBusyEnd();}
+  return behind?cloudPull(true):r;
 }
 async function cloudPull(fromConflict){
   if(!cloudHasCred()){cloudMsg("请先填写服务地址、用户名与 token",true);return null;}
@@ -3574,7 +3627,7 @@ async function cloudPull(fromConflict){
       if(r.data&&Object.keys(r.data).length){
         if(cloud.dirty&&!fromConflict){
           const tx=document.getElementById("cloudProgressText");if(tx) tx.textContent="等待本机 / 云端冲突选择…";
-          if(confirm("云端有更新（ts "+r.ts+"），但本机也有未同步改动。\n\n【确定】以云端为准覆盖本机\n【取消】以本机为准覆盖云端")) applied=applyCloudData(r.data);
+          if(confirm("云端有更新（ts "+r.ts+"），但本机也有未提交改动。\n\n【确定】以云端为准覆盖本机\n【取消】以本机为准覆盖云端")) applied=applyCloudData(r.data);
           else deferPush=true;
           if(tx) tx.textContent="正在应用同步结果…";
         }else applied=applyCloudData(r.data);
@@ -3583,7 +3636,7 @@ async function cloudPull(fromConflict){
       }
       if(applied){
         cloud.cfg.ts=r.ts;cloud.dirty=false;cloud.cfg.lastSync=bjDateTime();cloud.cfg.lastStatus="pulled";saveCloudCfg();
-        cloudMsg(`✅ 已按规则同步云端版本 ts ${r.ts}${fromConflict?"（服务端较新，以服务端为准）":""}`);
+        cloudMsg(`✅ 已拉取云端版本 ts ${r.ts}${fromConflict?"（服务端较新，以服务端为准）":""}`);
       }else if(!deferPush) cloudMsg("云端返回空数据，未覆盖本机",true);
     }else{
       cloud.cfg.ts=r.ts;cloud.dirty=false;cloud.cfg.lastSync=bjDateTime();cloud.cfg.lastStatus="pulled";saveCloudCfg();
@@ -3594,28 +3647,26 @@ async function cloudPull(fromConflict){
   }finally{cloudBusyEnd();}
   return deferPush?cloudPush():r;
 }
-/* 用户确认开启：先读后写，避免盲目覆盖云端已有历史 */
+/* 用户确认开启：仅进入手动模式，不自动拉取或提交 */
 async function cloudStartSync(){
   if(!cloudHasCred()){openCloudModal("cred");return;}
-  cloud.confirmed=true;cloud.cfg.enabled=true;saveCloudCfg();
+  cloud.confirmed=true;saveCloudCfg();
   cloud.mode="manage";renderCloudPanel();
-  const r=await cloudPull(false);
-  if(!r) return;
-  if(r.status==="up_to_date"&&(cloud.dirty||!cloud.cfg.lastSync)) await cloudPush();
+  cloudMsg("已开启云端同步（手动模式）：请按需点「↓ 拉取云端」或「↑ 同步到云端」");
 }
 async function loadCloudHistory(){
   const el=document.getElementById("cloudHistoryList");if(!el||!cloudHasCred()||cloud.busy) return;
   const rf=document.getElementById("btnCloudRefreshHist");if(rf) rf.disabled=true;
   try{
-    const r=await cloudFetch("/api/history?limit=5");
-    const list=(r.history||[]).slice(-5).reverse();
+    const r=await cloudFetch("/api/history?limit="+CLOUD_HISTORY_LIMIT);
+    const list=(r.history||[]).slice(-CLOUD_HISTORY_LIMIT).reverse();
     el.innerHTML=list.length?list.map((h,i)=>{
       const time=h.created_at?bjDateTime(h.created_at):"";
       const cur=h.ts===r.ts?" · 当前版本":"";
       return `<div class="hrow"><span class="hts">${i===0?"最新":(list.length-i)+" 版前"} · ${h.ts}</span>`+
-        `<span class="hmeta">${time} · ${h.ops||0} 处变更${cur}</span>`+
+        `<span class="hmeta">${time} · ${h.ops||0} 处变更${cur}<span class="hnote">简介：${cloudEsc(h.note||"（无）")}</span></span>`+
         `<button type="button" class="wb-btn sm danger" data-cloud-rollback="${h.ts}">↩ 回退到此版本</button></div>`;
-    }).join(""):`<div class="wb-sub">服务端暂无提交历史；本机有改动后会自动创建第一个版本。</div>`;
+    }).join(""):`<div class="wb-sub">服务端暂无提交历史；手动点「↑ 同步到云端」即可创建第一个版本。</div>`;
   }catch(err){el.innerHTML=`<div class="wb-sub" style="color:#b91c1c">版本历史加载失败：${err.message}</div>`;}
   finally{if(rf&&!cloud.busy) rf.disabled=false;}
 }
@@ -3635,7 +3686,10 @@ async function cloudRollback(toTs){
   finally{cloudBusyEnd();}
 }
 document.addEventListener("keydown",e=>{
-  if(e.key==="Escape"&&!document.getElementById("cloudMask").hidden) closeCloudModal();
+  if(e.key!=="Escape") return;
+  if(!document.getElementById("recalcProgress").hidden) return;
+  if(!document.getElementById("recalcMask").hidden){closeRecalcConfirm();return;}
+  if(!document.getElementById("cloudMask").hidden) closeCloudModal();
 });
 function initCloud(){
   loadCloudCfg();
