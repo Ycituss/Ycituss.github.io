@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:782b77e9f84b8d25 */
+   src:8c0b4aa2aab97568 */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -1591,7 +1591,7 @@ function availableInventory(inv, used = {}, idleEnabledQty = () => 0, addedKeys 
 
 const { CAPS, FLOWER_BOOK, LOAD_CAP, LOAD_PER_FLOWER, MAX_FLOWERS, ALL_RECIPES, ckey, cname, cellColor, cellSp, ckey: key, hasRecipe, CHAIN_DIST, catRankOf } = __require("js/core/data.js");
 const { DEFAULT_PARAMS, allocatePairs, buildCombinedSim, cloneGrids, countBlockedHotspots, countFlowers, emptyGrids, evaluateGrids, generatePlan, matchPairs, packChunks, pairProfile, planScore, renderUnit, requestMode, simulateCombined, summarizeChunks, usedInGrids, makeUnits, canRenderUnit, setCodexLit, hasRecipeConflict, parentDepthShare } = __require("js/core/sim.js");
-const { getCellState, setCellState, todayNewMap } = __require("js/core/state.js");
+const { computeZoneRows, getCellState, setCellState, todayNewMap } = __require("js/core/state.js");
 
 /* ------------------------------------------------------------------ *
  * 参数读取
@@ -2064,6 +2064,8 @@ function minimalUpdate(state) {
   const freshGrids = packChunks(freshReq, false, N, caps, masks).map((c) => c.grid);
   d.freshChangedCount = diffAgainst(base, freshGrids).changedCount;
   d.unmet = unmet;
+  // 本次更新前后，各花色在 杂交田 / 保留区 / 闲置区 之间的转移（如 闲置区 → 杂交田）
+  d.zoneChanges = zoneChangesOf(state, usedInGrids(base), usedInGrids(work));
   state.diffInfo = d;
   // 新摆上的花继承库存中该花色的累计采摘次数
   d.added.forEach((id) => {
@@ -2294,6 +2296,70 @@ function diffAgainst(before, after) {
   return { added, removed, changed, kept, addedCount: added.size, removedCount: removed.size, changedCount: changed.size };
 }
 
+/** 花色在「杂交田 / 保留区 / 闲置区」三区中的分布（只统计有限库存花色；∞ 基础色不算） */
+function zoneMapOf(state, used) {
+  const map = new Map();
+  const put = (k, zone, n) => {
+    if (!n) return;
+    let e = map.get(k);
+    if (!e) {
+      const [sp, c] = k.split(':');
+      const info = FLOWER_BOOK[sp];
+      if (!info || !info.colors[c]) return;
+      e = { field: 0, keep: 0, idle: 0 };
+      map.set(k, e);
+    }
+    e[zone] += n;
+  };
+  const { keep, idle } = computeZoneRows(state, used);
+  for (const r of keep) put(r.k, 'keep', r.idle || 0);
+  for (const r of idle) put(r.k, 'idle', r.idle || 0);
+  for (const [k, n] of Object.entries(used || {})) {
+    if (!n || state.inv[k] === Infinity) continue;
+    put(k, 'field', n);
+  }
+  return map;
+}
+
+const ZONE_KEYS = ['field', 'keep', 'idle'];
+
+/**
+ * 对比更新前后（旧田里用量 → 新田里用量），列出各花色在
+ * 杂交田 / 保留区 / 闲置区 之间的转移。返回：
+ * [{ k, sp, c, name, cname, depth, moves: [{from,to,n}], before, after }]
+ */
+function zoneChangesOf(state, oldUsed, newUsed) {
+  const a = zoneMapOf(state, oldUsed), b = zoneMapOf(state, newUsed);
+  const keys = new Set([...a.keys(), ...b.keys()]);
+  const out = [];
+  for (const k of keys) {
+    const A = a.get(k) || { field: 0, keep: 0, idle: 0 };
+    const B = b.get(k) || { field: 0, keep: 0, idle: 0 };
+    const dec = {}, inc = {};
+    for (const z of ZONE_KEYS) {
+      dec[z] = Math.max(0, A[z] - B[z]);
+      inc[z] = Math.max(0, B[z] - A[z]);
+    }
+    const moves = [];
+    for (const from of ZONE_KEYS) {
+      for (const to of ZONE_KEYS) {
+        if (from === to) continue;
+        const n = Math.min(dec[from], inc[to]);
+        if (n > 0) { moves.push({ from, to, n }); dec[from] -= n; inc[to] -= n; }
+      }
+    }
+    if (!moves.length) continue;
+    const [sp, c] = k.split(':');
+    const info = FLOWER_BOOK[sp];
+    out.push({
+      k, sp, c, name: info.name, cname: cname(sp, c), depth: info.colors[c][3],
+      moves, before: { ...A }, after: { ...B },
+    });
+  }
+  out.sort((x, y) => (y.depth - x.depth) || x.name.localeCompare(y.name) || (x.c > y.c ? 1 : -1));
+  return out;
+}
+
 function cleanCellState(state, grids) {
   const out = {};
   grids.forEach((g, ci) => {
@@ -2416,6 +2482,7 @@ function crossSuggestions(state, ci, r, c) {
   __def(__exports, "restorePlanFromBaseline", () => restorePlanFromBaseline);
   __def(__exports, "minimalUpdate", () => minimalUpdate);
   __def(__exports, "diffAgainst", () => diffAgainst);
+  __def(__exports, "zoneChangesOf", () => zoneChangesOf);
   __def(__exports, "cleanCellState", () => cleanCellState);
   __def(__exports, "remapCellState", () => remapCellState);
   __def(__exports, "chunkParentSummary", () => chunkParentSummary);
@@ -4751,10 +4818,25 @@ function applyTodayEditor(app) {
   }
 }
 
+const ZONE_LABEL = { field: '杂交田', keep: '保留区', idle: '闲置区' };
+
+/** 区域调整明细的 HTML（花色：从某区 → 某区 ×N） */
+function zoneChangeInner(changes) {
+  if (!Array.isArray(changes) || !changes.length) {
+    return '<span class="sub">区域调整：无（杂交田 / 保留区 / 闲置区 之间没有花色转移）</span>';
+  }
+  const pills = changes.map((z) => {
+    const mv = z.moves.map((m) => `${ZONE_LABEL[m.from]} → ${ZONE_LABEL[m.to]} ×${m.n}`).join('，');
+    return `<span class="diff-pill edit">${chipHtml(z.sp, z.c, 'sm')}${esc(z.name)}·${esc(z.cname)}：${esc(mv)}</span>`;
+  }).join('');
+  return `<b>区域调整（${changes.length} 种）：</b>${pills}`;
+}
+
 function renderDiff(app) {
   const st = app.state;
   const box = $('#diffBox'), info = $('#baselineInfo');
   const d = st.diffInfo;
+  const zoneHtml = d ? `<div style="margin-top:8px;line-height:2">${zoneChangeInner(d.zoneChanges)}</div>` : '';
   if (box) {
     if (!d) {
       box.innerHTML = '<span class="diff-pill">当前为全新生成方案（尚无改动对照）</span>';
@@ -4766,9 +4848,17 @@ function renderDiff(app) {
         <span class="diff-pill del">移除 <b>${d.removedCount}</b> 朵</span>
         <span class="diff-pill">原地保留 <b>${d.kept}</b> 格</span>
         <span class="diff-pill">完全重排需改 <b>${d.freshChangedCount}</b> 格，本次少动 <b>${Math.max(0, d.freshChangedCount - d.changedCount)}</b> 格</span>
-        ${unmetN ? `<span class="diff-pill del">有 ${unmetN} 对未排入：区块数或亲本负载不足</span>` : ''}`;
+        ${unmetN ? `<span class="diff-pill del">有 ${unmetN} 对未排入：区块数或亲本负载不足</span>` : ''}
+        ${zoneHtml}`;
     }
   }
+  // 其他面板（今日摆田 KPI 区、采摘与退化）也同步显示最近一次区域调整
+  const shared = d
+    ? `<div style="line-height:2"><span class="sub">最近一次「最少改动更新 / 推进次日」的区域调整：</span> ${zoneChangeInner(d.zoneChanges)}</div>`
+    : '<span class="sub">尚无「最少改动更新」记录；点「最少改动更新」或「推进次日」后，这里会列出哪些花在 杂交田 / 保留区 / 闲置区 之间调整（如「闲置区 → 杂交田」）。</span>';
+  const bz = $('#boardZoneBox'), pz = $('#pickZoneBox');
+  if (bz) bz.innerHTML = shared;
+  if (pz) pz.innerHTML = shared;
   if (info) info.textContent = st.baseline ? '基准已同步为本次摆放，明天可继续承接新花' : '暂无摆放基准';
 }
 
@@ -5226,7 +5316,11 @@ function bindPanelEvents(app) {
     st.todayEditorCollapsed = !st.todayEditorCollapsed;
     applyTodayEditor(app); app.save();
   });
-  on('minimalUpdate', 'click', () => { app.recalcMinimal(); app.render(); toast('已按最少改动更新摆放'); });
+  on('minimalUpdate', 'click', () => {
+    const plan = app.recalcMinimal(); app.render();
+    const zn = plan && plan.diff && plan.diff.zoneChanges ? plan.diff.zoneChanges.length : 0;
+    toast(`已按最少改动更新摆放${zn ? `（区域调整 ${zn} 种）` : '（区域无变化）'}`);
+  });
   on('freshReplan', 'click', () => app.askFreshReplan());
   on('saveBaseline', 'click', () => {
     if (st.currentPlan) st.baseline = st.currentPlan.chunks.map((c) => c.grid.map((r) => r.slice()));
@@ -5555,18 +5649,20 @@ const app = {
     this.save();
   },
   recalc() {
-    freshReplan(this.state);
+    const plan = freshReplan(this.state);
     this.refreshZone();
     this.stale = false;
     syncStaleHint();
     this.save();
+    return plan;
   },
   recalcMinimal() {
-    minimalUpdate(this.state);
+    const plan = minimalUpdate(this.state);
     this.refreshZone();
     this.stale = false;
     syncStaleHint();
     this.save();
+    return plan;
   },
   render() { renderAll(); },
   save() { persist(); },
@@ -5732,12 +5828,13 @@ function askFreshReplan() {
 function advanceDayWithReplan() {
   withProgress('推进次日（花苞恢复花朵）', () => {
     const r = actAdvanceDay(app.state);
-    app.recalcMinimal();
+    const plan = app.recalcMinimal();
     renderAll();
     const parts = [];
     if (r && r.cells) parts.push(`恢复 ${r.cells} 格花苞`);
     if (r && r.buds) parts.push(`恢复 ${r.buds} 株库存花苞`);
-    return `已推进到次日${parts.length ? '：' + parts.join('、') : '（当前没有花苞 / 今日已摘标记）'}，已按最少改动更新摆放`;
+    const zn = plan && plan.diff && plan.diff.zoneChanges ? plan.diff.zoneChanges.length : 0;
+    return `已推进到次日${parts.length ? '：' + parts.join('、') : '（当前没有花苞 / 今日已摘标记）'}，已按最少改动更新摆放${zn ? `（区域调整 ${zn} 种）` : '（区域无变化）'}`;
   }, UPDATE_FRAMES, 100);
 }
 
@@ -6372,8 +6469,9 @@ function bindImportExport() {
     const act = b.dataset.act;
     if (act === 'calc') askFreshReplan();
     else if (act === 'minimalUpdate') withProgress('最少改动更新摆放', () => {
-      app.recalcMinimal(); renderAll();
-      return '已按最少改动更新摆放';
+      const plan = app.recalcMinimal(); renderAll();
+      const zn = plan && plan.diff && plan.diff.zoneChanges ? plan.diff.zoneChanges.length : 0;
+      return `已按最少改动更新摆放${zn ? `（区域调整 ${zn} 种）` : '（区域无变化）'}`;
     }, UPDATE_FRAMES, 100);
     else if (act === 'advanceDay') advanceDayWithReplan();
     else if (act === 'exportJson') doExportJson();
