@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:8c0b4aa2aab97568 */
+   src:4f27d4d9aa69d5b0 */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -1846,6 +1846,10 @@ function minimalUpdate(state) {
   base.forEach((g, ci) => {
     for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) if (!masks[ci][r * 16 + c]) g[r][c] = '.';
   });
+  // 基准里若有用量超过当前有限库存的花色（如后来手动改过库存/撤销了新花），先移除多余格子，
+  // 后续再由现有库存重新分配；diff 与区域调整仍以原始 base 为对照。
+  const trimmed = trimOverInventory(base, state.inv);
+  const baseForWork = trimmed.removed ? trimmed.grids : base;
 
   const conf = Number(state.params.confidence) || 0.999;
   const fillExtra = state.params.fillExtra !== false;
@@ -2030,8 +2034,8 @@ function minimalUpdate(state) {
   }
 
   // 候选：基准原样 / 清理后 × 补空额度档（0 = 只补到打满上限所需对数）
-  const presets = [{ label: 'keep', prep: prepare(base) }];
-  const cleaned = cleanBase(base);
+  const presets = [{ label: 'keep', prep: prepare(baseForWork) }];
+  const cleaned = cleanBase(baseForWork);
   if (cleaned.removed > 0) presets.push({ label: 'clean', prep: prepare(cleaned.grids) });
   const ratios = fillExtra ? [0, 1, 0.75, 0.5, 0.3] : [0];
   let best = null;
@@ -2119,6 +2123,50 @@ function recValue(rec) {
     + 1000 * (9 - (CHAIN_DIST.get(ckey(rec.sp, rec.result)) ?? 9));
 }
 
+/**
+ * 基准里某些花色用量超过有限库存时（例如后来手动改了库存、撤销了新花或退化），
+ * 移除多余格子：优先落单格，其次低价值配对；返回新网格与移除数。
+ */
+function trimOverInventory(grids, inv) {
+  const used = usedInGrids(grids);
+  const excess = [];
+  for (const [k, n] of Object.entries(used)) {
+    if (inv[k] === Infinity) continue;
+    const over = n - (inv[k] || 0);
+    if (over > 0) excess.push({ k, over });
+  }
+  if (!excess.length) return { grids, removed: 0 };
+  const out = cloneGrids(grids);
+  const pairVal = new Map();
+  out.forEach((g, ci) => {
+    for (const pr of matchPairs(g, new Set()).pairs) {
+      const val = pairValue(pr);
+      pairVal.set(ci + ':' + pr.u, val);
+      pairVal.set(ci + ':' + pr.v, val);
+    }
+  });
+  let removed = 0;
+  for (const ex of excess) {
+    const cells = [];
+    out.forEach((g, ci) => {
+      for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) {
+        if (g[r][c] !== ex.k) continue;
+        const id = ci + ':' + (r * 16 + c);
+        cells.push({ ci, r, c, val: pairVal.has(id) ? pairVal.get(id) : -1 });
+      }
+    });
+    cells.sort((a, b) => (a.val - b.val) || (b.ci - a.ci) || (b.r - a.r) || (b.c - a.c));
+    let left = ex.over;
+    for (const p of cells) {
+      if (left <= 0) break;
+      if (out[p.ci][p.r][p.c] !== ex.k) continue;
+      out[p.ci][p.r][p.c] = '.';
+      removed++; left--;
+    }
+  }
+  return { grids: out, removed };
+}
+
 function recipeNeighbors(grid, r, c, tok, budSet) {
   const sp = cellSp(tok), col = cellColor(tok), out = [];
   for (const [dr, dc] of DIRS8_LOCAL) {
@@ -2184,11 +2232,12 @@ function tryAddUnit(g, row, col, u, parentCap, curFlowers, budSet, mask) {
 }
 
 function placeIntoGrid(work, chunkFlowers, req, caps, boostKeys, count, budSets, masks) {
-  const want = count || 1;
+  const want = Math.max(0, count || 1);
   const capOf = (ci) => (Array.isArray(caps) ? (caps[ci] ?? MAX_FLOWERS) : caps);
   const maskOf = (ci) => (masks ? masks[ci] : null);
-  let placed = 0;
-  for (let step = 0; step < want; step++) {
+  let placed = 0; // 已放置的配对数
+  while (placed < want) {
+    const remaining = want - placed;
     let done = false;
     // 1) 1 格补位：与现有落单亲本配对
     let best = null, bestScore = -1;
@@ -2219,10 +2268,10 @@ function placeIntoGrid(work, chunkFlowers, req, caps, boostKeys, count, budSets,
         }
       }
     }
-    if (best) { work[best.ci][best.r][best.c] = best.tok; chunkFlowers[best.ci]++; done = true; }
-    // 2) 整块空带里加 ABBA / 2×2 / 1+1 单元
+    if (best) { work[best.ci][best.r][best.c] = best.tok; chunkFlowers[best.ci]++; placed++; done = true; }
+    // 2) 整块空带里加 ABBA / 2×2 / 1+1 单元：按「剩余配对数」生成单元，避免单元超过剩余导致超量摆放
     if (!done) {
-      const units = makeUnits(req, false).sort((a, b) => b.pairs - a.pairs);
+      const units = makeUnits({ ...req, count: remaining }, false).sort((a, b) => b.pairs - a.pairs);
       outer:
       for (let ci = 0; ci < work.length; ci++) {
         for (const u of units) {
@@ -2230,8 +2279,7 @@ function placeIntoGrid(work, chunkFlowers, req, caps, boostKeys, count, budSets,
             if (!tryAddUnit(work[ci], row, col, u, capOf(ci), chunkFlowers[ci], budSets && budSets[ci], maskOf(ci))) continue;
             renderUnit(work[ci], row, col, u);
             chunkFlowers[ci] += u.flowers;
-            const got = Math.min(u.pairs, want - step);
-            step += got - 1;
+            placed += u.pairs;
             done = true;
             break outer;
           }
@@ -2271,11 +2319,11 @@ function placeIntoGrid(work, chunkFlowers, req, caps, boostKeys, count, budSets,
         work[best.ci][best.r][best.c] = best.a;
         work[best.ci][best.r2][best.c2] = best.b;
         chunkFlowers[best.ci] += 2;
+        placed++;
         done = true;
       }
     }
     if (!done) break;
-    placed++;
   }
   return placed;
 }
@@ -2347,6 +2395,10 @@ function zoneChangesOf(state, oldUsed, newUsed) {
         const n = Math.min(dec[from], inc[to]);
         if (n > 0) { moves.push({ from, to, n }); dec[from] -= n; inc[to] -= n; }
       }
+    }
+    // 旧基准里摆了超过库存的数量时（如后来手动改小库存），被清理掉的格子记作 → trim
+    for (const from of ZONE_KEYS) {
+      if (dec[from] > 0) moves.push({ from, to: 'trim', n: dec[from] });
     }
     if (!moves.length) continue;
     const [sp, c] = k.split(':');
@@ -2481,6 +2533,7 @@ function crossSuggestions(state, ci, r, c) {
   __def(__exports, "freshReplan", () => freshReplan);
   __def(__exports, "restorePlanFromBaseline", () => restorePlanFromBaseline);
   __def(__exports, "minimalUpdate", () => minimalUpdate);
+  __def(__exports, "trimOverInventory", () => trimOverInventory);
   __def(__exports, "diffAgainst", () => diffAgainst);
   __def(__exports, "zoneChangesOf", () => zoneChangesOf);
   __def(__exports, "cleanCellState", () => cleanCellState);
@@ -4818,7 +4871,7 @@ function applyTodayEditor(app) {
   }
 }
 
-const ZONE_LABEL = { field: '杂交田', keep: '保留区', idle: '闲置区' };
+const ZONE_LABEL = { field: '杂交田', keep: '保留区', idle: '闲置区', trim: '库存修正（原摆田超库存）' };
 
 /** 区域调整明细的 HTML（花色：从某区 → 某区 ×N） */
 function zoneChangeInner(changes) {
