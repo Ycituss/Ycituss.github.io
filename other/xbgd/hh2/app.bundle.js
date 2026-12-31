@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:61ae152f9728d5fb */
+   src:11575e8cc0ab0753 */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -210,8 +210,20 @@ const SCAN_NAME_MAP = (() => {
     const sn = FLOWER_BOOK[sp].name;
     for (const c of Object.keys(FLOWER_BOOK[sp].colors)) {
       const cn = cname(sp, c);
-      m.set(cn + sn, ckey(sp, c));
-      if (cn === sn) m.set(sn, ckey(sp, c));
+      m.set(cn === sn ? sn : cn + sn, ckey(sp, c));
+    }
+  }
+  return m;
+})();
+
+/** 反向：花色键 → flower_scan.json 里的中文花名（导出当前库存用） */
+const SCAN_CKEY_NAME = (() => {
+  const m = new Map();
+  for (const sp of SPECIES_ORDER) {
+    const sn = FLOWER_BOOK[sp].name;
+    for (const c of Object.keys(FLOWER_BOOK[sp].colors)) {
+      const cn = cname(sp, c);
+      m.set(ckey(sp, c), cn === sn ? sn : cn + sn);
     }
   }
   return m;
@@ -259,6 +271,7 @@ const SCAN_NAME_MAP = (() => {
   __def(__exports, "stateKey", () => stateKey);
   __def(__exports, "posOf", () => posOf);
   __def(__exports, "SCAN_NAME_MAP", () => SCAN_NAME_MAP);
+  __def(__exports, "SCAN_CKEY_NAME", () => SCAN_CKEY_NAME);
   },
   "js/core/state.js": function (__exports, __require, __def) {
 /**
@@ -2731,7 +2744,7 @@ function isValidDate(s) {
  * 所有函数直接修改 state；调用方负责在之后触发重算与渲染。
  */
 
-const { ALL_RECIPES, ALL_COLOR_KEYS, BREEDABLE_KEYS, CAPS, COLOR_TIER, DEPTH_NAME, FLOWER_BOOK, GOLD_RECIPES, ISLAND_DB, PICK_LIMIT, SCAN_NAME_MAP, catRankOf, cdepth, ckey, cname, cellColor, cellSp, degradedToken } = __require("js/core/data.js");
+const { ALL_RECIPES, ALL_COLOR_KEYS, BREEDABLE_KEYS, CAPS, COLOR_TIER, DEPTH_NAME, FLOWER_BOOK, GOLD_RECIPES, ISLAND_DB, PICK_LIMIT, SCAN_CKEY_NAME, SCAN_NAME_MAP, SPECIES_ORDER, catRankOf, cdepth, ckey, cname, cellColor, cellSp, degradedToken } = __require("js/core/data.js");
 const { defaultInv: makeDefaultInv, getCellState, getInvPick, sampleInv, setCellState } = __require("js/core/state.js");
 const { bjNowISO } = __require("js/core/time.js");
 const { neededPairs } = __require("js/core/sim.js");
@@ -2808,6 +2821,27 @@ function replaceInventoryFromScan(state, raw) {
     ok: true, filled, total, unknown,
     msg: `已清空并替换库存：${filled} 种花色、共 ${total} 株` + (unknown.length ? `；忽略 ${unknown.length} 个未识别花名（${unknown.slice(0, 3).join('、')}${unknown.length > 3 ? '…' : ''}）` : ''),
   };
+}
+
+/**
+ * 把当前库存导出成游戏「自动读花」flower_scan.json 的格式：
+ * { id: 当前毫秒时间戳字符串, counts: { "粉月季": 154, ... } }
+ * 只列有数量的花色；∞（常驻白基础色）按 999 写入（该格式只接受数字）。
+ */
+function inventoryToScan(state) {
+  const counts = {};
+  for (const sp of SPECIES_ORDER) {
+    for (const c of Object.keys(FLOWER_BOOK[sp].colors)) {
+      const k = ckey(sp, c);
+      const v = state.inv[k];
+      const nm = SCAN_CKEY_NAME.get(k);
+      if (!nm) continue;
+      if (v === Infinity) { counts[nm] = 999; continue; }
+      const n = Math.max(0, Math.floor(Number(v) || 0));
+      if (n > 0) counts[nm] = n;
+    }
+  }
+  return { id: String(Date.now()), counts };
 }
 
 /* ------------------------------------------------------------------ *
@@ -3448,6 +3482,7 @@ function setCodexAll(state, mode) {
   __def(__exports, "lockInventory", () => lockInventory);
   __def(__exports, "resetInventory", () => resetInventory);
   __def(__exports, "replaceInventoryFromScan", () => replaceInventoryFromScan);
+  __def(__exports, "inventoryToScan", () => inventoryToScan);
   __def(__exports, "addTodayEntry", () => addTodayEntry);
   __def(__exports, "removeTodayEntry", () => removeTodayEntry);
   __def(__exports, "recordCrossResult", () => recordCrossResult);
@@ -5257,8 +5292,9 @@ function bindBoardEvents(app) {
 
 const { ALL_RECIPES, CATEGORY, COLOR_TIER, DEPTH_NAME, FLOWER_BOOK, ISLAND_DB, LOAD_PER_FLOWER, MAX_FLOWERS, PICK_LIMIT, SP_MAP, SPECIES_ORDER, TIER_NAME, TIER_SHORT, ZONE_NAME, cdepth, ckey, cname, degradedToken, cellSp, cellColor } = __require("js/core/data.js");
 const { getCellState, getInvPick, invBuds, todayNewMap } = __require("js/core/state.js");
-const { addAdjustment, addTodayEntry, addDegenerate, addIslandLog, computeIslandPlan, computeRoutes, degStateLabel, markAllIdlePicked, recordInvPick, recordPick, markDegraded, removeDegEntry, removeIslandLog, removeTodayEntry, setInvValue, undoAdjustment, undoAllAdjustments, setCellPick, clearAllBuds, replaceInventoryFromScan } = __require("js/core/actions.js");
-const { $, esc, chipHtml, catBadge, colorOptions, toast, copyText } = __require("js/app/dom.js");
+const { addAdjustment, addTodayEntry, addDegenerate, addIslandLog, computeIslandPlan, computeRoutes, degStateLabel, markAllIdlePicked, recordInvPick, recordPick, markDegraded, removeDegEntry, removeIslandLog, removeTodayEntry, setInvValue, undoAdjustment, undoAllAdjustments, setCellPick, clearAllBuds, replaceInventoryFromScan, inventoryToScan } = __require("js/core/actions.js");
+const { bjFileStamp } = __require("js/core/time.js");
+const { $, esc, chipHtml, catBadge, colorOptions, toast, copyText, downloadText } = __require("js/app/dom.js");
 
 /* ------------------------------------------------------------------ *
  * 库存表
@@ -6020,6 +6056,16 @@ function bindPanelEvents(app) {
       if (!st.invLocked) scanMsg && (scanMsg.textContent = '');
       scanText.focus();
     }
+  });
+  on('scanCopy', 'click', async () => {
+    const doc = inventoryToScan(st);
+    const ok = await copyText(JSON.stringify(doc, null, 2));
+    toast(ok ? `已复制当前库存 JSON（${Object.keys(doc.counts).length} 种花色）` : '复制失败', !ok);
+  });
+  on('scanDownload', 'click', () => {
+    const doc = inventoryToScan(st);
+    downloadText(`flower_scan_${bjFileStamp()}.json`, JSON.stringify(doc, null, 2));
+    toast(`已下载当前库存 JSON（${Object.keys(doc.counts).length} 种花色）`);
   });
   on('scanPick', 'click', () => { const f = $('#scanFile'); if (f) { if (st.invLocked) { toast('初始库存已锁定，请先解锁', true); return; } f.click(); } });
   on('scanCancel', 'click', () => { if (scanBox) scanBox.style.display = 'none'; });

@@ -125,6 +125,8 @@
     <div class="row" style="margin-bottom:8px">
       <button class="btn sm" id="scanOpen">用 flower_scan 替换库存</button>
       <button class="btn sm" id="scanPick" title="选择游戏自动读花导出的 flower_scan.json">选择 JSON 文件</button>
+      <button class="btn sm" id="scanCopy" title="把当前库存复制成 flower_scan.json 格式（id 为当前时间戳）">复制当前库存 JSON</button>
+      <button class="btn sm" id="scanDownload" title="把当前库存下载为 flower_scan.json（id 为当前时间戳）">下载当前库存 JSON</button>
       <input type="file" id="scanFile" accept=".json,application/json" style="display:none">
       <span class="sub">清空当前全部库存后按 flower_scan.json 的 counts 覆盖（键是「颜色名+花种名」，如 粉月季 / 白冰凌花 / 紫罗兰）</span>
     </div>
