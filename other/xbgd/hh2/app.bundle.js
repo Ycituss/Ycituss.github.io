@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:966650f5dde6e3b6 */
+   src:cfe8e718c23f9d53 */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -1093,19 +1093,9 @@ function allocatePairs(params, profile, inventory, boostKeys, preUsed, fillExtra
   // （~40 对）原样灌给单个未点亮配方，配合封顶的重复惩罚与配方表顺序，会把对数全堆在
   // 第一个 ∞ 库存配方上（例如 44 对百合 W×Y），其它未点亮色只分到几对。
   if (isCodex) return allocateCodexPairs(params, inventory, pairLimit);
-  // 金花优先 / 均衡：蓝品质（及靠复制顺带产出的白品质）缺口优先用「基础色 ∞」的配方补，
-  // 月季最优先（库存无限、不心疼），其它 ∞ 基础色配方次之；有限库存亲本留给紫金与金链。
-  const infBlueBonus = (rec) => {
-    if (rec.depth !== 1) return 0;
-    const infA = (rem[ckey(rec.sp, rec.a)] || 0) === Infinity;
-    const infB = (rem[ckey(rec.sp, rec.b)] || 0) === Infinity;
-    if (!infA && !infB) return 0;
-    const free = infA && infB ? 1 : 0.5;
-    return free * (rec.sp === 'rose' ? 9000 : 2500);
-  };
   let totalPairs = 0;
 
-  function pickBest(depth, maxAllowed, extraPenalty = 0, useInfBonus = false) {
+  function pickBest(depth, maxAllowed, extraPenalty = 0) {
     // 必须用 -Infinity：补空阶段带惩罚后分数普遍为负，旧的 -1 初值会让 pickBest 恒返回 null
     let best = null, bestScore = -Infinity;
     for (const rec of ALL_RECIPES) {
@@ -1122,7 +1112,7 @@ function allocatePairs(params, profile, inventory, boostKeys, preUsed, fillExtra
         score = tierWeight[t] * 0.3 + codexBoost + boost + 30 * marginalCap(Math.floor(used[depth]), caps[depth], effP[depth]) + 10 * catRankOf(rec.sp)
           - 70 * Math.min(6, requests.reduce((s, x) => s + (x.sp === rec.sp && x.key === rec.key ? x.count : 0), 0));
       } else {
-        score = tierWeight[t] + boost + 220 * marginalCap(Math.floor(used[depth]), caps[depth], effP[depth]) + (3 - t * 0.01) + 10 * catRankOf(rec.sp) + (useInfBonus ? infBlueBonus(rec) : 0);
+        score = tierWeight[t] + boost + 220 * marginalCap(Math.floor(used[depth]), caps[depth], effP[depth]) + (3 - t * 0.01) + 10 * catRankOf(rec.sp);
       }
       score -= extraPenalty;
       const max = Math.min(capPairs, Math.floor(maxAllowed)); // 对数必须是整数
@@ -1164,7 +1154,7 @@ function allocatePairs(params, profile, inventory, boostKeys, preUsed, fillExtra
     for (const depth of [3, 2, 1]) {
       let guard = 0;
       while (totalPairs < pairLimit && guard++ < 2000) {
-        const best = pickBest(depth, pairLimit - totalPairs, 0, true);
+        const best = pickBest(depth, pairLimit - totalPairs);
         if (!best) break;
         if (!commit(best.rec, Math.min(best.max, isCodex ? 1 : profile === 'balanced' ? 2 : 4))) break;
       }
