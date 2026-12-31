@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:d16fef06f53c5fb7 */
+   src:1f57033e137a5249 */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -15,17 +15,17 @@ const __modules = {
 const FLOWER_BOOK = {
   ice: { name: '冰凌花', colors: { W: ['白', 2253, 958, 0], O: ['橙', 2415, 952, 0], R: ['红', 2412, 1103, 0], H: ['奶黄', 2608, 952, 1], T: ['奶桃', 2605, 1103, 1], B: ['浅蓝', 2605, 1254, 2], G: ['寒霜', 2605, 1411, 3] }, recipes: { WO: [1, 'H'], WR: [1, 'T'], WH: [2, 'B'], WB: [3, 'G'] } },
   ma: { name: '大花马齿苋', colors: { W: ['白', 293, 2346, 0], P: ['紫', 455, 2340, 0], Y: ['黄', 290, 2497, 0], E: ['嫣红', 649, 2340, 1], A: ['炽橙', 646, 2491, 1], T: ['奶桃', 1224, 2334, 2], G: ['绮霞', 1224, 2491, 3], F: ['霞粉', 645, 2653, 3] }, recipes: { WP: [1, 'E'], YP: [1, 'A'], WE: [2, 'T'], YT: [3, 'G'], TT: [3, 'F'] } },
-  bell: { name: '风铃草', colors: { W: ['白', 291, 1609, 0], Y: ['黄', 288, 1759, 0], C: ['青', 451, 1754, 0], P: ['浅粉', 647, 1603, 1], B: ['浅蓝', 644, 1754, 1], F: ['绯粉', 644, 1905, 2], G: ['星漫', 644, 2062, 3] }, recipes: { WW: [1, 'P'], CY: [1, 'B'], YP: [2, 'F'], BF: [3, 'G'] } },
+  bell: { name: '风铃草', colors: { W: ['白', 291, 1609, 0], Y: ['黄', 288, 1759, 0], C: ['青', 451, 1754, 0], P: ['浅粉', 647, 1603, 1], B: ['淡蓝', 644, 1754, 1], F: ['绯粉', 644, 1905, 2], G: ['星漫', 644, 2062, 3] }, recipes: { WW: [1, 'P'], CY: [1, 'B'], YP: [2, 'F'], BF: [3, 'G'] } },
   rose: { name: '月季', colors: { P: ['粉', 931, 318, 0], B: ['蓝', 1093, 312, 0], T: ['青', 931, 480, 0], C: ['紫霞', 1286, 312, 1], H: ['奶黄', 1286, 474, 1], K: ['黑绒', 1287, 632, 2] }, recipes: { PB: [1, 'C'], TT: [1, 'H'], CC: [2, 'K'] } },
   daisy: { name: '雏菊', colors: { Y: ['黄', 280, 316, 0], W: ['白', 442, 310, 0], C: ['青', 279, 475, 0], P: ['淡粉', 635, 310, 1], S: ['青夏', 634, 469, 1], V: ['堇紫', 635, 630, 2] }, recipes: { YW: [1, 'P'], CC: [1, 'S'], SP: [2, 'V'] } },
   lily: { name: '百合', colors: { W: ['白', 1597, 318, 0], Y: ['黄', 1759, 312, 0], C: ['青', 1596, 477, 0], H: ['灿黄', 1952, 312, 1], V: ['紫霞', 1951, 471, 1], K: ['黑绒', 1951, 633, 2] }, recipes: { WY: [1, 'H'], CC: [1, 'V'], VV: [2, 'K'] } },
-  protea: { name: '帝王花', colors: { P: ['紫', 2243, 317, 0], W: ['白', 2406, 311, 0], R: ['红', 2242, 480, 0], T: ['奶桃', 2599, 311, 1], M: ['瑰茶', 2597, 474, 1], S: ['炽夏', 2596, 632, 2] }, recipes: { PW: [1, 'T'], RR: [1, 'M'], MM: [2, 'S'] } },
+  protea: { name: '帝王花', colors: { P: ['紫', 2243, 317, 0], W: ['白', 2406, 311, 0], R: ['红', 2242, 480, 0], T: ['奶桃', 2599, 311, 1], M: ['瑰茶', 2597, 474, 1], S: ['炽霞', 2596, 632, 2] }, recipes: { PW: [1, 'T'], RR: [1, 'M'], MM: [2, 'S'] } },
   amaryllis: { name: '朱顶红', colors: { R: ['红', 281, 975, 0], W: ['白', 443, 969, 0], O: ['橘', 279, 1134, 0], T: ['奶桃', 636, 969, 1], Y: ['雀黄', 634, 1128, 1], S: ['青夏', 635, 1289, 2] }, recipes: { RW: [1, 'T'], OO: [1, 'Y'], YY: [2, 'S'] } },
   sunflower: { name: '向日葵', colors: { R: ['红', 930, 971, 0], Y: ['黄', 1092, 965, 0], G: ['绿', 928, 1134, 0], O: ['炽橙', 1285, 965, 1], H: ['奶黄', 1283, 1128, 1], P: ['淡粉', 1284, 1286, 2] }, recipes: { RY: [1, 'O'], GG: [1, 'H'], HO: [2, 'P'] } },
-  agapanthus: { name: '百子莲', colors: { W: ['白', 1599, 958, 0], B: ['蓝', 1761, 952, 0], P: ['紫', 1759, 1103, 0], L: ['蓝白', 1954, 952, 1], T: ['奶桃', 1952, 1103, 1], K: ['黑绒', 1952, 1254, 2], S: ['摇篮', 1952, 1412, 2] }, recipes: { WB: [1, 'L'], WP: [1, 'T'], TP: [2, 'K'], WL: [2, 'S'] } },
+  agapanthus: { name: '百子莲', colors: { W: ['白', 1599, 958, 0], B: ['蓝', 1761, 952, 0], P: ['紫', 1759, 1103, 0], L: ['蓝白', 1954, 952, 1], T: ['奶桃', 1952, 1103, 1], K: ['黑绒', 1952, 1254, 2], S: ['摇蓝', 1952, 1412, 2] }, recipes: { WB: [1, 'L'], WP: [1, 'T'], TP: [2, 'K'], WL: [2, 'S'] } },
   dahlia: { name: '小丽花', colors: { O: ['橙', 931, 1600, 0], Y: ['黄', 1093, 1594, 0], C: ['青', 928, 1751, 0], P: ['淡粉', 1286, 1594, 1], H: ['奶黄', 1283, 1745, 1], V: ['嫣紫', 1283, 1896, 2], T: ['奶桃', 1283, 2053, 2] }, recipes: { OY: [1, 'P'], CY: [1, 'H'], PP: [2, 'V'], PH: [2, 'T'] } },
   canna: { name: '美人蕉', colors: { O: ['橙', 1608, 1737, 0], R: ['红', 1770, 1731, 0], Y: ['黄', 1606, 1888, 0], T: ['奶桃', 1963, 1731, 1], F: ['炽金', 1961, 1882, 1], J: ['玉金', 2559, 1880, 2], G: ['香槟', 2559, 1723, 3] }, recipes: { OR: [1, 'T'], YY: [1, 'F'], FF: [2, 'J'], TJ: [3, 'G'] } },
-  violet: { name: '紫罗兰', colors: { P: ['粉', 1608, 2224, 0], V: ['紫', 1770, 2218, 0], C: ['青', 1768, 2368, 0], R: ['嫣红', 1964, 2218, 1], Y: ['鹅黄', 1961, 2368, 1], N: ['嫣夜', 1961, 2520, 2], S: ['星什', 2564, 2213, 3], K: ['雾绒', 2565, 2370, 3] }, recipes: { PV: [1, 'R'], PC: [1, 'Y'], RV: [2, 'N'], YN: [3, 'S'], NN: [3, 'K'] } },
+  violet: { name: '紫罗兰', colors: { P: ['粉', 1608, 2224, 0], V: ['紫罗兰', 1770, 2218, 0], C: ['青', 1768, 2368, 0], R: ['嫣红', 1964, 2218, 1], Y: ['鹅黄', 1961, 2368, 1], N: ['嫣夜', 1961, 2520, 2], S: ['星什', 2564, 2213, 3], K: ['雾绒', 2565, 2370, 3] }, recipes: { PV: [1, 'R'], PC: [1, 'Y'], RV: [2, 'N'], YN: [3, 'S'], NN: [3, 'K'] } },
 };
 
 /** 花种获取分类：常驻 6 / 季节限定 1（沐雪季）/ 星海限定 6 */
@@ -3783,13 +3783,13 @@ function buildUpGridText(state, o = {}, deps) {
     if (cells.length && g) {
       const spSet = [...new Set(cells.map((p) => p.sp))];
       const multi = spSet.length > 1;
-      layout.push(`[区块${ci + 1}] ${multi ? `混种${spSet.length}种` : '单种'} ${spSet.join('/')}`);
+      layout.push(`[区块${ci + 1}] ${multi ? `混种${spSet.length}种` : '单种'}：${spSet.map((sp) => FLOWER_BOOK[sp].name).join('/')}`);
       if (multi) {
         const legend = spSet.map((sp) => {
           const letters = [...new Set(cells.filter((p) => p.sp === sp).map((p) => p.color))].sort();
-          return `${sp} ${letters.map((c) => `${c}=${cname(sp, c)}`).join(' ')}`;
+          return `${FLOWER_BOOK[sp].name} ${letters.map((c) => `${c}=${cname(sp, c)}`).join(' ')}`;
         });
-        layout.push(`字母：${legend.join('；')}`);
+        layout.push(`字母（同一字母在不同花种含义不同，按该格实际花种对照）：${legend.join('；')}`);
       }
       for (const row of g) layout.push('  ' + row.map((tok) => (tok === '.' ? '.' : cellColor(tok))).join(''));
     }
@@ -3800,12 +3800,13 @@ function buildUpGridText(state, o = {}, deps) {
       for (const x of sorted) {
         const d = cdepth(x.sp, x.color);
         const isNew = BREEDABLE_KEYS.has(ckey(x.sp, x.color)) && !parentKeys.has(ckey(x.sp, x.color));
-        segs.push(`${x.sp} ${d ? DEPTH_NAME[d] : '白'}${isNew ? '新色' : '复制'} ${x.color}(${x.r + 1},${x.c + 1})${x.n > 1 ? '×' + x.n : ''}`);
+        const nm = `${FLOWER_BOOK[x.sp].name}·${cname(x.sp, x.color)}`;
+        segs.push(`${nm} ${d ? DEPTH_NAME[d] : '白'}·${isNew ? '新色' : '复制'} ${x.color}(${x.r + 1},${x.c + 1})${x.n > 1 ? '×' + x.n : ''}`);
       }
       landing.push(`[区块${ci + 1}] ${segs.join('；')}`);
     }
   }
-  const lines = ['【结算前布局】16×16（. 空地，字母=花色代码；坐标自左上第1行第1列起）'];
+  const lines = ['【结算前布局】16×16（. 空地，字母=该花种花色代码；坐标自左上第1行第1列起）'];
   lines.push(...(layout.length ? layout : ['（当前图上没有摆放亲本）']));
   lines.push('', '【子代位置与备注】');
   lines.push(...(landing.length
@@ -3841,6 +3842,10 @@ function formatUpDoc(doc) {
         `      "species": ${JSON.stringify(p.species ?? '')}`,
         `      "water": ${Number(p.water) || 0}`,
       ];
+      if (Array.isArray(p.blocks) && p.blocks.length) {
+        const bl = p.blocks.map((row) => '        ' + JSON.stringify(row)).join(',\n');
+        pl.push('      "blocks": [\n' + bl + '\n      ]');
+      }
       if (res.length) {
         const rows = res.map((r) => {
           const parts = [
@@ -3854,10 +3859,6 @@ function formatUpDoc(doc) {
         pl.push('      "results": [\n' + rows.join(',\n') + '\n      ]');
       } else {
         pl.push('      "results": []');
-      }
-      if (Array.isArray(p.blocks) && p.blocks.length) {
-        const bl = p.blocks.map((row) => '        ' + JSON.stringify(row)).join(',\n');
-        pl.push('      "blocks": [\n' + bl + '\n      ]');
       }
       return '    {\n' + pl.join(',\n') + '\n    }';
     });
@@ -4720,6 +4721,35 @@ function renderFullField(app) {
   if (note) note.textContent = `大地图覆盖 ${maxMc - minMc + 1}×${maxMr - minMr + 1} 个区块位（${bc}×${br} 格）；未点选的区块按默认占位显示。本株 = 当前摆放基准中的亲本，新杂交花 = 摆放图空白格登记的实际产出。`;
 }
 
+/**
+ * 在新窗口 / 新标签页只打开全田地大图（仅图，无工具栏），方便截图。
+ * 用 about:blank 继承本页 origin 与样式，把当前渲染好的大图 DOM 原样搬过去。
+ */
+function openFullFieldWindow() {
+  const box = $('#fullField');
+  if (!box) return;
+  const w = box.offsetWidth || parseInt(box.style.width, 10) || 640;
+  const h = box.offsetHeight || parseInt(box.style.height, 10) || 640;
+  const link = document.querySelector('link[rel="stylesheet"]');
+  const cssHref = link ? link.href : new URL('./assets/app.css', location.href).href;
+  const base = document.baseURI || location.href;
+  const win = window.open('', '_blank', `width=${Math.min(1920, w + 48)},height=${Math.min(1200, h + 80)}`);
+  if (!win) { toast('浏览器拦截了新窗口，请允许弹窗后重试', true); return; }
+  const html = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<base href="${base}">
+<title>全田地预览</title>
+<link rel="stylesheet" href="${cssHref}">
+<style>
+  html,body{margin:0;padding:0;background:#fff}
+  body{padding:16px;overflow:auto}
+  .full-field{margin:6px}
+</style></head><body>${box.outerHTML}</body></html>`;
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+  try { win.focus(); } catch (e) { /* 忽略 */ }
+}
+
 function bindBoardEvents(app) {
   const st = app.state;
   const on = (id, ev, fn) => { const el = $('#' + id); if (el) el.addEventListener(ev, fn); };
@@ -4736,6 +4766,7 @@ function bindBoardEvents(app) {
   on('fullZoomIn', 'click', () => { app.fullCell = Math.min(32, app.fullCellShown + 2); renderFullField(app); });
   on('fullZoomOut', 'click', () => { app.fullCell = Math.max(6, app.fullCellShown - 2); renderFullField(app); });
   on('fullFit', 'click', () => { app.fullCell = 0; renderFullField(app); });
+  on('fullOpen', 'click', openFullFieldWindow);
 
   const board = $('#board');
   if (board) board.addEventListener('click', (e) => {
@@ -6222,7 +6253,7 @@ function readUpOptions() {
   const v = (id) => { const el = $('#' + id); return el ? el.value.trim() : ''; };
   return {
     date: v('upDate'), source: v('upSource') || UP_DEFAULT_SOURCE, uid: v('upUid'),
-    water: Number(v('upWater')) || 0, mixedMode: v('upMixedBlocks') || 'omit',
+    water: Number(v('upWater')) || 0, mixedMode: v('upMixedBlocks') || 'split',
     sampling: v('upSampling') || '不确定', collection: v('upCollection') || '自己的账号直接记录',
   };
 }

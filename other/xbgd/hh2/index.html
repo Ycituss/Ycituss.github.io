@@ -399,6 +399,7 @@
       <button class="btn sm" id="fullZoomOut">缩小</button>
       <button class="btn sm" id="fullZoomIn">放大</button>
       <button class="btn sm" id="fullFit">自适应</button>
+      <button class="btn sm" id="fullOpen" title="在新标签页只打开全田地大图（不带工具栏），方便截图">新页面打开（仅图）</button>
       <button class="btn sm primary" id="exportUpstream" title="按 kazari-qwp/petit-planet-flower-breeding 的观测格式生成投稿 JSON，可直接带 JSON 跳转 GitHub Issue">生成上游观测 JSON</button>
       <span class="sub" id="fullFieldSummary"></span>
     </div>
@@ -543,8 +544,8 @@
       </label>
       <label class="field">混种区块的亲本网格
         <select id="upMixedBlocks">
-          <option value="omit" selected>省略网格（仅交实测数量，不失真）</option>
-          <option value="split">按花种填单花种网格（其他花种格记 .，近似）</option>
+          <option value="split" selected>每个地块都带亲本网格（与上游填报页一致；混种区块按花种拆分，其他花种格记 .）</option>
+          <option value="omit">省略混种区块的网格（仅交实测数量，不失真）</option>
         </select>
       </label>
       <label class="field">看到结果前是否已选定记录
@@ -563,7 +564,7 @@
         </select>
       </label>
     </div>
-    <div class="sub" style="margin-bottom:8px">混种田处理：上游一个地块只支持单一花种，因此按「区块 + 花种」拆成多个地块提交各自的实测数量与落点备注；<b>省略网格</b>不会把被删掉的其他花种格伪装成空地（避免落点竞争失真），完整布局会自动填进 GitHub 表单的「结算前布局、子代位置与备注」栏（也可点「复制布局文本」手动粘贴）。<br><b>提交注意：</b>「直接跳转 GitHub Issue」会带 JSON 预填打开上游仓库的 <code>observation.yml</code> 表单，<b>不会自动提交</b>；仍需登录 GitHub、核对内容、贴当天花田原图、勾公开确认并点「Submit new issue」才算提交。<br><b>下拉框无法预填：</b>GitHub 不支持用链接预填下拉框和勾选框，跳转后请手动选择「看到结果前是否已选定这个账号…」与「数据采集方式」，并勾选「公开确认」（本页所选会写进跳转提醒）。</div>
+    <div class="sub" style="margin-bottom:8px">混种田处理：上游一个地块只支持单一花种，因此按「区块 + 花种」拆成多个地块提交各自的实测数量与落点备注。<b>默认每个地块都带 <code>blocks</code> 亲本网格</b>（与上游填报页提交的 JSON 结构一致；混种区块里其他花种格记 <code>.</code>，精确的混种 16×16 布局和中文花名说明会自动填进 GitHub 表单的「结算前布局、子代位置与备注」栏，也可点「复制布局文本」手动粘贴）。<br><b>提交注意：</b>「直接跳转 GitHub Issue」会带 JSON 预填打开上游仓库的 <code>observation.yml</code> 表单，<b>不会自动提交</b>；仍需登录 GitHub、核对内容、贴当天花田原图、勾公开确认并点「Submit new issue」才算提交。<br><b>下拉框无法预填：</b>GitHub 不支持用链接预填下拉框和勾选框，跳转后请手动选择「看到结果前是否已选定这个账号…」与「数据采集方式」，并勾选「公开确认」（本页所选会写进跳转提醒）。</div>
     <div class="sub" id="upSummary" style="margin:10px 0 6px"></div>
     <textarea id="upJson" rows="10" readonly style="font-size:11.5px"></textarea>
     <div class="note" id="upCheck" style="margin-top:8px"></div>
