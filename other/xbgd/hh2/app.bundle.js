@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:6e9d533c5f848e2d */
+   src:61ae152f9728d5fb */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -200,6 +200,23 @@ function degradedToken(sp) {
   return `${sp}:${c}`;
 }
 
+/**
+ * flower_scan.json（自动读花）里的中文花名 → 花色键。
+ * 命名：颜色名 + 花种名（如「粉月季」→ rose:P）；花种名与颜色名相同（紫罗兰·紫罗兰）时扫描结果只写花种名。
+ */
+const SCAN_NAME_MAP = (() => {
+  const m = new Map();
+  for (const sp of SPECIES_ORDER) {
+    const sn = FLOWER_BOOK[sp].name;
+    for (const c of Object.keys(FLOWER_BOOK[sp].colors)) {
+      const cn = cname(sp, c);
+      m.set(cn + sn, ckey(sp, c));
+      if (cn === sn) m.set(sn, ckey(sp, c));
+    }
+  }
+  return m;
+})();
+
   __def(__exports, "chipStyle", () => chipStyle);
   __def(__exports, "degradedToken", () => degradedToken);
   __def(__exports, "FLOWER_BOOK", () => FLOWER_BOOK);
@@ -241,6 +258,7 @@ function degradedToken(sp) {
   __def(__exports, "chainTier", () => chainTier);
   __def(__exports, "stateKey", () => stateKey);
   __def(__exports, "posOf", () => posOf);
+  __def(__exports, "SCAN_NAME_MAP", () => SCAN_NAME_MAP);
   },
   "js/core/state.js": function (__exports, __require, __def) {
 /**
@@ -2160,7 +2178,7 @@ function minimalUpdate(state) {
   d.freshChangedCount = diffAgainst(base, freshGrids).changedCount;
   d.unmet = unmet;
   // 本次更新前后，各花色在 杂交田 / 保留区 / 闲置区 之间的转移（如 闲置区 → 杂交田）
-  d.zoneChanges = zoneChangesOf(state, usedInGrids(base), usedInGrids(work));
+  d.zoneChanges = idleOutChangesOf(state, usedInGrids(base), usedInGrids(work));
   state.diffInfo = d;
   // 新摆上的花继承库存中该花色的累计采摘次数
   d.added.forEach((id) => {
@@ -2435,6 +2453,31 @@ function diffAgainst(before, after) {
   return { added, removed, changed, kept, addedCount: added.size, removedCount: removed.size, changedCount: changed.size };
 }
 
+/**
+ * 「区域调整」展示口径：只列从闲置区转出的花色，数量 = 旧闲置区 − 新闲置区
+ * （按 computeZoneRows 对旧/新摆田分别算出的闲置区差异）。
+ */
+function idleOutChangesOf(state, oldUsed, newUsed) {
+  const a = zoneMapOf(state, oldUsed), b = zoneMapOf(state, newUsed);
+  const out = [];
+  for (const [k, A] of a) {
+    if (!A.idle) continue;
+    const B = b.get(k) || { field: 0, keep: 0, idle: 0 };
+    const n = A.idle - (B.idle || 0);
+    if (n <= 0) continue;
+    const to = (B.field - A.field) > 0 ? 'field' : ((B.keep - A.keep) > 0 ? 'keep' : 'field');
+    const [sp, c] = k.split(':');
+    const info = FLOWER_BOOK[sp];
+    if (!info || !info.colors[c]) continue;
+    out.push({
+      k, sp, c, name: info.name, cname: cname(sp, c), depth: info.colors[c][3],
+      moves: [{ from: 'idle', to, n }], before: { ...A }, after: { ...B },
+    });
+  }
+  out.sort((x, y) => (y.depth - x.depth) || x.name.localeCompare(y.name) || (x.c > y.c ? 1 : -1));
+  return out;
+}
+
 /** 花色在「杂交田 / 保留区 / 闲置区」三区中的分布（只统计有限库存花色；∞ 基础色不算） */
 function zoneMapOf(state, used) {
   const map = new Map();
@@ -2626,6 +2669,7 @@ function crossSuggestions(state, ci, r, c) {
   __def(__exports, "minimalUpdate", () => minimalUpdate);
   __def(__exports, "trimOverInventory", () => trimOverInventory);
   __def(__exports, "diffAgainst", () => diffAgainst);
+  __def(__exports, "idleOutChangesOf", () => idleOutChangesOf);
   __def(__exports, "zoneChangesOf", () => zoneChangesOf);
   __def(__exports, "cleanCellState", () => cleanCellState);
   __def(__exports, "remapCellState", () => remapCellState);
@@ -2687,7 +2731,7 @@ function isValidDate(s) {
  * 所有函数直接修改 state；调用方负责在之后触发重算与渲染。
  */
 
-const { ALL_RECIPES, BREEDABLE_KEYS, CAPS, COLOR_TIER, DEPTH_NAME, FLOWER_BOOK, GOLD_RECIPES, ISLAND_DB, PICK_LIMIT, catRankOf, cdepth, ckey, cname, cellColor, cellSp, degradedToken } = __require("js/core/data.js");
+const { ALL_RECIPES, ALL_COLOR_KEYS, BREEDABLE_KEYS, CAPS, COLOR_TIER, DEPTH_NAME, FLOWER_BOOK, GOLD_RECIPES, ISLAND_DB, PICK_LIMIT, SCAN_NAME_MAP, catRankOf, cdepth, ckey, cname, cellColor, cellSp, degradedToken } = __require("js/core/data.js");
 const { defaultInv: makeDefaultInv, getCellState, getInvPick, sampleInv, setCellState } = __require("js/core/state.js");
 const { bjNowISO } = __require("js/core/time.js");
 const { neededPairs } = __require("js/core/sim.js");
@@ -2723,6 +2767,47 @@ function resetInventory(state, mode) {
   state.crossResults = {};
   state.manualEntries = [];
   return true;
+}
+
+/**
+ * 用游戏自动读花导出的 flower_scan.json（{ id, counts: { "粉月季": 154, ... } }）
+ * 清空并替换全部库存（也兼容直接传花名→株数对象）。返回 { ok, filled, total, unknown, msg }。
+ */
+function replaceInventoryFromScan(state, raw) {
+  if (state.invLocked) return { ok: false, msg: '初始库存已锁定，请先点「锁定初始库存」解锁' };
+  let doc;
+  try {
+    doc = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  } catch (e) {
+    return { ok: false, msg: 'JSON 解析失败：' + (e && e.message ? e.message : e) };
+  }
+  const counts = doc && doc.counts && typeof doc.counts === 'object' ? doc.counts : doc;
+  if (!counts || typeof counts !== 'object' || Array.isArray(counts)) {
+    return { ok: false, msg: '未识别格式：需要 { "counts": { "粉月季": 154, ... } } 或直接的花名→株数对象' };
+  }
+  const inv = {};
+  for (const k of ALL_COLOR_KEYS) inv[k] = 0;
+  const unknown = [];
+  let filled = 0, total = 0, hit = 0;
+  for (const [name, v] of Object.entries(counts)) {
+    const k = SCAN_NAME_MAP.get(String(name).trim());
+    if (!k) { unknown.push(name); continue; }
+    hit++;
+    const n = Math.max(0, Math.floor(Number(v) || 0));
+    inv[k] = n;
+    if (n > 0) { filled++; total += n; }
+  }
+  if (!hit) return { ok: false, msg: '没有识别到任何花名，库存未改动（' + (unknown.slice(0, 3).join('、') || '空对象') + '）' };
+  state.inv = inv;
+  state.invPick = {};
+  state.idleEnabled = {};
+  state.todayEntries = [];
+  state.crossResults = {};
+  state.manualEntries = [];
+  return {
+    ok: true, filled, total, unknown,
+    msg: `已清空并替换库存：${filled} 种花色、共 ${total} 株` + (unknown.length ? `；忽略 ${unknown.length} 个未识别花名（${unknown.slice(0, 3).join('、')}${unknown.length > 3 ? '…' : ''}）` : ''),
+  };
 }
 
 /* ------------------------------------------------------------------ *
@@ -3362,6 +3447,7 @@ function setCodexAll(state, mode) {
   __def(__exports, "setInvValue", () => setInvValue);
   __def(__exports, "lockInventory", () => lockInventory);
   __def(__exports, "resetInventory", () => resetInventory);
+  __def(__exports, "replaceInventoryFromScan", () => replaceInventoryFromScan);
   __def(__exports, "addTodayEntry", () => addTodayEntry);
   __def(__exports, "removeTodayEntry", () => removeTodayEntry);
   __def(__exports, "recordCrossResult", () => recordCrossResult);
@@ -4597,7 +4683,6 @@ function renderChunks(app) {
   }
   const c = plan.chunks[app.activeChunk];
   const splist = plan.speciesList[app.activeChunk] || [];
-  const d = st.diffInfo;
   const board = $('#board'), boardOld = $('#boardOld');
   const mk = chunkMask(st, app.activeChunk);
   const tipOf = (tok, r, col, extra) => {
@@ -4631,7 +4716,7 @@ function renderChunks(app) {
   const ctog = $('#compareToggle'), chint = $('#compareHint');
   if (ctog) ctog.textContent = showCmp ? '收起旧图对比' : '显示新旧对比';
   if (chint) chint.textContent = showCmp
-    ? '左：更新前 · 右：更新后（橙框=新增/变动，红×=移除）；下方列出本区块每种花的增减；已登记的实际杂交花见「全田地预览」'
+    ? '左：更新前（删/换/增 角标 = 本次删除/替换/新增）· 右：更新后（新摆法）；下方列出本区块每种花的增减；已登记的实际杂交花见「全田地预览」'
     : '当前为最少改动更新结果，可展开旧图对比';
 
   let html = '';
@@ -4642,28 +4727,26 @@ function renderChunks(app) {
     }
     const tok = c.grid[r][col], id = app.activeChunk + ':' + r + ':' + col;
     const stc = getCellState(st, app.activeChunk, r, col);
-    let cls = d && d.changed.has(id) ? ' changed' : '';
+    // 新摆田直接显示新摆法，不做新旧变动的任何标记（变动标记只画在左/旧摆田上）
+    let cls = '';
     if (tok !== '.') {
       if (stc.pickedToday) cls += ' picked';
       else if (stc.bud) cls += ' bud';
       else if (stc.degraded) cls += ' degraded';
     }
     const stateTxt = stc.pickedToday ? ' · 今日已摘（现为花苞，明日开花）' : stc.bud ? ' · 花苞（明日开花，仍可参与杂交）' : stc.degraded ? ' · 已退化为白品质' : '';
-    const isRem = d && d.removed.has(id);
-    if (isRem) {
-      html += `<div class="cell empty removed" data-tip="第${r + 1}行 第${col + 1}列 · 本次移除"></div>`;
-    } else if (tok === '.') {
+    if (tok === '.') {
       const cr = showCmp ? null : st.crossResults[id];
       if (cr) {
         const t = `实际杂交产出 ${FLOWER_BOOK[cr.sp].name}·${cname(cr.sp, cr.color)}（${DEPTH_NAME[cdepth(cr.sp, cr.color)]}品质）×${cr.n}（${cr.state === 'bud' ? '花苞' : '花朵'}，已同步当日新花）· 点击修改或清除`;
         html += `<div class="cell empty result" data-r="${r}" data-c="${col}" data-tip="第${r + 1}行 第${col + 1}列 · ${t}">${chipHtml(cr.sp, cr.color, '', true)}</div>`;
       } else {
-        html += `<div class="cell empty${cls}" data-r="${r}" data-c="${col}" data-tip="第${r + 1}行 第${col + 1}列 · 留空/落点，点击登记今天实际杂交出的花${cls ? '（本次变动）' : ''}"></div>`;
+        html += `<div class="cell empty" data-r="${r}" data-c="${col}" data-tip="第${r + 1}行 第${col + 1}列 · 留空/落点，点击登记今天实际杂交出的花"></div>`;
       }
     } else {
-      const extra = `${stc.picks ? ' · 已采摘' + stc.picks + '次' : ''}${stateTxt}${cls.includes('changed') ? '（本次变动）' : ''}`;
+      const extra = `${stc.picks ? ' · 已采摘' + stc.picks + '次' : ''}${stateTxt}`;
       const t = tipOf(tok, r, col, extra);
-      html += `<div class="cell planted${cls}" data-tip="${t}">${chipHtml(cellSp(tok), cellColor(tok), '', true)}</div>`;
+      html += `<div class="cell planted" data-tip="${t}">${chipHtml(cellSp(tok), cellColor(tok), '', true)}</div>`;
     }
   }
   if (board) board.innerHTML = html;
@@ -4674,13 +4757,20 @@ function renderChunks(app) {
     for (let r = 0; r < 16; r++) for (let col = 0; col < 16; col++) {
       if (!mk[r * 16 + col]) { oldHtml += `<div class="cell blocked"></div>`; continue; }
       const id = app.activeChunk + ':' + r + ':' + col, tok = oldG[r][col];
-      const isRem = d && d.removed.has(id), isAdd = d && d.added.has(id);
+      const newTok = c.grid[r][col];
+      // 旧摆田格子标记：删（旧有→新空）/ 换（旧有新有但不同）/ 增（旧空→新有）
+      let mark = '', markTxt = '';
+      if (tok !== newTok) {
+        if (tok !== '.' && newTok !== '.') { mark = ' old-swap'; markTxt = ' · 本次替换'; }
+        else if (tok !== '.') { mark = ' old-del'; markTxt = ' · 本次删除'; }
+        else { mark = ' old-add'; markTxt = ' · 本次新增'; }
+      }
       if (tok === '.') {
-        const t = `第${r + 1}行第${col + 1}列 · 更新前留空${isAdd ? '（更新后新增）' : ''}`;
-        oldHtml += `<div class="cell empty" data-tip="${t}"></div>`;
+        const t = `第${r + 1}行第${col + 1}列 · 更新前留空${markTxt}`;
+        oldHtml += `<div class="cell empty${mark}" data-tip="${t}"></div>`;
       } else {
-        const t = tipOf(tok, r, col, isRem ? ' · 本次移除' : (isAdd ? ' · 本次替换' : ' · 保留'));
-        oldHtml += `<div class="cell planted${isRem ? ' removed-plant' : ''}" data-tip="${t}">${chipHtml(cellSp(tok), cellColor(tok), '', true)}</div>`;
+        const t = tipOf(tok, r, col, markTxt || ' · 保留');
+        oldHtml += `<div class="cell planted${mark}" data-tip="${t}">${chipHtml(cellSp(tok), cellColor(tok), '', true)}</div>`;
       }
     }
     if (boardOld) boardOld.innerHTML = oldHtml;
@@ -5167,7 +5257,7 @@ function bindBoardEvents(app) {
 
 const { ALL_RECIPES, CATEGORY, COLOR_TIER, DEPTH_NAME, FLOWER_BOOK, ISLAND_DB, LOAD_PER_FLOWER, MAX_FLOWERS, PICK_LIMIT, SP_MAP, SPECIES_ORDER, TIER_NAME, TIER_SHORT, ZONE_NAME, cdepth, ckey, cname, degradedToken, cellSp, cellColor } = __require("js/core/data.js");
 const { getCellState, getInvPick, invBuds, todayNewMap } = __require("js/core/state.js");
-const { addAdjustment, addTodayEntry, addDegenerate, addIslandLog, computeIslandPlan, computeRoutes, degStateLabel, markAllIdlePicked, recordInvPick, recordPick, markDegraded, removeDegEntry, removeIslandLog, removeTodayEntry, setInvValue, undoAdjustment, undoAllAdjustments, setCellPick, clearAllBuds } = __require("js/core/actions.js");
+const { addAdjustment, addTodayEntry, addDegenerate, addIslandLog, computeIslandPlan, computeRoutes, degStateLabel, markAllIdlePicked, recordInvPick, recordPick, markDegraded, removeDegEntry, removeIslandLog, removeTodayEntry, setInvValue, undoAdjustment, undoAllAdjustments, setCellPick, clearAllBuds, replaceInventoryFromScan } = __require("js/core/actions.js");
 const { $, esc, chipHtml, catBadge, colorOptions, toast, copyText } = __require("js/app/dom.js");
 
 /* ------------------------------------------------------------------ *
@@ -5337,16 +5427,16 @@ function applyTodayEditor(app) {
 
 const ZONE_LABEL = { field: '杂交田', keep: '保留区', idle: '闲置区', trim: '库存修正（原摆田超库存）' };
 
-/** 区域调整明细的 HTML（花色：从某区 → 某区 ×N） */
+/** 区域调整明细的 HTML：只列闲置区转出的花色（数量 = 旧闲置区 − 新闲置区） */
 function zoneChangeInner(changes) {
   if (!Array.isArray(changes) || !changes.length) {
-    return '<span class="sub">区域调整：无（杂交田 / 保留区 / 闲置区 之间没有花色转移）</span>';
+    return '<span class="sub">区域调整：无（没有从闲置区转出的花）</span>';
   }
   const pills = changes.map((z) => {
     const mv = z.moves.map((m) => `${ZONE_LABEL[m.from]} → ${ZONE_LABEL[m.to]} ×${m.n}`).join('，');
     return `<span class="diff-pill edit">${chipHtml(z.sp, z.c, 'sm')}${esc(z.name)}·${esc(z.cname)}：${esc(mv)}</span>`;
   }).join('');
-  return `<b>区域调整（${changes.length} 种）：</b>${pills}`;
+  return `<b>区域调整 · 闲置区转出（${changes.length} 种）：</b>${pills}`;
 }
 
 function renderDiff(app) {
@@ -5915,6 +6005,42 @@ function bindPanelEvents(app) {
     if (!inp || st.invLocked) return;
     setInvValue(st, inp.dataset.key, inp.value);
     updateInvSummary(app);
+  });
+  // 用 flower_scan.json 清空并替换库存
+  const scanBox = $('#scanBox'), scanText = $('#scanText'), scanMsg = $('#scanMsg');
+  const scanResult = (r) => {
+    if (scanMsg) { scanMsg.textContent = r.msg; scanMsg.style.color = r.ok ? '' : '#b42318'; }
+    toast(r.msg, !r.ok, r.ok ? 3600 : 2600);
+  };
+  on('scanOpen', 'click', () => {
+    if (!scanBox || !scanText) return;
+    const show = scanBox.style.display === 'none' || !scanBox.style.display;
+    scanBox.style.display = show ? 'block' : 'none';
+    if (show) {
+      if (!st.invLocked) scanMsg && (scanMsg.textContent = '');
+      scanText.focus();
+    }
+  });
+  on('scanPick', 'click', () => { const f = $('#scanFile'); if (f) { if (st.invLocked) { toast('初始库存已锁定，请先解锁', true); return; } f.click(); } });
+  on('scanCancel', 'click', () => { if (scanBox) scanBox.style.display = 'none'; });
+  on('scanApply', 'click', () => {
+    const raw = scanText ? scanText.value : '';
+    if (!raw.trim()) { scanResult({ ok: false, msg: '请先粘贴 flower_scan.json 内容或选择文件' }); return; }
+    const r = replaceInventoryFromScan(st, raw);
+    scanResult(r);
+    if (r.ok) { app.markStale(); app.render(); }
+  });
+  const scanFileEl = $('#scanFile');
+  if (scanFileEl) scanFileEl.addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      if (scanText) scanText.value = rd.result;
+      if (scanBox) scanBox.style.display = 'block';
+      if (scanMsg) scanMsg.textContent = '已读取文件，点「清空并替换库存」生效';
+      e.target.value = '';
+    };
+    rd.readAsText(f, 'utf-8');
   });
   on('lockInv', 'click', () => {
     const locked = !st.invLocked;

@@ -144,8 +144,13 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .cmp-grid{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
 .cmp-grid.compare{flex-wrap:nowrap}
 .cmp-grid.compare .board .cell .chip{width:var(--cell);height:var(--cell)}
-.cell.removed-plant{box-shadow:inset 0 0 0 2px #dc2626;background:#fef2f2}
-.cell.removed-plant::before{content:"移";position:absolute;right:-3px;top:-4px;font-size:9px;line-height:1;background:#dc2626;color:#fff;border-radius:3px;padding:1px 2px;z-index:2}
+.cell.old-del{box-shadow:inset 0 0 0 2px #dc2626;background:#fef2f2}
+.cell.old-swap{box-shadow:inset 0 0 0 2px #d97706;background:#fffbeb}
+.cell.old-add{box-shadow:inset 0 0 0 2px #16a34a;background:#f0fdf4}
+.cell.old-del::before,.cell.old-swap::before,.cell.old-add::before{position:absolute;right:-4px;top:-5px;font-size:10px;line-height:1;color:#fff;border-radius:3px;padding:1px 3px;z-index:2;font-weight:700}
+.cell.old-del::before{content:"删";background:#dc2626}
+.cell.old-swap::before{content:"换";background:#d97706}
+.cell.old-add::before{content:"增";background:#16a34a}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:12px;color:#475467;width:100%;max-width:100%}
 .legend span{display:inline-flex;align-items:center;gap:4px;max-width:100%;white-space:nowrap}
 .side{min-width:220px;flex:1}

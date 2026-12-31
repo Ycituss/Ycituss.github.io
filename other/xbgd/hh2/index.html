@@ -122,6 +122,20 @@
       <span class="badge t">星海限定 6：大花马齿苋 / 风铃草 / 紫罗兰 / 美人蕉 / 百子莲 / 小丽花 · 全部花色手填</span>
       <span class="badge" id="invLockBadge">未锁定</span>
     </div>
+    <div class="row" style="margin-bottom:8px">
+      <button class="btn sm" id="scanOpen">用 flower_scan 替换库存</button>
+      <button class="btn sm" id="scanPick" title="选择游戏自动读花导出的 flower_scan.json">选择 JSON 文件</button>
+      <input type="file" id="scanFile" accept=".json,application/json" style="display:none">
+      <span class="sub">清空当前全部库存后按 flower_scan.json 的 counts 覆盖（键是「颜色名+花种名」，如 粉月季 / 白冰凌花 / 紫罗兰）</span>
+    </div>
+    <div id="scanBox" style="display:none;margin-bottom:10px">
+      <textarea id="scanText" rows="5" placeholder='粘贴 flower_scan.json 内容，如 {"id":"...","counts":{"粉月季":154,"紫罗兰":13,...}}'></textarea>
+      <div class="row" style="margin-top:6px">
+        <button class="btn sm primary" id="scanApply">清空并替换库存</button>
+        <button class="btn sm" id="scanCancel">取消</button>
+        <span class="sub" id="scanMsg"></span>
+      </div>
+    </div>
     <div class="inv-scroll"><table id="invTable"></table></div>
     <div class="tip" id="invSummary"></div>
     <div class="tip">「载入示例库存」只用于预览金花方案的效果，不是你的实际库存；正式使用请按自己手上的花填写。锁定后本表只读，星海新挖、新杂交、退化等变动都记在下方模块，不会改动初始基线；需要重填时点「解锁」。</div>
@@ -384,7 +398,7 @@
     <div class="tip" style="margin:0 0 10px">照着摆：每个 16×16 网格对应游戏里的一个区块，行号列号一一对应；带圆点的浅灰格<b>必须留空</b>（既是组间隔离带，也是子代落点）。鼠标悬停花朵可看名字与品质。<b>直接点击浅灰空格</b>可登记今天实际杂交出的花朵类型，自动同步到「库存与录入」→「当日新杂交出的花」，并保留当前区块父本记录供导出。绿色「新」= 手动登记的实际杂交花（昨日结算产物，需重新摆）；新旧对比的新图不显示它，可收起对比或在「全田地预览」查看 / 修改；<b>苞</b> = 花苞（仍可参与杂交，次日开花）；<b>摘</b> = 今日已摘、当场变花苞、明日开花；<b>退</b> = 已退化为同品种白品质花。每天只浇自己的水，次日结算后新苗占格并计入负载，次日再参与配对。</div>
     <div class="grid-wrap">
       <div>
-        <div class="cmp-row" id="compareHead" style="display:none"><span>更新前（旧）</span><span>更新后（新） · 橙框新增 / 红框移除</span></div>
+        <div class="cmp-row" id="compareHead" style="display:none"><span>更新前（旧）· 删=删除 / 换=替换 / 增=新增</span><span>更新后（新）· 新摆法（不标记）</span></div>
         <div class="cmp-grid" id="cmpGrid">
           <div class="board cmp-board" id="boardOld" style="display:none"></div>
           <div class="board" id="board"></div>
