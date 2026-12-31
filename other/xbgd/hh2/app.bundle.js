@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:bc0960b18671b0c6 */
+   src:966650f5dde6e3b6 */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -885,7 +885,8 @@ function runOneDay(sim, params, rng, state) {
     if (isNew) newColors[depth]++;
     catCounts[catRankOf(spOf[i])][depth]++;
     if (CHAIN_DIST.has(resultKey)) chainCounts[depth]++;
-    newLit.add(resultKey);
+    // 图鉴目标统计的是「当天新点亮（此前未点亮）」的颜色：已点亮色的复制/重现不算
+    if (!codexLitSet.has(resultKey)) newLit.add(resultKey);
   }
   return { counts, newColors, newLit, childPerChunk: childPerChunk.slice(), catCounts, chainCounts };
 }
@@ -1088,9 +1089,23 @@ function allocatePairs(params, profile, inventory, boostKeys, preUsed, fillExtra
   // 同品质内：有出金路线（tier 小）优先，其次 限定 > 星海 > 常驻（差值 10，小于 tier 最小档差 34，不越过金链优先级）
   const tierWeight = { 0: 1000, 1: 300, 2: 120, 3: 40, 9: 6 };
   const isCodex = profile === 'codex';
+  // 图鉴优先单独走一套分配：未点亮图鉴>数量上限。旧口径把「蓝打满 10 株」的需求
+  // （~40 对）原样灌给单个未点亮配方，配合封顶的重复惩罚与配方表顺序，会把对数全堆在
+  // 第一个 ∞ 库存配方上（例如 44 对百合 W×Y），其它未点亮色只分到几对。
+  if (isCodex) return allocateCodexPairs(params, inventory, pairLimit);
+  // 金花优先 / 均衡：蓝品质（及靠复制顺带产出的白品质）缺口优先用「基础色 ∞」的配方补，
+  // 月季最优先（库存无限、不心疼），其它 ∞ 基础色配方次之；有限库存亲本留给紫金与金链。
+  const infBlueBonus = (rec) => {
+    if (rec.depth !== 1) return 0;
+    const infA = (rem[ckey(rec.sp, rec.a)] || 0) === Infinity;
+    const infB = (rem[ckey(rec.sp, rec.b)] || 0) === Infinity;
+    if (!infA && !infB) return 0;
+    const free = infA && infB ? 1 : 0.5;
+    return free * (rec.sp === 'rose' ? 9000 : 2500);
+  };
   let totalPairs = 0;
 
-  function pickBest(depth, maxAllowed, extraPenalty = 0) {
+  function pickBest(depth, maxAllowed, extraPenalty = 0, useInfBonus = false) {
     // 必须用 -Infinity：补空阶段带惩罚后分数普遍为负，旧的 -1 初值会让 pickBest 恒返回 null
     let best = null, bestScore = -Infinity;
     for (const rec of ALL_RECIPES) {
@@ -1107,7 +1122,7 @@ function allocatePairs(params, profile, inventory, boostKeys, preUsed, fillExtra
         score = tierWeight[t] * 0.3 + codexBoost + boost + 30 * marginalCap(Math.floor(used[depth]), caps[depth], effP[depth]) + 10 * catRankOf(rec.sp)
           - 70 * Math.min(6, requests.reduce((s, x) => s + (x.sp === rec.sp && x.key === rec.key ? x.count : 0), 0));
       } else {
-        score = tierWeight[t] + boost + 220 * marginalCap(Math.floor(used[depth]), caps[depth], effP[depth]) + (3 - t * 0.01) + 10 * catRankOf(rec.sp);
+        score = tierWeight[t] + boost + 220 * marginalCap(Math.floor(used[depth]), caps[depth], effP[depth]) + (3 - t * 0.01) + 10 * catRankOf(rec.sp) + (useInfBonus ? infBlueBonus(rec) : 0);
       }
       score -= extraPenalty;
       const max = Math.min(capPairs, Math.floor(maxAllowed)); // 对数必须是整数
@@ -1149,10 +1164,91 @@ function allocatePairs(params, profile, inventory, boostKeys, preUsed, fillExtra
     for (const depth of [3, 2, 1]) {
       let guard = 0;
       while (totalPairs < pairLimit && guard++ < 2000) {
-        const best = pickBest(depth, pairLimit - totalPairs);
+        const best = pickBest(depth, pairLimit - totalPairs, 0, true);
         if (!best) break;
         if (!commit(best.rec, Math.min(best.max, isCodex ? 1 : profile === 'balanced' ? 2 : 4))) break;
       }
+    }
+  }
+  return { requests, need };
+}
+
+/**
+ * 图鉴优先（objective=codex）的配对分配。
+ * 1) 阶段一：在「有库存且产物未点亮」的配方间，按下一对点亮该色的边际概率
+ *    m = r·(1-r)^cnt（r = p×q）贪心 —— 凸函数边际递减，对数自动均摊；
+ *    每色分配到边际 < 0.8%（约 21 对，点亮率 > 92%）后不再优先。
+ * 2) 阶段二：剩余名额按 金→紫→蓝 / 出金路线 / 限定>星海>常驻 常规权重补齐（同 gold 口径）。
+ */
+function allocateCodexPairs(params, inventory, pairLimit) {
+  ensureCodexCache();
+  const p = params.p, q = params.q;
+  const caps = params.caps || CAPS;
+  const effP = { 1: p, 2: p * q, 3: p * q };
+  const conf = 0.999;
+  const need = {
+    1: neededPairs(caps[1], effP[1], conf),
+    2: neededPairs(caps[2], effP[2], conf),
+    3: neededPairs(caps[3], effP[3], conf),
+  };
+  const r = Math.max(1e-4, Math.min(1, p * q));
+  const rem = { ...inventory };
+  const requests = [];
+  const litCnt = new Map(); // 未点亮结果色已分配对数
+  const used = { 1: 0, 2: 0, 3: 0 };
+  let totalPairs = 0;
+  const tierWeight = { 0: 1000, 1: 300, 2: 120, 3: 40, 9: 6 };
+  const capPairsOf = (rec) => {
+    const a = rem[ckey(rec.sp, rec.a)] || 0;
+    const b = rem[ckey(rec.sp, rec.b)] || 0;
+    return rec.a === rec.b ? Math.floor(a / 2) : Math.min(a, b);
+  };
+  const commit = (rec) => {
+    if (rec.a === rec.b) rem[ckey(rec.sp, rec.a)] -= 2;
+    else { rem[ckey(rec.sp, rec.a)] -= 1; rem[ckey(rec.sp, rec.b)] -= 1; }
+    totalPairs++;
+    used[rec.depth]++;
+    if (rec.depth >= 2) used[1] += (1 - q) * parentDepthShare(rec, 1);
+    if (rec.depth === 3) used[2] += (1 - q) * parentDepthShare(rec, 2);
+    const outKey = ckey(rec.sp, rec.result);
+    if (!codexLitSet.has(outKey)) litCnt.set(outKey, (litCnt.get(outKey) || 0) + 1);
+    const mode = requestMode(rec);
+    const prev = requests.find((x) => x.sp === rec.sp && x.key === rec.key && x.mode === mode);
+    if (prev) prev.count++;
+    else requests.push({ ...rec, tier: chainTier(rec), count: 1, mode });
+  };
+
+  // 阶段一：未点亮图鉴（约 120 分/色）的边际收益高于数量分（紫约 1 分/对）时优先
+  const CODEX_MARGIN = 0.008;
+  let guard = 0;
+  while (totalPairs < pairLimit && guard++ < 4000) {
+    let best = null, bestScore = -Infinity;
+    for (const rec of ALL_RECIPES) {
+      if (codexLitSet.has(ckey(rec.sp, rec.result))) continue;
+      if (capPairsOf(rec) <= 0) continue;
+      const cnt = litCnt.get(ckey(rec.sp, rec.result)) || 0;
+      const marg = Math.pow(1 - r, cnt) * r;
+      if (marg < CODEX_MARGIN) continue;
+      const score = marg * 1e6 + tierWeight[chainTier(rec)] * 0.01 + catRankOf(rec.sp) * 0.01 + rec.depth * 0.001;
+      if (score > bestScore) { bestScore = score; best = rec; }
+    }
+    if (!best) break;
+    commit(best);
+  }
+  // 阶段二：剩余名额按常规权重补齐（金→紫→蓝）
+  for (const depth of [3, 2, 1]) {
+    guard = 0;
+    while (totalPairs < pairLimit && guard++ < 3000) {
+      let best = null, bestScore = -Infinity;
+      for (const rec of ALL_RECIPES) {
+        if (rec.depth !== depth || capPairsOf(rec) <= 0) continue;
+        const cnt = requests.reduce((s, x) => s + (x.sp === rec.sp && x.key === rec.key ? x.count : 0), 0);
+        const score = tierWeight[chainTier(rec)] + 30 * marginalCap(used[depth], caps[depth], effP[depth])
+          + 10 * catRankOf(rec.sp) - 140 * cnt;
+        if (score > bestScore) { bestScore = score; best = rec; }
+      }
+      if (!best) break;
+      commit(best);
     }
   }
   return { requests, need };
@@ -1796,6 +1892,7 @@ function freshReplan(state) {
 function restorePlanFromBaseline(state, grids) {
   const N = chunkCount(state);
   const P = simParams(state);
+  setCodexLit(state.codexLit || []);
   const work = cloneGrids((grids || []).slice(0, N));
   while (work.length < N) work.push(Array.from({ length: 16 }, () => Array(16).fill('.')));
   const masks = Array.from({ length: N }, (_, i) => chunkMask(state, i));
