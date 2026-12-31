@@ -400,6 +400,7 @@
       <button class="btn sm" id="fullZoomIn">放大</button>
       <button class="btn sm" id="fullFit">自适应</button>
       <button class="btn sm" id="fullOpen" title="在新标签页只打开全田地大图（不带工具栏），方便截图">新页面打开（仅图）</button>
+      <button class="btn sm" id="fullCopyImg" title="把当前全田地大图复制为 PNG 图片到剪贴板，可直接粘贴">复制截图</button>
       <button class="btn sm primary" id="exportUpstream" title="按 kazari-qwp/petit-planet-flower-breeding 的观测格式生成投稿 JSON，可直接带 JSON 跳转 GitHub Issue">生成上游观测 JSON</button>
       <span class="sub" id="fullFieldSummary"></span>
     </div>
@@ -627,6 +628,7 @@
 <div class="toast" id="toast"></div>
 
 <!-- 双击（file://）可用：普通脚本加载打包后的模块；js/ 源码保持原生 ESM，改动后跑 node tools/build.mjs -->
+<script src="./assets/chips.js"></script>
 <script src="./app.bundle.js" defer></script>
 </body>
 </html>

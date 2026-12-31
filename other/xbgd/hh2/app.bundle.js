@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:1f57033e137a5249 */
+   src:9a41601b4f81cdd1 */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -4233,6 +4233,7 @@ const { chunkCount, chunkFlowerCap, chunkLoadCap, chunkMask, chunkUsableCells, c
 const { getCellState } = __require("js/core/state.js");
 const { computeIslandPlan } = __require("js/core/actions.js");
 const { $, chipHtml, toast, copyText } = __require("js/app/dom.js");
+const { bjFileStamp } = __require("js/core/time.js");
 
 /* ------------------------------------------------------------------ *
  * 区块地图（相对位置 + 不完整区块）
@@ -4750,6 +4751,186 @@ function openFullFieldWindow() {
   try { win.focus(); } catch (e) { /* 忽略 */ }
 }
 
+/* ------------------------------------------------------------------ *
+ * 全田地截图（Canvas → PNG 剪贴板）
+ * 图标用 assets/chips.js 的内嵌 data URL，file:// 双击打开也不会污染画布
+ * ------------------------------------------------------------------ */
+
+const chipImgCache = new Map();
+function loadChipImage(key) {
+  if (chipImgCache.has(key)) return chipImgCache.get(key);
+  const p = new Promise((resolve) => {
+    const src = (typeof window !== 'undefined' && window.FLOWER_CHIPS) ? window.FLOWER_CHIPS[key] : '';
+    if (!src || typeof Image === 'undefined') return resolve(null);
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+  chipImgCache.set(key, p);
+  return p;
+}
+
+/** 按当前缩放把全田地预览画成 Canvas（2x 像素密度） */
+async function buildFullFieldCanvas(app) {
+  const st = app.state;
+  const N = chunkCount(st);
+  const positions = Array.from({ length: N }, (_, ci) => ({ ci, pos: mapCellOf(st, ci) }));
+  let minMr = 8, minMc = 8, maxMr = 0, maxMc = 0;
+  for (const x of positions) {
+    minMr = Math.min(minMr, x.pos.mr); maxMr = Math.max(maxMr, x.pos.mr);
+    minMc = Math.min(minMc, x.pos.mc); maxMc = Math.max(maxMc, x.pos.mc);
+  }
+  const bc = (maxMc - minMc + 1) * 16, br = (maxMr - minMr + 1) * 16;
+  const cell = app.fullCellShown || Math.min(24, Math.max(6, Math.floor(960 / bc)));
+  const W = bc * cell, H = br * cell;
+  const PAD = 14, SCALE = 2;
+
+  // 预载所需图标
+  const keys = new Set();
+  for (const { ci } of positions) {
+    const g = currentChunkGrid(st, ci);
+    if (!g) continue;
+    for (const row of g) for (const tok of row) if (tok !== '.') keys.add(tok);
+  }
+  for (const cr of Object.values(st.crossResults || {})) keys.add(`${cr.sp}:${cr.color}`);
+  const imgs = new Map();
+  await Promise.all([...keys].map(async (k) => { const img = await loadChipImage(k); if (img) imgs.set(k, img); }));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round((W + PAD * 2) * SCALE);
+  canvas.height = Math.round((H + PAD * 2) * SCALE);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(SCALE, SCALE);
+  // 底与网格线（与页面 fullFieldScroll / fullField 视觉一致）
+  ctx.fillStyle = '#e9edf2';
+  ctx.fillRect(0, 0, W + PAD * 2, H + PAD * 2);
+  ctx.save();
+  ctx.translate(PAD, PAD);
+  ctx.strokeStyle = 'rgba(148,163,184,.28)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 0; x <= W; x += cell) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); }
+  for (let y = 0; y <= H; y += cell) { ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); }
+  ctx.stroke();
+
+  const drawChip = (sp, col, x, y, sz) => {
+    const img = imgs.get(`${sp}:${col}`);
+    if (img) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, sz, sz);
+      ctx.clip();
+      ctx.drawImage(img, x, y, sz, sz);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x, y, sz, sz);
+      ctx.strokeStyle = 'rgba(16,24,40,.15)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, Math.max(0, sz - 1), Math.max(0, sz - 1));
+    }
+  };
+  const font = (px) => `${px}px "Microsoft YaHei","PingFang SC",system-ui,sans-serif`;
+  const drawTag = (text, x, y, bg) => {
+    ctx.font = font(9);
+    const tw = ctx.measureText(text).width;
+    const w = Math.ceil(tw) + 6, h = 11;
+    ctx.fillStyle = bg;
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#fff';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x + 3, y + h / 2 + 0.5);
+  };
+
+  const occupied = new Set(positions.map((x) => x.pos.mr + ',' + x.pos.mc));
+  for (const { ci, pos } of positions) {
+    const ox = (pos.mc - minMc) * 16 * cell, oy = (pos.mr - minMr) * 16 * cell, bs = 16 * cell;
+    const g = currentChunkGrid(st, ci);
+    if (g) {
+      const mk = chunkMask(st, ci);
+      // 不可用格（遮挡 / 障碍）
+      ctx.fillStyle = 'rgba(203,213,225,.75)';
+      for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) {
+        if (!mk[r * 16 + c]) ctx.fillRect(ox + c * cell, oy + r * cell, cell, cell);
+      }
+      // 亲本花朵
+      for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) {
+        const tok = g[r][c];
+        if (tok === '.') continue;
+        drawChip(cellSp(tok), cellColor(tok), ox + c * cell, oy + r * cell, cell);
+      }
+      // 区块边框
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(ox + 1, oy + 1, bs - 2, bs - 2);
+    } else {
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(ox + 1, oy + 1, bs - 2, bs - 2);
+    }
+    // 图上登记的新杂交花（绿底 + 新角标）
+    for (const cr of Object.values(st.crossResults || {})) {
+      if (cr.ci !== ci || !g || g[cr.r][cr.c] !== '.') continue;
+      const x = ox + cr.c * cell, y = oy + cr.r * cell;
+      ctx.fillStyle = '#dcfce7';
+      ctx.fillRect(x, y, cell, cell);
+      ctx.strokeStyle = '#16a34a';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, Math.max(0, cell - 1), Math.max(0, cell - 1));
+      drawChip(cr.sp, cr.color, x, y, cell);
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(x + cell - 10, y - 3, 11, 11);
+      ctx.fillStyle = '#fff';
+      ctx.font = font(8);
+      ctx.textBaseline = 'middle';
+      ctx.fillText('新', x + cell - 8, y + 3);
+    }
+    // 区块角标 #N（位置逻辑与 renderFullField 一致）
+    const above = occupied.has((pos.mr - 1) + ',' + pos.mc);
+    const below = occupied.has((pos.mr + 1) + ',' + pos.mc);
+    const right = occupied.has(pos.mr + ',' + (pos.mc + 1));
+    let tx = ox + 2, ty = oy - 13;
+    if (above) ty = oy + bs + 1;
+    if (above && below) { ty = oy + 2; tx = ox + 2; }
+    if (above && below && !right) { tx = ox + bs + 2; ty = oy + 2; }
+    drawTag(`#${ci + 1}`, tx, ty, pos.type === 'partial' ? '#0369a1' : '#344054');
+  }
+  ctx.restore();
+  return canvas;
+}
+
+/** 复制全田地截图为 PNG 到剪贴板；不支持写图片剪贴板时降级为下载 PNG */
+async function copyFullFieldImage(app) {
+  toast('正在生成全田截图…');
+  let canvas, blob;
+  try {
+    canvas = await buildFullFieldCanvas(app);
+    blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+  } catch (e) {
+    toast('生成截图失败：' + (e && e.message ? e.message : String(e)), true);
+    return;
+  }
+  if (!blob) { toast('生成截图失败', true); return; }
+  try {
+    if (!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem)) throw new Error('unsupported');
+    await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
+    toast(`已复制全田截图（${canvas.width}×${canvas.height} PNG），可直接粘贴`);
+    return;
+  } catch (e) { /* 降级下载 */ }
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `全田地预览_${bjFileStamp()}.png`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('浏览器不允许写入图片剪贴板，已改为下载 PNG 图片', true);
+  } catch (e2) {
+    toast('复制失败：' + (e2 && e2.message ? e2.message : String(e2)), true);
+  }
+}
+
 function bindBoardEvents(app) {
   const st = app.state;
   const on = (id, ev, fn) => { const el = $('#' + id); if (el) el.addEventListener(ev, fn); };
@@ -4767,6 +4948,7 @@ function bindBoardEvents(app) {
   on('fullZoomOut', 'click', () => { app.fullCell = Math.max(6, app.fullCellShown - 2); renderFullField(app); });
   on('fullFit', 'click', () => { app.fullCell = 0; renderFullField(app); });
   on('fullOpen', 'click', openFullFieldWindow);
+  on('fullCopyImg', 'click', () => { copyFullFieldImage(app); });
 
   const board = $('#board');
   if (board) board.addEventListener('click', (e) => {
