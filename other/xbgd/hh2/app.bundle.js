@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:cfe8e718c23f9d53 */
+   src:6e9d533c5f848e2d */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -442,7 +442,7 @@ function snapshotState(state, extras = {}) {
   };
 }
 
-/** 未摆入田、但位于金花链路中的蓝/紫/金花 → 链路保留区 */
+/** 未摆入田、但在金花链路上的蓝 / 紫品质花（有概率被调去摆田）→ 链路保留区 */
 function computeZoneRows(state, usedMap) {
   const used = usedMap || {};
   const inv = state.inv;
@@ -461,7 +461,9 @@ function computeZoneRows(state, usedMap) {
       const leftPer = Math.max(0, lim - (ip.picks || 0));
       const enabled = Math.min(unplaced, Math.max(0, state.idleEnabled[k] || 0));
       const buds = Math.min(qty === Infinity ? 999 : qty, Math.max(0, ip.buds || 0));
-      const recs = d > 0 ? chainRecipesOfLocal(sp, c) : [];
+      // 保留区限定：金花链路上（CHAIN_DIST）的蓝 / 紫品质花；白基础色与金花不进（金花是目标、白不可采）
+      const recs = chainRecipesOfLocal(sp, c);
+      const inChain = CHAIN_DIST.has(k);
       const missing = [];
       for (const r of recs) {
         if (r.a === r.b) {
@@ -472,7 +474,7 @@ function computeZoneRows(state, usedMap) {
         }
       }
       const manual = state.keepZoneManual[k];
-      const goKeep = manual === 'keep' || (manual !== 'idle' && recs.length > 0);
+      const goKeep = manual === 'keep' || (manual !== 'idle' && (d === 1 || d === 2) && inChain);
       const row = {
         sp, c, k, label: v[0], d, qty, inField, idle: unplaced, enabled, buds,
         lim, ip, leftPer, harvest: Math.max(0, unplaced - enabled),
@@ -484,7 +486,7 @@ function computeZoneRows(state, usedMap) {
           ? missing.map((m) => `缺 ${cname(sp, m.other)} → ${cname(sp, m.result)}`).join('；')
           : recs.length ? '配对已齐 · 田位/负载不足，留作备用防退化' : '',
       };
-      if (goKeep && lim > 0) keep.push(row); else idle.push(row);
+      if (goKeep) keep.push(row); else idle.push(row);
     }
   }
   const cmp = (a, b) => (b.d - a.d) || (b.idle - a.idle) || a.sp.localeCompare(b.sp);
@@ -5420,7 +5422,7 @@ function renderPick(app) {
   for (const k of keys) {
     const [sp, c] = k.split(':'), d = cdepth(sp, c), lim = PICK_LIMIT[d], ip = getInvPick(st, k), qty = st.inv[k] || 0;
     const rest = Math.max(0, qty - (used[k] || 0));
-    if (keepKeys.has(k)) { keepQty += rest; continue; }
+    if (keepKeys.has(k)) { if (lim > 0) keepQty += rest; continue; }
     const free = Math.max(0, rest - (ip.buds || 0));
     if (free > 0 && ip.picks < lim) { invCanPick += free; byDepth[d - 1] += free; if (ip.picks === lim - 1) invNear += free; }
     invBudsN += ip.buds || 0; invDeg += ip.degraded || 0;
@@ -5522,15 +5524,16 @@ function renderKeepIdle(app) {
   if (ks) {
     const total = keep.reduce((s, r) => s + r.idle, 0);
     const byDepth = [1, 2, 3].map((d) => keep.filter((r) => r.d === d).reduce((s, r) => s + r.idle, 0));
+    const white = keep.filter((r) => r.d === 0).reduce((s, r) => s + r.idle, 0);
     const blocks = Math.ceil(total / MAX_FLOWERS);
     ks.innerHTML = `
-      <span class="diff-pill keep">🔒 链路保留 · 不采防退化 <b>${total}</b> 株（蓝 ${byDepth[0]} / 紫 ${byDepth[1]} / 金 ${byDepth[2]}）</span>
+      <span class="diff-pill keep">🔒 链路保留 · 不采防退化 <b>${total}</b> 株（${white ? `白 ${white} / ` : ''}蓝 ${byDepth[0]} / 紫 ${byDepth[1]} / 金 ${byDepth[2]}）</span>
       <span class="diff-pill">${total * LOAD_PER_FLOWER} 负载 · 需 <b>${blocks}</b> 块独立区块（每块 ≤${MAX_FLOWERS} 朵）</span>
       <span class="diff-pill edit">采满即退化：蓝 7 / 紫 6 / 金 5 次 → 同品种白品质，金花链需重育</span>`;
   }
   const kt = $('#keepTable');
   if (kt) {
-    if (!keep.length) kt.innerHTML = '<tbody><tr><td class="sub" style="padding:14px">没有需要保留的链路花：未摆入方案的蓝/紫/金花均不在金花链路中（或已被手动划到闲置采集区）。</td></tr></tbody>';
+    if (!keep.length) kt.innerHTML = '<tbody><tr><td class="sub" style="padding:14px">没有需要保留的链路花：未摆入方案的花色均不在金花链路上（或已被手动划到闲置采集区）。</td></tr></tbody>';
     else {
       let html = '<thead><tr><th>花材（保留株数）</th><th>品质</th><th class="num">库存 / 方案 / 保留</th><th>可通往金花</th><th>保留原因（缺配对 / 备用）</th><th>单株可采 / 已采 / 还可摘</th><th>误采退化后果</th><th>分区</th></tr></thead><tbody>';
       for (const r of keep) {
@@ -5543,8 +5546,8 @@ function renderKeepIdle(app) {
           <td class="num">${r.qty} / ${r.inField} / <b>${r.idle}</b> 株 · ${r.idle * LOAD_PER_FLOWER} 负载</td>
           <td>${r.targets.length ? r.targets.map((t) => `${chipHtml(r.sp, colorCodeByCname(r.sp, t), 'sm')}${esc(t)}`).join('、') : '—'}</td>
           <td>${gap || '手动保留'}${r.manual === 'keep' ? ' <span class="badge p" style="padding:1px 6px;font-size:10px">手动</span>' : ''}</td>
-          <td>${r.lim} 次 / <input type="number" min="0" max="${r.lim}" step="1" value="${r.ip.picks || 0}" data-keeppicks="${r.k}" style="width:48px;padding:2px 4px;font-size:12px;text-align:right" aria-label="已采次数"> 次 / <b>${r.leftPer}</b> 次</td>
-          <td>${chipHtml(dg.split(':')[0], dg.split(':')[1], 'sm')} ${esc(dgName)} ×${r.idle}（链路断）</td>
+          <td>${r.lim > 0 ? `${r.lim} 次 / <input type="number" min="0" max="${r.lim}" step="1" value="${r.ip.picks || 0}" data-keeppicks="${r.k}" style="width:48px;padding:2px 4px;font-size:12px;text-align:right" aria-label="已采次数"> 次 / <b>${r.leftPer}</b> 次` : '<span class="sub">白品质基础色 · 不可采</span>'}</td>
+          <td>${r.lim > 0 ? `${chipHtml(dg.split(':')[0], dg.split(':')[1], 'sm')} ${esc(dgName)} ×${r.idle}（链路断）` : '—'}</td>
           <td><button class="btn sm" data-zoneidle="${r.k}" title="移到闲置采集区，可随意采">改闲置</button></td></tr>`;
       }
       kt.innerHTML = html + '</tbody>';
@@ -5616,6 +5619,97 @@ function renderKeepIdle(app) {
     const blocks = Math.ceil(total / MAX_FLOWERS);
     ifoot.textContent = `前 ${Math.min(MAX_FLOWERS, total)} 株可放 1 块采集区${total > MAX_FLOWERS ? `，超出部分需再占 ${blocks - 1} 块` : ''}；「单株可采次数」蓝 7 / 紫 6 / 金 5，同一株摘后当场变花苞、次日恢复花朵再可采。启用杂交的花今日不采，避免消耗或退化。`;
   }
+}
+
+
+/* ------------------------------------------------------------------ *
+ * 当前摆田（杂交田）用花统计与明细
+ * ------------------------------------------------------------------ */
+
+/** 从当前摆田网格统计每个花色的用量与所在区块 */
+function fieldUseRows(st) {
+  const grids = st.baseline || [];
+  const perChunk = grids.map(() => ({}));
+  const used = {};
+  grids.forEach((g, ci) => {
+    for (const row of g) for (const tok of row) {
+      if (tok === '.') continue;
+      used[tok] = (used[tok] || 0) + 1;
+      perChunk[ci][tok] = (perChunk[ci][tok] || 0) + 1;
+    }
+  });
+  const rows = [];
+  for (const sp of SPECIES_ORDER) {
+    for (const [c, v] of Object.entries(FLOWER_BOOK[sp].colors)) {
+      const k = ckey(sp, c);
+      const n = used[k] || 0;
+      if (!n) continue;
+      const qty = st.inv[k] == null ? 0 : st.inv[k];
+      rows.push({
+        sp, c, k, label: v[0], d: cdepth(sp, c), n, qty,
+        chunks: perChunk.map((m, i) => (m[k] ? { ci: i + 1, n: m[k] } : null)).filter(Boolean),
+      });
+    }
+  }
+  rows.sort((a, b) => (b.d - a.d) || (b.n - a.n) || (SPECIES_ORDER.indexOf(a.sp) - SPECIES_ORDER.indexOf(b.sp)));
+  const total = rows.reduce((s, r) => s + r.n, 0);
+  const byD = [0, 1, 2, 3].map((d) => rows.filter((r) => r.d === d).reduce((s, r) => s + r.n, 0));
+  const activeChunks = perChunk.filter((m) => Object.keys(m).length > 0).length;
+  return { rows, total, byD, used, activeChunks };
+}
+
+/** 摆田用花统计与明细表 */
+function renderFieldUse(app) {
+  const st = app.state;
+  const { rows, total, byD, activeChunks } = fieldUseRows(st);
+  const plan = st.currentPlan || {};
+  const pairs = (plan.chunks || []).reduce((s, c) => s + (c.pairs || 0), 0);
+  const speciesN = new Set(rows.map((r) => r.sp)).size;
+  const fs = $('#fieldSummary');
+  if (fs) {
+    fs.innerHTML = `
+      <span class="diff-pill add">摆田用花 <b>${total}</b> 株 · ${rows.length} 种花色 · ${speciesN} 个花种</span>
+      <span class="diff-pill">白 ${byD[0]} / 蓝 ${byD[1]} / 紫 ${byD[2]} / 金 ${byD[3]} 株 · 负载 ${total * LOAD_PER_FLOWER}</span>
+      <span class="diff-pill">${activeChunks ? `占用 <b>${activeChunks}</b> 块 · 配对 <b>${pairs}</b> 对` : '尚未生成摆田方案'}</span>`;
+  }
+  const ft = $('#fieldTable');
+  if (ft) {
+    if (!rows.length) ft.innerHTML = '<tbody><tr><td class="sub" style="padding:14px">当前摆田为空：还没有生成摆放方案。</td></tr></tbody>';
+    else {
+      let html = '<thead><tr><th>花材</th><th>品质</th><th class="num">田里株数</th><th class="num">库存</th><th class="num">占库存</th><th>所在区块（株数）</th></tr></thead><tbody>';
+      for (const r of rows) {
+        const qtyTxt = r.qty === Infinity ? '∞' : r.qty;
+        const pct = r.qty === Infinity || !r.qty ? '—' : Math.round((r.n / r.qty) * 100) + '%';
+        html += `<tr>
+          <td>${chipHtml(r.sp, r.c, 'sm')} <b>${esc(FLOWER_BOOK[r.sp].name)}·${esc(r.label)}</b> ${catBadge(r.sp, true)}</td>
+          <td><span class="depth-tag d${r.d}">${DEPTH_NAME[r.d]}</span></td>
+          <td class="num"><b>${r.n}</b> 株</td>
+          <td class="num">${qtyTxt}</td>
+          <td class="num">${pct}</td>
+          <td>${r.chunks.map((x) => `块${x.ci} ×${x.n}`).join('、')}</td></tr>`;
+      }
+      ft.innerHTML = html + '</tbody>';
+    }
+  }
+  const ff = $('#fieldFoot');
+  if (ff) {
+    ff.textContent = `共 ${rows.length} 种花材、${total} 株；田里用量 + 保留区 + 闲置区 = 库存（∞ 基础色除外：库存不限，按方案取用）。`;
+  }
+}
+
+/** 复制当前摆田用花清单文本 */
+function fieldUseText(st) {
+  const { rows, total, byD, activeChunks } = fieldUseRows(st);
+  const plan = st.currentPlan || {};
+  const pairs = (plan.chunks || []).reduce((s, c) => s + (c.pairs || 0), 0);
+  const lines = [
+    `【星布谷地 · 当前摆田用花清单】`,
+    `摆田合计 ${total} 株（白 ${byD[0]} / 蓝 ${byD[1]} / 紫 ${byD[2]} / 金 ${byD[3]}）· ${rows.length} 种花色 · 占用 ${activeChunks} 块 · 配对 ${pairs} 对 · 负载 ${total * LOAD_PER_FLOWER}`,
+  ];
+  for (const r of rows) {
+    lines.push(`${FLOWER_BOOK[r.sp].name}·${r.label}（${DEPTH_NAME[r.d]}）田里 ${r.n} 株｜库存 ${r.qty === Infinity ? '∞' : r.qty}｜区块 ${r.chunks.map((x) => `块${x.ci}×${x.n}`).join('、')}`);
+  }
+  return lines.join('\n');
 }
 
 function colorCodeByCname(sp, name) {
@@ -6017,6 +6111,10 @@ function bindPanelEvents(app) {
     const ok = await copyText(keepText(st, app.zone.keep));
     toast(ok ? '已复制保留区清单' : '复制失败', !ok);
   });
+  on('copyField', 'click', async () => {
+    const ok = await copyText(fieldUseText(st));
+    toast(ok ? '已复制摆田用花清单' : '复制失败', !ok);
+  });
   on('copyIdle', 'click', async () => {
     const ok = await copyText(idleText(st, app.zone.idle));
     toast(ok ? '已复制采集区清单' : '复制失败', !ok);
@@ -6104,13 +6202,15 @@ function fillDegColors() {
 function keepText(st, rows) {
   const total = rows.reduce((s, r) => s + r.idle, 0);
   const byDepth = [1, 2, 3].map((d) => rows.filter((r) => r.d === d).reduce((s, r) => s + r.idle, 0));
+  const white = rows.filter((r) => r.d === 0).reduce((s, r) => s + r.idle, 0);
   const blocks = Math.ceil(total / MAX_FLOWERS);
-  const lines = [`【星布谷地 · 链路保留区（金花前置 · 不采防退化）】`,
-    `保留合计 ${total} 株（蓝 ${byDepth[0]} / 紫 ${byDepth[1]} / 金 ${byDepth[2]}）· 负载 ${total * LOAD_PER_FLOWER} · 需 ${blocks} 块独立区块（单块 ≤${MAX_FLOWERS} 朵）`,
-    `这些花能作为亲本通往金花，虽未摆入田也不要采摘（花苞也能杂交，防退化只能靠不采）。缺配对的育出搭档、或田位腾出后，重新生成/最少改动更新即可调回杂交田。`];
+  const lines = [`【星布谷地 · 链路保留区（金链 · 不采防退化）】`,
+    `保留合计 ${total} 株（${white ? `白 ${white} / ` : ''}蓝 ${byDepth[0]} / 紫 ${byDepth[1]} / 金 ${byDepth[2]}）· 负载 ${total * LOAD_PER_FLOWER} · 需 ${blocks} 块独立区块（单块 ≤${MAX_FLOWERS} 朵）`,
+    `这些花在金花链路上（可作为金链配方亲本，有概率被摆田），虽未摆入田也不要采摘（花苞也能杂交，防退化只能靠不采）；白品质基础色不可采。缺配对的育出搭档、或田位腾出后，重新生成/最少改动更新即可调回杂交田。`];
   for (const r of rows) {
     const dg = degradedToken(r.sp), dgName = FLOWER_BOOK[dg.split(':')[0]].name + '·' + cname(dg.split(':')[0], dg.split(':')[1]);
-    lines.push(`${FLOWER_BOOK[r.sp].name}·${r.label}（${DEPTH_NAME[r.d]}）保留 ${r.idle} 株｜库存 ${r.qty}｜田里 ${r.inField}｜金花目标 ${r.targets.join('、') || '—'}｜${r.gapText || '手动保留'}｜可采 ${r.lim} 次/株（已采 ${r.ip.picks || 0}，剩 ${r.leftPer}）｜采满退化得 ${dgName}`);
+    const pickTxt = r.lim > 0 ? `可采 ${r.lim} 次/株（已采 ${r.ip.picks || 0}，剩 ${r.leftPer}）｜采满退化得 ${dgName}` : '白品质基础色 · 不可采';
+    lines.push(`${FLOWER_BOOK[r.sp].name}·${r.label}（${DEPTH_NAME[r.d]}）保留 ${r.idle} 株｜库存 ${r.qty}｜田里 ${r.inField}｜金花目标 ${r.targets.join('、') || '—'}｜${r.gapText || '手动保留'}｜${pickTxt}`);
   }
   return lines.join('\n');
 }
@@ -6145,6 +6245,9 @@ function idleText(st, rows) {
   __def(__exports, "collectPickRows", () => collectPickRows);
   __def(__exports, "renderPick", () => renderPick);
   __def(__exports, "renderKeepIdle", () => renderKeepIdle);
+  __def(__exports, "fieldUseRows", () => fieldUseRows);
+  __def(__exports, "renderFieldUse", () => renderFieldUse);
+  __def(__exports, "fieldUseText", () => fieldUseText);
   __def(__exports, "renderIslands", () => renderIslands);
   __def(__exports, "fillIslandColors", () => fillIslandColors);
   __def(__exports, "renderIslandHint", () => renderIslandHint);
@@ -6172,7 +6275,7 @@ const { bjNowISO, bjToday, bjFileStamp, bjFormat } = __require("js/core/time.js"
 const { $, $$, esc, chipHtml, speciesOptions, colorOptions, toast, copyText, downloadText } = __require("js/app/dom.js");
 const { renderParams } = __require("js/app/params.js");
 const { renderMap, bindMapEvents, renderKPI, renderChunks, renderFullField, bindBoardEvents } = __require("js/app/board.js");
-const { renderInventory, renderAdjust, renderToday, renderPick, renderKeepIdle, renderIslands, renderRoutes, renderAllRoutes, renderDegEntries, fillDegColors, bindPanelEvents, renderDiff } = __require("js/app/panels.js");
+const { renderInventory, renderAdjust, renderToday, renderPick, renderKeepIdle, renderIslands, renderRoutes, renderAllRoutes, renderFieldUse, renderDegEntries, fillDegColors, bindPanelEvents, renderDiff } = __require("js/app/panels.js");
 
 /* ------------------------------------------------------------------ *
  * app 对象与初始化
@@ -6304,6 +6407,7 @@ function renderAll() {
   renderToday(app);
   renderDiff(app);
   renderPick(app);
+  renderFieldUse(app);
   renderKeepIdle(app);
   renderIslands(app);
   renderRoutes(app);
