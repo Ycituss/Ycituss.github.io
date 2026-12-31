@@ -563,7 +563,7 @@
         </select>
       </label>
     </div>
-    <div class="sub" style="margin-bottom:8px">混种田处理：上游一个地块只支持单一花种，因此按「区块 + 花种」拆成多个地块提交各自的实测数量与落点备注；<b>省略网格</b>不会把被删掉的其他花种格伪装成空地（避免落点竞争失真），完整布局可在 GitHub Issue 的「结算前布局」栏贴 16×16 网格文本或截图。<br><b>提交注意：</b>「直接跳转 GitHub Issue」会带 JSON 预填打开上游仓库的 <code>observation.yml</code> 表单，<b>不会自动提交</b>；仍需登录 GitHub、核对内容、贴当天花田原图、勾公开确认并点「Submit new issue」才算提交。</div>
+    <div class="sub" style="margin-bottom:8px">混种田处理：上游一个地块只支持单一花种，因此按「区块 + 花种」拆成多个地块提交各自的实测数量与落点备注；<b>省略网格</b>不会把被删掉的其他花种格伪装成空地（避免落点竞争失真），完整布局会自动填进 GitHub 表单的「结算前布局、子代位置与备注」栏（也可点「复制布局文本」手动粘贴）。<br><b>提交注意：</b>「直接跳转 GitHub Issue」会带 JSON 预填打开上游仓库的 <code>observation.yml</code> 表单，<b>不会自动提交</b>；仍需登录 GitHub、核对内容、贴当天花田原图、勾公开确认并点「Submit new issue」才算提交。<br><b>下拉框无法预填：</b>GitHub 不支持用链接预填下拉框和勾选框，跳转后请手动选择「看到结果前是否已选定这个账号…」与「数据采集方式」，并勾选「公开确认」（本页所选会写进跳转提醒）。</div>
     <div class="sub" id="upSummary" style="margin:10px 0 6px"></div>
     <textarea id="upJson" rows="10" readonly style="font-size:11.5px"></textarea>
     <div class="note" id="upCheck" style="margin-top:8px"></div>
@@ -571,6 +571,7 @@
     <div class="modal-actions" style="margin-top:12px">
       <button class="btn sm" id="upCancel">关闭</button>
       <button class="btn sm" id="upCopy">复制 JSON</button>
+      <button class="btn sm" id="upCopyGrid" title="复制 GitHub 表单「结算前布局、子代位置与备注」栏的预填文本">复制布局文本</button>
       <button class="btn sm" id="upDownload">下载 JSON</button>
       <button class="btn sm" id="upReport" title="打开上游花田实测记录页，可导入 JSON 并手绘亲本">打开上游填报页</button>
       <button class="btn sm primary" id="upOpen" title="跳过上游填报页，直接带 JSON 预填打开 GitHub Issue 表单">直接带 JSON 跳转 GitHub Issue</button>

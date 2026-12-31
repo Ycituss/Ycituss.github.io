@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:50c03b8fd43795fc */
+   src:d16fef06f53c5fb7 */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -3583,7 +3583,7 @@ function historyLatest(all, limit = 10) {
  * 注意：此处「上限」是上游表单对新色的校验阈值，与游戏内「新色 + 复制按品质共享」的计算口径不同。
  */
 
-const { BREEDABLE_KEYS, DEPTH_NAME, FLOWER_BOOK, FORM_CAP, SP_MAP, ckey, cdepth, cellColor, cellSp } = __require("js/core/data.js");
+const { BREEDABLE_KEYS, DEPTH_NAME, FLOWER_BOOK, FORM_CAP, SP_MAP, ckey, cdepth, cname, cellColor, cellSp } = __require("js/core/data.js");
 const { isValidDate } = __require("js/core/time.js");
 
 const UP_CAP = FORM_CAP; // {1:10, 2:8, 3:6}
@@ -3766,6 +3766,55 @@ function buildUpstreamDoc(state, o = {}, deps) {
 }
 
 /**
+ * GitHub 观测表「结算前布局、子代位置与备注（选填）」栏的预填文本：
+ *  - 【结算前布局】各区块 16×16（. 空地；字母=花色代码，混种区块附字母含义）
+ *  - 【子代位置与备注】图上登记的实际落点（新色/复制 + 代码 + 行列，自左上第 1 行第 1 列起）
+ * 注意：JSON 里混种地块默认不含 blocks，完整布局靠这一栏补给上游。
+ */
+function buildUpGridText(state, o = {}, deps) {
+  const N = deps.chunkCount();
+  const layout = [];
+  const landing = [];
+  for (let ci = 0; ci < N; ci++) {
+    const cells = deps.chunkParentCells(ci);
+    const crs = Object.values(state.crossResults).filter((x) => x.ci === ci);
+    if (!cells.length && !crs.length) continue;
+    const g = deps.currentChunkGrid(ci);
+    if (cells.length && g) {
+      const spSet = [...new Set(cells.map((p) => p.sp))];
+      const multi = spSet.length > 1;
+      layout.push(`[区块${ci + 1}] ${multi ? `混种${spSet.length}种` : '单种'} ${spSet.join('/')}`);
+      if (multi) {
+        const legend = spSet.map((sp) => {
+          const letters = [...new Set(cells.filter((p) => p.sp === sp).map((p) => p.color))].sort();
+          return `${sp} ${letters.map((c) => `${c}=${cname(sp, c)}`).join(' ')}`;
+        });
+        layout.push(`字母：${legend.join('；')}`);
+      }
+      for (const row of g) layout.push('  ' + row.map((tok) => (tok === '.' ? '.' : cellColor(tok))).join(''));
+    }
+    if (crs.length) {
+      const parentKeys = new Set(cells.map((p) => p.tok));
+      const segs = [];
+      const sorted = crs.slice().sort((a, b) => (a.sp.localeCompare(b.sp)) || (cdepth(a.sp, a.color) - cdepth(b.sp, b.color)) || (a.color.localeCompare(b.color)) || (a.r - b.r) || (a.c - b.c));
+      for (const x of sorted) {
+        const d = cdepth(x.sp, x.color);
+        const isNew = BREEDABLE_KEYS.has(ckey(x.sp, x.color)) && !parentKeys.has(ckey(x.sp, x.color));
+        segs.push(`${x.sp} ${d ? DEPTH_NAME[d] : '白'}${isNew ? '新色' : '复制'} ${x.color}(${x.r + 1},${x.c + 1})${x.n > 1 ? '×' + x.n : ''}`);
+      }
+      landing.push(`[区块${ci + 1}] ${segs.join('；')}`);
+    }
+  }
+  const lines = ['【结算前布局】16×16（. 空地，字母=花色代码；坐标自左上第1行第1列起）'];
+  lines.push(...(layout.length ? layout : ['（当前图上没有摆放亲本）']));
+  lines.push('', '【子代位置与备注】');
+  lines.push(...(landing.length
+    ? landing
+    : ['图上未登记落点；零产出直接在各 plot 的 results 记 0，同区块其他花种见相邻地块。']));
+  return lines.join('\n');
+}
+
+/**
  * 上游观测 JSON 的「可读排版」（方案 A，与上游 examples/observation.json 一致）：
  * 每条 result 压成一行、其余按 2 空格缩进；字段顺序与 JSON.parse 后的结构不变。
  * 弹窗预览、复制、下载、GitHub 预填都统一用这份文本。
@@ -3819,17 +3868,19 @@ function formatUpDoc(doc) {
   return lines.join('\n');
 }
 
-/** GitHub Issue 预填链接 */
+/** GitHub Issue 预填链接（result=观测 JSON；grid=结算前布局与子代落点；withResult/withGrid=false 可省略，用于 URL 过长时降级） */
 function buildIssueUrl(doc, o = {}) {
   const dest = new URL('https://github.com/kazari-qwp/petit-planet-flower-breeding/issues/new');
-  dest.search = new URLSearchParams({
+  const params = {
     template: 'observation.yml',
     title: '[观测] ' + doc.date + ' ' + doc.source,
     sampling: o.sampling || 'full',
     collection: o.collection || 'manual',
     day: doc.date, source: doc.source, uid: doc.uid || '',
-    result: formatUpDoc(doc),
-  });
+  };
+  if (o.withResult !== false) params.result = formatUpDoc(doc);
+  if (o.withGrid !== false && o.grid) params.grid = o.grid;
+  dest.search = new URLSearchParams(params);
   return dest.href;
 }
 
@@ -3837,6 +3888,7 @@ function buildIssueUrl(doc, o = {}) {
   __def(__exports, "buildUpLandingNotes", () => buildUpLandingNotes);
   __def(__exports, "validateUpDoc", () => validateUpDoc);
   __def(__exports, "buildUpstreamDoc", () => buildUpstreamDoc);
+  __def(__exports, "buildUpGridText", () => buildUpGridText);
   __def(__exports, "formatUpDoc", () => formatUpDoc);
   __def(__exports, "buildIssueUrl", () => buildIssueUrl);
   __def(__exports, "UP_CAP", () => UP_CAP);
@@ -5720,7 +5772,7 @@ const { cloneGrids, usedInGrids } = __require("js/core/sim.js");
 const { chunkCount, chunkParentCells, chunkParentSummary, currentChunkGrid, crossSuggestions, nonBudInv, freshReplan, minimalUpdate, restorePlanFromBaseline, remapCellState } = __require("js/core/planner.js");
 const { advanceDay: actAdvanceDay, recordCrossResult, removeCrossResult, resetInventory: actResetInventory, exportCrossCSV } = __require("js/core/actions.js");
 const { saveLocal, loadLocal, saveFold, loadFold, saveUI, loadUI, loadCloud, saveCloud, cloudDoc, cloudApplyPatch, cloudRequest, stateFromCloudDoc, buildExportDoc, parseExportDoc, validGrids, historyLatest, CLOUD_KEY, CLOUD_CACHE_KEY } = __require("js/core/store.js");
-const { buildUpstreamDoc, buildIssueUrl, formatUpDoc, UP_DEFAULT_SOURCE } = __require("js/core/upstream.js");
+const { buildUpstreamDoc, buildUpGridText, buildIssueUrl, formatUpDoc, UP_DEFAULT_SOURCE } = __require("js/core/upstream.js");
 const { bjNowISO, bjToday, bjFileStamp, bjFormat } = __require("js/core/time.js");
 const { $, $$, esc, chipHtml, speciesOptions, colorOptions, toast, copyText, downloadText } = __require("js/app/dom.js");
 const { renderParams } = __require("js/app/params.js");
@@ -6177,9 +6229,11 @@ function readUpOptions() {
 
 function buildUpNow() {
   const o = readUpOptions();
-  const r = buildUpstreamDoc(app.state, o, upDeps());
-  upLastDoc = r;
-  return { ...r, o };
+  const deps = upDeps();
+  const r = buildUpstreamDoc(app.state, o, deps);
+  const gridText = buildUpGridText(app.state, o, deps);
+  upLastDoc = { ...r, gridText };
+  return { ...r, o, gridText };
 }
 
 /** 合并同类警告，避免提示区过长（混种拆地块 / 省略网格 / 白品质子代不计入） */
@@ -6200,16 +6254,13 @@ function summarizeUpWarns(warns) {
 }
 
 function renderUpstreamPreview() {
-  const st = app.state;
-  const o = readUpOptions();
-  const { doc, warns, errors, registered } = buildUpstreamDoc(st, o, upDeps());
-  upLastDoc = { doc, warns, errors, registered };
+  const { doc, warns, errors, registered, gridText } = buildUpNow();
   const warnTxt = summarizeUpWarns(warns);
   const ta = $('#upJson'); if (ta) ta.value = formatUpDoc(doc);
   const tot = doc.plots.reduce((a, p) => a + p.results.reduce((b, r) => b + r.children, 0), 0);
   const newTot = doc.plots.reduce((a, p) => a + p.results.reduce((b, r) => b + r.new_color, 0), 0);
   const sum = $('#upSummary');
-  if (sum) sum.innerHTML = `<b>${esc(doc.date || '—')}</b> · 代号 <b>${esc(doc.source || '未填')}</b> · 浇水 <b>${doc.plots[0] ? doc.plots[0].water : '—'} 次</b> · ${doc.plots.length} 个地块 · 图上登记子代 <b>${registered}</b> 株（results 合计 ${tot} 株，新色 ${newTot} 株）`;
+  if (sum) sum.innerHTML = `<b>${esc(doc.date || '—')}</b> · 代号 <b>${esc(doc.source || '未填')}</b> · 浇水 <b>${doc.plots[0] ? doc.plots[0].water : '—'} 次</b> · ${doc.plots.length} 个地块 · 图上登记子代 <b>${registered}</b> 株（results 合计 ${tot} 株，新色 ${newTot} 株）· 结算前布局文本 ${gridText.split('\n').length} 行`;
   const box = $('#upCheck');
   if (box) {
     if (errors.length) {
@@ -6245,6 +6296,11 @@ function bindUpstreamModal() {
     const ok = await copyText(ta.value);
     toast(ok ? '已复制 JSON' : '复制失败，请手动选择文本', !ok);
   });
+  on('upCopyGrid', async () => {
+    const { gridText } = buildUpNow();
+    const ok = await copyText(gridText);
+    toast(ok ? '已复制「结算前布局、子代位置与备注」文本' : '复制失败，请重试', !ok);
+  });
   on('upDownload', () => {
     const { doc, errors } = buildUpNow();
     if (errors.length) { alert('请先修正校验问题：\n' + errors.join('\n')); return; }
@@ -6256,15 +6312,33 @@ function bindUpstreamModal() {
     window.open('https://kazari-qwp.github.io/petit-planet-flower-breeding/', '_blank', 'noopener,noreferrer');
   });
   on('upOpen', async () => {
-    const { doc, errors, o } = buildUpNow();
+    const { doc, errors, o, gridText } = buildUpNow();
     if (errors.length) { alert('请先修正校验问题：\n' + errors.join('\n')); return; }
-    let url = buildIssueUrl(doc, { sampling: o.sampling, collection: o.collection });
-    if (url.length > 7000) {
-      const dest = new URL(url); dest.searchParams.delete('result'); url = dest.href;
-      const json = formatUpDoc(doc);
-      const ok = await copyText(json);
-      alert('记录较长，已' + (ok ? '' : '尝试') + '自动复制 JSON：打开 GitHub 后请粘贴到「地块、花种」栏，并附上原图。');
+    const base = { sampling: o.sampling, collection: o.collection };
+    const mk = (withResult, withGrid) => buildIssueUrl(doc, { ...base, grid: withGrid ? gridText : '', withResult });
+    const LIMIT = 7000; // GitHub 对超长 URL 会拒绝（414），超过时把放不下的那栏复制到剪贴板
+    let url = mk(true, true);
+    let paste = []; // 需要手动粘贴的栏
+    if (url.length > LIMIT) {
+      if (mk(false, true).length <= LIMIT) { url = mk(false, true); paste = ['result']; }
+      else if (mk(true, false).length <= LIMIT) { url = mk(true, false); paste = ['grid']; }
+      else { url = mk(false, false); paste = ['result', 'grid']; }
     }
+    const tips = [];
+    if (paste.includes('result')) {
+      const ok = await copyText(formatUpDoc(doc));
+      tips.push(`已${ok ? '' : '尝试'}复制 JSON：请粘贴到「地块、花种、亲本配方、好友浇水次数、目标品质、子代总数、新色数」栏`);
+    }
+    if (paste.includes('grid')) {
+      if (!paste.includes('result')) {
+        const ok = await copyText(gridText);
+        tips.push(`已${ok ? '' : '尝试'}复制「结算前布局」文本：请粘贴到「结算前布局、子代位置与备注」栏`);
+      } else tips.push('「结算前布局、子代位置与备注」文本请回到本页点「复制布局文本」再粘贴');
+    }
+    // GitHub 不支持通过链接预填下拉框与勾选框（社区 #5288），提醒手动选择
+    const remind = `GitHub 不支持链接预填下拉框与勾选框，请手动选择：「看到结果前是否已选定这个账号…」= ${o.sampling}；「数据采集方式」= ${o.collection}；并勾选「公开确认」。`;
+    if (tips.length) alert(`记录较长，部分栏位改为复制粘贴：\n· ${tips.join('\n· ')}\n\n${remind}\n另请附上当天花田原图。`);
+    else toast('已打开 GitHub：下拉框与公开确认需手动选择（GitHub 不支持链接预填）');
     window.open(url, '_blank', 'noopener,noreferrer');
   });
 }
