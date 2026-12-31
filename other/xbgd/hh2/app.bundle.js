@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:25a815bbdf64508d */
+   src:50c03b8fd43795fc */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -3690,8 +3690,8 @@ function validateUpDoc(doc) {
       }
     }
   }
-  // 256 KiB（按 2 空格缩进后的 UTF-8 字节数）
-  const bytes = new TextEncoder().encode(JSON.stringify(doc, null, 2)).length;
+  // 256 KiB（按下面 formatUpDoc 输出后的 UTF-8 字节数）
+  const bytes = new TextEncoder().encode(formatUpDoc(doc)).length;
   if (bytes >= 262144) errs.push('JSON 超过在线填报页 256 KiB 上限');
   return [...new Set(errs)];
 }
@@ -3765,6 +3765,60 @@ function buildUpstreamDoc(state, o = {}, deps) {
   return { doc, warns, errors: validateUpDoc(doc), registered };
 }
 
+/**
+ * 上游观测 JSON 的「可读排版」（方案 A，与上游 examples/observation.json 一致）：
+ * 每条 result 压成一行、其余按 2 空格缩进；字段顺序与 JSON.parse 后的结构不变。
+ * 弹窗预览、复制、下载、GitHub 预填都统一用这份文本。
+ */
+function formatUpDoc(doc) {
+  const d = doc || {};
+  const lines = ['{'];
+  const top = [
+    `  "date": ${JSON.stringify(d.date ?? '')}`,
+    `  "source": ${JSON.stringify(d.source ?? '')}`,
+  ];
+  if (d.uid !== undefined && d.uid !== null && d.uid !== '') top.push(`  "uid": ${JSON.stringify(d.uid)}`);
+  const plots = Array.isArray(d.plots) ? d.plots : [];
+  if (!plots.length) {
+    top.push('  "plots": []');
+    lines.push(top.join(',\n'));
+  } else {
+    lines.push(top.join(',\n') + ',');
+    lines.push('  "plots": [');
+    const plotBlocks = plots.map((p) => {
+      const res = Array.isArray(p.results) ? p.results : [];
+      const pl = [
+        `      "id": ${JSON.stringify(p.id ?? '')}`,
+        `      "species": ${JSON.stringify(p.species ?? '')}`,
+        `      "water": ${Number(p.water) || 0}`,
+      ];
+      if (res.length) {
+        const rows = res.map((r) => {
+          const parts = [
+            `"depth": ${r.depth}`,
+            `"children": ${r.children}`,
+            `"new_color": ${r.new_color}`,
+          ];
+          if (r.notes !== undefined && r.notes !== null && r.notes !== '') parts.push(`"notes": ${JSON.stringify(r.notes)}`);
+          return '        {' + parts.join(', ') + '}';
+        });
+        pl.push('      "results": [\n' + rows.join(',\n') + '\n      ]');
+      } else {
+        pl.push('      "results": []');
+      }
+      if (Array.isArray(p.blocks) && p.blocks.length) {
+        const bl = p.blocks.map((row) => '        ' + JSON.stringify(row)).join(',\n');
+        pl.push('      "blocks": [\n' + bl + '\n      ]');
+      }
+      return '    {\n' + pl.join(',\n') + '\n    }';
+    });
+    lines.push(plotBlocks.join(',\n'));
+    lines.push('  ]');
+  }
+  lines.push('}');
+  return lines.join('\n');
+}
+
 /** GitHub Issue 预填链接 */
 function buildIssueUrl(doc, o = {}) {
   const dest = new URL('https://github.com/kazari-qwp/petit-planet-flower-breeding/issues/new');
@@ -3774,7 +3828,7 @@ function buildIssueUrl(doc, o = {}) {
     sampling: o.sampling || 'full',
     collection: o.collection || 'manual',
     day: doc.date, source: doc.source, uid: doc.uid || '',
-    result: JSON.stringify(doc),
+    result: formatUpDoc(doc),
   });
   return dest.href;
 }
@@ -3783,6 +3837,7 @@ function buildIssueUrl(doc, o = {}) {
   __def(__exports, "buildUpLandingNotes", () => buildUpLandingNotes);
   __def(__exports, "validateUpDoc", () => validateUpDoc);
   __def(__exports, "buildUpstreamDoc", () => buildUpstreamDoc);
+  __def(__exports, "formatUpDoc", () => formatUpDoc);
   __def(__exports, "buildIssueUrl", () => buildIssueUrl);
   __def(__exports, "UP_CAP", () => UP_CAP);
   __def(__exports, "UP_DEFAULT_SOURCE", () => UP_DEFAULT_SOURCE);
@@ -5665,7 +5720,7 @@ const { cloneGrids, usedInGrids } = __require("js/core/sim.js");
 const { chunkCount, chunkParentCells, chunkParentSummary, currentChunkGrid, crossSuggestions, nonBudInv, freshReplan, minimalUpdate, restorePlanFromBaseline, remapCellState } = __require("js/core/planner.js");
 const { advanceDay: actAdvanceDay, recordCrossResult, removeCrossResult, resetInventory: actResetInventory, exportCrossCSV } = __require("js/core/actions.js");
 const { saveLocal, loadLocal, saveFold, loadFold, saveUI, loadUI, loadCloud, saveCloud, cloudDoc, cloudApplyPatch, cloudRequest, stateFromCloudDoc, buildExportDoc, parseExportDoc, validGrids, historyLatest, CLOUD_KEY, CLOUD_CACHE_KEY } = __require("js/core/store.js");
-const { buildUpstreamDoc, buildIssueUrl, UP_DEFAULT_SOURCE } = __require("js/core/upstream.js");
+const { buildUpstreamDoc, buildIssueUrl, formatUpDoc, UP_DEFAULT_SOURCE } = __require("js/core/upstream.js");
 const { bjNowISO, bjToday, bjFileStamp, bjFormat } = __require("js/core/time.js");
 const { $, $$, esc, chipHtml, speciesOptions, colorOptions, toast, copyText, downloadText } = __require("js/app/dom.js");
 const { renderParams } = __require("js/app/params.js");
@@ -6127,12 +6182,30 @@ function buildUpNow() {
   return { ...r, o };
 }
 
+/** 合并同类警告，避免提示区过长（混种拆地块 / 省略网格 / 白品质子代不计入） */
+function summarizeUpWarns(warns) {
+  const mixed = [], omit = [], white = new Map(), other = [];
+  for (const w of warns || []) {
+    let m;
+    if ((m = w.match(/^区块 (\d+) 混种（(\d+) 种花）：/))) mixed.push(`区块 ${m[1]}（${m[2]} 种花）`);
+    else if ((m = w.match(/^区块 (\d+) 省略亲本网格/))) omit.push('区块 ' + m[1]);
+    else if ((m = w.match(/^区块 (\d+) 登记的白品质子代不计入/))) white.set(m[1], (white.get(m[1]) || 0) + 1);
+    else other.push(w);
+  }
+  const out = [];
+  if (mixed.length) out.push(`混种区块（${mixed.join('、')}）：按「区块 + 花种」拆成多个地块，各自提交实测数量与落点备注`);
+  if (omit.length) out.push(`省略亲本网格（${omit.join('、')}）：不把其他花种格伪装成空地，完整布局请到 GitHub Issue 附截图或 16×16 网格文本`);
+  if (white.size) out.push(`白品质子代不计入 results（上游只收蓝/紫/金）：${[...white.entries()].map(([ci, n]) => `区块 ${ci} ×${n}`).join('、')}`);
+  return out.concat(other);
+}
+
 function renderUpstreamPreview() {
   const st = app.state;
   const o = readUpOptions();
   const { doc, warns, errors, registered } = buildUpstreamDoc(st, o, upDeps());
   upLastDoc = { doc, warns, errors, registered };
-  const ta = $('#upJson'); if (ta) ta.value = JSON.stringify(doc, null, 2);
+  const warnTxt = summarizeUpWarns(warns);
+  const ta = $('#upJson'); if (ta) ta.value = formatUpDoc(doc);
   const tot = doc.plots.reduce((a, p) => a + p.results.reduce((b, r) => b + r.children, 0), 0);
   const newTot = doc.plots.reduce((a, p) => a + p.results.reduce((b, r) => b + r.new_color, 0), 0);
   const sum = $('#upSummary');
@@ -6141,11 +6214,11 @@ function renderUpstreamPreview() {
   if (box) {
     if (errors.length) {
       box.className = 'note danger';
-      box.innerHTML = '<b>⚠ 需先修正：</b><br>' + errors.map((e) => '· ' + esc(e)).join('<br>') + (warns.length ? '<br><span class="sub">' + warns.map((w) => '· ' + esc(w)).join('<br>') + '</span>' : '');
+      box.innerHTML = '<b>⚠ 需先修正：</b><br>' + errors.map((e) => '· ' + esc(e)).join('<br>') + (warnTxt.length ? '<br><span class="sub">' + warnTxt.map((w) => '· ' + esc(w)).join('<br>') + '</span>' : '');
     } else {
       box.className = 'note ok';
       box.innerHTML = '<b>✓ 已通过上游格式自检</b>（同账号当日新色上限、网格字符、备注安全与 256 KiB 限制）' +
-        (warns.length ? '<br><span class="sub">提示：<br>' + warns.map((w) => '· ' + esc(w)).join('<br>') + '</span>' : '');
+        (warnTxt.length ? '<br><span class="sub">提示：<br>' + warnTxt.map((w) => '· ' + esc(w)).join('<br>') + '</span>' : '');
     }
   }
 }
@@ -6175,7 +6248,7 @@ function bindUpstreamModal() {
   on('upDownload', () => {
     const { doc, errors } = buildUpNow();
     if (errors.length) { alert('请先修正校验问题：\n' + errors.join('\n')); return; }
-    downloadText(`${doc.date}_${doc.source}.json`, JSON.stringify(doc, null, 2) + '\n');
+    downloadText(`${doc.date}_${doc.source}.json`, formatUpDoc(doc) + '\n');
   });
   on('upReport', () => {
     const { errors } = buildUpNow();
@@ -6188,7 +6261,7 @@ function bindUpstreamModal() {
     let url = buildIssueUrl(doc, { sampling: o.sampling, collection: o.collection });
     if (url.length > 7000) {
       const dest = new URL(url); dest.searchParams.delete('result'); url = dest.href;
-      const json = JSON.stringify(doc, null, 2);
+      const json = formatUpDoc(doc);
       const ok = await copyText(json);
       alert('记录较长，已' + (ok ? '' : '尝试') + '自动复制 JSON：打开 GitHub 后请粘贴到「地块、花种」栏，并附上原图。');
     }
