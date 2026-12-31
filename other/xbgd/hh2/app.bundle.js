@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:e351129501cca0bf */
+   src:bc0960b18671b0c6 */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -9,7 +9,7 @@ const __modules = {
 /**
  * 花种、花色、配方与星海岛屿的权威数据。
  * 来源：kazari-qwp/petit-planet-flower-breeding（scripts/recipes.py / references/rules.md），
- * 与旧版 index.html 的 FLOWER_BOOK 完全一致（13 花种 / 87 色 / 48 配方）。
+ * 与旧版 index.html 的 FLOWER_BOOK 一致，并新增常驻花「矮牵牛」（14 花种 / 93 色 / 51 配方）。
  */
 
 const FLOWER_BOOK = {
@@ -26,11 +26,13 @@ const FLOWER_BOOK = {
   dahlia: { name: '小丽花', colors: { O: ['橙', 931, 1600, 0], Y: ['黄', 1093, 1594, 0], C: ['青', 928, 1751, 0], P: ['淡粉', 1286, 1594, 1], H: ['奶黄', 1283, 1745, 1], V: ['嫣紫', 1283, 1896, 2], T: ['奶桃', 1283, 2053, 2] }, recipes: { OY: [1, 'P'], CY: [1, 'H'], PP: [2, 'V'], PH: [2, 'T'] } },
   canna: { name: '美人蕉', colors: { O: ['橙', 1608, 1737, 0], R: ['红', 1770, 1731, 0], Y: ['黄', 1606, 1888, 0], T: ['奶桃', 1963, 1731, 1], F: ['炽金', 1961, 1882, 1], J: ['玉金', 2559, 1880, 2], G: ['香槟', 2559, 1723, 3] }, recipes: { OR: [1, 'T'], YY: [1, 'F'], FF: [2, 'J'], TJ: [3, 'G'] } },
   violet: { name: '紫罗兰', colors: { P: ['粉', 1608, 2224, 0], V: ['紫罗兰', 1770, 2218, 0], C: ['青', 1768, 2368, 0], R: ['嫣红', 1964, 2218, 1], Y: ['鹅黄', 1961, 2368, 1], N: ['嫣夜', 1961, 2520, 2], S: ['星什', 2564, 2213, 3], K: ['雾绒', 2565, 2370, 3] }, recipes: { PV: [1, 'R'], PC: [1, 'Y'], RV: [2, 'N'], YN: [3, 'S'], NN: [3, 'K'] } },
+  // 矮牵牛（常驻，友邻事件 / 格连商店获得）：白/红/紫基础色；朝颜、浅紫为蓝品质，浅蓝为紫品质；共 3 条配方
+  petunia: { name: '矮牵牛', colors: { W: ['白', 280, 2800, 0], R: ['红', 443, 2800, 0], P: ['紫', 606, 2800, 0], A: ['朝颜', 769, 2800, 1], V: ['浅紫', 932, 2800, 1], B: ['浅蓝', 1095, 2800, 2] }, recipes: { WR: [1, 'A'], PP: [1, 'V'], AV: [2, 'B'] } },
 };
 
-/** 花种获取分类：常驻 6 / 季节限定 1（沐雪季）/ 星海限定 6 */
+/** 花种获取分类：常驻 7（含矮牵牛）/ 季节限定 1（沐雪季）/ 星海限定 6 */
 const CATEGORY = {
-  permanent: { label: '常驻 · 格连商店', cls: 'ok', species: ['rose', 'lily', 'daisy', 'sunflower', 'protea', 'amaryllis'] },
+  permanent: { label: '常驻 · 格连商店 / 友邻事件', cls: 'ok', species: ['rose', 'lily', 'daisy', 'sunflower', 'protea', 'amaryllis', 'petunia'] },
   season: { label: '季节限定 · 沐雪季', cls: 'season', species: ['ice'] },
   starsea: { label: '星海限定 · 星屿采集', cls: 't', species: ['ma', 'bell', 'agapanthus', 'dahlia', 'canna', 'violet'] },
 };
@@ -182,7 +184,7 @@ for (let t = 1; t <= 4; t++) {
 /** 配方链层级：金花 0，其余按链距离 */
 const chainTier = (r) => (r.depth === 3 ? 0 : (CHAIN_DIST.get(ckey(r.sp, r.result)) ?? 9));
 
-/** 精灵图单格坐标（2908×2895，14 列 × 13 行） */
+/** 精灵图单格坐标（2908×2895；矮牵牛 6 色补在底部y=2800 空位） */
 function chipStyle(sp, c) {
   const [, x, y] = FLOWER_BOOK[sp].colors[c];
   return `background-position:${(((x - 50) / 2808) * 100).toFixed(3)}% ${(((y - 50) / 2795) * 100).toFixed(3)}%`;
@@ -252,7 +254,7 @@ const SCHEMA_VERSION = 8;
 const INF_MARK = '__INFINITY__';
 const MAP_SIZE = 8;
 
-/** 默认初始库存：常驻 6 种白品质 = ∞，其余 0 */
+/** 默认初始库存：常驻 7 种（含矮牵牛）白品质 = ∞，其余 0 */
 function defaultInv() {
   const o = {};
   for (const sp of SPECIES) {
@@ -4480,7 +4482,7 @@ function renderKPI(app) {
   diag.push(`<b>打满置信度 ${(conf * 100).toFixed(1)}% · 优先级 金→紫→蓝：</b>本次请求共 <b>${needTotal}</b> 对（按 <code>neededPairs(cap, p, conf)</code> 估算）；当前模拟达上限概率 金 <b>${(ev.hit[3] * 100).toFixed(1)}%</b> / 紫 <b>${(ev.hit[2] * 100).toFixed(1)}%</b> / 蓝 <b>${(ev.hit[1] * 100).toFixed(1)}%</b>${plan.blocked !== undefined ? ` · 无正交落点的配对亲本 <b>${plan.blocked}</b> 株` : ''}。`);
   const emptyChunks = plan.chunks.filter((c) => c.pairs === 0).length;
   if (emptyChunks) {
-    diag.push(`<b>${emptyChunks} 个区块留空：</b>已摆 ${totalPairs} 对 / ${totalFlowers} 朵（单块上限 ${capTxt}）。<b>常驻 6 种的基础色是 ∞，不是亲本不够</b>：配对按「${(conf * 100).toFixed(1)}% 打满上限所需对数、金→紫→蓝」截断，并刻意留空给子代落点——把无限常驻花塞满区块会堵死落点。开启「补空候选参与评分」后，完全重排会同时模拟补空方案，只在期望更高时采用。`);
+    diag.push(`<b>${emptyChunks} 个区块留空：</b>已摆 ${totalPairs} 对 / ${totalFlowers} 朵（单块上限 ${capTxt}）。<b>常驻花的基础色是 ∞，不是亲本不够</b>：配对按「${(conf * 100).toFixed(1)}% 打满上限所需对数、金→紫→蓝」截断，并刻意留空给子代落点——把无限常驻花塞满区块会堵死落点。开启「补空候选参与评分」后，完全重排会同时模拟补空方案，只在期望更高时采用。`);
     const miss = Object.keys(computeIslandPlan(st).missing);
     if (miss.length) diag.push(`真正受限的是<b>季节 / 星海限定花</b>（金花链路全在这些花里）：当前缺基础花色 <b>${miss.join('、')}</b>，可到「星海采集」按下一步计划补花，或在「手动调整库存」补充。`);
   }
@@ -5074,7 +5076,7 @@ function bindBoardEvents(app) {
  * 数据录入与清单面板：库存、手动调整、当日新花、采摘与退化、保留区 / 闲置区、星海采集、金花路线。
  */
 
-const { ALL_RECIPES, CATEGORY, COLOR_TIER, DEPTH_NAME, FLOWER_BOOK, ISLAND_DB, LOAD_PER_FLOWER, MAX_FLOWERS, PICK_LIMIT, SP_MAP, TIER_NAME, TIER_SHORT, ZONE_NAME, cdepth, ckey, cname, degradedToken, cellSp, cellColor } = __require("js/core/data.js");
+const { ALL_RECIPES, CATEGORY, COLOR_TIER, DEPTH_NAME, FLOWER_BOOK, ISLAND_DB, LOAD_PER_FLOWER, MAX_FLOWERS, PICK_LIMIT, SP_MAP, SPECIES_ORDER, TIER_NAME, TIER_SHORT, ZONE_NAME, cdepth, ckey, cname, degradedToken, cellSp, cellColor } = __require("js/core/data.js");
 const { getCellState, getInvPick, invBuds, todayNewMap } = __require("js/core/state.js");
 const { addAdjustment, addTodayEntry, addDegenerate, addIslandLog, computeIslandPlan, computeRoutes, degStateLabel, markAllIdlePicked, recordInvPick, recordPick, markDegraded, removeDegEntry, removeIslandLog, removeTodayEntry, setInvValue, undoAdjustment, undoAllAdjustments, setCellPick, clearAllBuds } = __require("js/core/actions.js");
 const { $, esc, chipHtml, catBadge, colorOptions, toast, copyText } = __require("js/app/dom.js");
@@ -5137,7 +5139,7 @@ function updateInvSummary(app) {
   for (const [k, v] of Object.entries(st.inv)) if (v !== Infinity && v > 0) { manual += v; kinds++; buds += invBuds(st, k); }
   const tn = todayNewMap(st);
   const tnKinds = Object.keys(tn).length, tnTotal = Object.values(tn).reduce((a, b) => a + b, 0);
-  el.innerHTML = `当前库存 <b>${kinds}</b> 种花色、共 <b>${manual}</b> 株（其中当日新花 <b>${tnTotal}</b> 株 / ${tnKinds} 种，<b>花苞 ${buds}</b> 株仍可参与杂交）；6 种常驻花的白品质按 ∞ 计。${st.invLocked ? '初始库存已锁定，后续增减请走「手动调整库存」；' : '填好后点「锁定初始库存」固定基线；'}花苞与开放花朵都可参与杂交，浇水是必要条件。`;
+  el.innerHTML = `当前库存 <b>${kinds}</b> 种花色、共 <b>${manual}</b> 株（其中当日新花 <b>${tnTotal}</b> 株 / ${tnKinds} 种，<b>花苞 ${buds}</b> 株仍可参与杂交）；${CATEGORY.permanent.species.length} 种常驻花的白品质按 ∞ 计。${st.invLocked ? '初始库存已锁定，后续增减请走「手动调整库存」；' : '填好后点「锁定初始库存」固定基线；'}花苞与开放花朵都可参与杂交，浇水是必要条件。`;
 }
 
 /* ------------------------------------------------------------------ *
@@ -5679,6 +5681,45 @@ function renderRoutes(app) {
 }
 
 /* ------------------------------------------------------------------ *
+ * 全部杂交路线（按花种列出全部配方）
+ * ------------------------------------------------------------------ */
+
+function renderAllRoutes(app) {
+  const st = app.state;
+  const box = $('#allRoutesList');
+  if (!box) return;
+  const sum = $('#allRoutesSummary');
+  if (sum) sum.innerHTML = `共 <b>${SPECIES_ORDER.length}</b> 个花种 · <b>${ALL_RECIPES.length}</b> 条配方（含自交）`;
+  const html = SPECIES_ORDER.map((sp) => {
+    const info = FLOWER_BOOK[sp];
+    const recipes = ALL_RECIPES.filter((r) => r.sp === sp)
+      .sort((a, b) => (a.depth - b.depth) || cname(sp, a.result).localeCompare(cname(sp, b.result), 'zh'));
+    const base = Object.entries(info.colors).filter(([, v]) => v[3] === 0)
+      .map(([c]) => `${chipHtml(sp, c, 'sm')}${esc(cname(sp, c))}`).join(' ');
+    const rows = recipes.map((r) => {
+      const self = r.a === r.b;
+      const qcls = r.depth === 3 ? 'g' : r.depth === 2 ? 'p' : r.depth === 1 ? 'b' : '';
+      const parents = self
+        ? `${chipHtml(sp, r.a, 'sm')}${esc(cname(sp, r.a))} <span class="sub">自交 ×2</span>`
+        : `${chipHtml(sp, r.a, 'sm')}${esc(cname(sp, r.a))} <span class="sub">+</span> ${chipHtml(sp, r.b, 'sm')}${esc(cname(sp, r.b))}`;
+      // 当前库存可摆对数（∞ 基础色视为充足；同色自交按 ÷2）
+      const haveA = st.inv[ckey(sp, r.a)], haveB = st.inv[ckey(sp, r.b)];
+      const can = haveA === Infinity && haveB === Infinity ? Infinity
+        : self ? Math.floor((haveA === Infinity ? 9999 : (haveA || 0)) / 2)
+          : Math.min(haveA === Infinity ? 9999 : (haveA || 0), haveB === Infinity ? 9999 : (haveB || 0));
+      const canTxt = can === Infinity || can >= 9999 ? '库存充足' : can > 0 ? `现有库存可摆 ${can} 对` : '现有库存暂不可摆';
+      return `<div class="all-route-row"><span class="all-route-pair">${parents} <span class="arrow">→</span> ${chipHtml(sp, r.result, 'sm')}<b>${esc(cname(sp, r.result))}</b> <span class="badge ${qcls} mini">${DEPTH_NAME[r.depth]}品质</span></span><span class="sub all-route-stock">${canTxt}</span></div>`;
+    }).join('');
+    return `<div class="route-card all-route-card">
+      <div class="route-head">${chipHtml(sp, Object.keys(info.colors)[0], 'lg')} ${esc(info.name)} ${catBadge(sp, true)} <span class="sub">${recipes.length} 条配方</span></div>
+      <div class="sub" style="margin-bottom:4px">基础色：${base}</div>
+      <div class="chain">${rows}</div>
+    </div>`;
+  }).join('');
+  box.innerHTML = html;
+}
+
+/* ------------------------------------------------------------------ *
  * 事件绑定（委托，面板重渲染后仍有效）
  * ------------------------------------------------------------------ */
 
@@ -6022,6 +6063,7 @@ function idleText(st, rows) {
   __def(__exports, "renderIslandHint", () => renderIslandHint);
   __def(__exports, "renderIslandPlan", () => renderIslandPlan);
   __def(__exports, "renderRoutes", () => renderRoutes);
+  __def(__exports, "renderAllRoutes", () => renderAllRoutes);
   __def(__exports, "bindPanelEvents", () => bindPanelEvents);
   __def(__exports, "fillDegColors", () => fillDegColors);
   __def(__exports, "keepText", () => keepText);
@@ -6043,7 +6085,7 @@ const { bjNowISO, bjToday, bjFileStamp, bjFormat } = __require("js/core/time.js"
 const { $, $$, esc, chipHtml, speciesOptions, colorOptions, toast, copyText, downloadText } = __require("js/app/dom.js");
 const { renderParams } = __require("js/app/params.js");
 const { renderMap, bindMapEvents, renderKPI, renderChunks, renderFullField, bindBoardEvents } = __require("js/app/board.js");
-const { renderInventory, renderAdjust, renderToday, renderPick, renderKeepIdle, renderIslands, renderRoutes, renderDegEntries, fillDegColors, bindPanelEvents, renderDiff } = __require("js/app/panels.js");
+const { renderInventory, renderAdjust, renderToday, renderPick, renderKeepIdle, renderIslands, renderRoutes, renderAllRoutes, renderDegEntries, fillDegColors, bindPanelEvents, renderDiff } = __require("js/app/panels.js");
 
 /* ------------------------------------------------------------------ *
  * app 对象与初始化
@@ -6178,6 +6220,7 @@ function renderAll() {
   renderKeepIdle(app);
   renderIslands(app);
   renderRoutes(app);
+  renderAllRoutes(app);
   renderKPI(app);
   renderChunks(app);
   renderFullField(app);

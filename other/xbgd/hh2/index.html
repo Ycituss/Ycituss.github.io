@@ -12,7 +12,7 @@
     <h1>星布谷地 · 花田摆放规划器</h1>
     <div class="sub">按 M0 / M1 / M3 三种配对模型候选与单区块负载约束给出 16×16 具体摆法；<b>亲本与杂交出的新花都计入 75 负载/朵</b>，支持录入当日新花后「最少改动」更新摆放。</div>
     <div class="badges">
-      <span class="badge ok">常驻 6（禾夏 3 + 塔法 3）· 白品质 ∞</span>
+      <span class="badge ok">常驻 7（禾夏 3 + 塔法 3 + 矮牵牛）· 白品质 ∞</span>
       <span class="badge season">季节限定 1：冰凌花（沐雪季）</span>
       <span class="badge t">星海限定 6：马齿苋 / 风铃草 / 紫罗兰 / 美人蕉 / 百子莲 / 小丽花</span>
       <span class="badge">单区块 16×16 · 每朵 75 负载 · 上限 10000 → <b>共 133 朵（含新花）</b></span>
@@ -113,11 +113,11 @@
 
   <!-- 初始库存 -->
   <section class="card pane" id="invCard" data-pane="data">
-    <h2>初始库存录入 <span class="sub" style="font-weight:400">常驻 6 种白品质默认充足（∞）；填好后请点右侧锁定，之后所有增减走「手动调整库存」</span>
+    <h2>初始库存录入 <span class="sub" style="font-weight:400">常驻 7 种白品质默认充足（∞，含矮牵牛）；填好后请点右侧锁定，之后所有增减走「手动调整库存」</span>
       <button class="btn sm" id="lockInv" style="margin-left:auto">锁定初始库存</button>
     </h2>
     <div class="row" style="margin-bottom:10px">
-      <span class="badge ok">常驻 6：雏菊 / 月季 / 百合 / 向日葵 / 帝王花 / 朱顶红 · 白品质 ∞</span>
+      <span class="badge ok">常驻 7：雏菊 / 月季 / 百合 / 向日葵 / 帝王花 / 朱顶红 / 矮牵牛 · 白品质 ∞</span>
       <span class="badge season">季节限定 1：冰凌花（沐雪季 · 全部花色手填）</span>
       <span class="badge t">星海限定 6：大花马齿苋 / 风铃草 / 紫罗兰 / 美人蕉 / 百子莲 / 小丽花 · 全部花色手填</span>
       <span class="badge" id="invLockBadge">未锁定</span>
@@ -412,15 +412,22 @@
   <!-- 金花路线 -->
   <section class="card pane" data-pane="routes">
     <h2>金花路线与亲本缺口</h2>
-    <div class="sub" style="margin-bottom:12px">常驻 6 种没有金品质配方。7 个金配方出自 <b>季节限定 1 种（冰凌花）</b> 与 <b>星海限定 6 种中的 4 种（大花马齿苋 / 风铃草 / 美人蕉 / 紫罗兰）</b>；按「今天可摆 → 需先育亲本 → 缺基础花」排序。</div>
+    <div class="sub" style="margin-bottom:12px">常驻 7 种（含矮牵牛）没有金品质配方。7 个金配方出自 <b>季节限定 1 种（冰凌花）</b> 与 <b>星海限定 6 种中的 4 种（大花马齿苋 / 风铃草 / 美人蕉 / 紫罗兰）</b>；按「今天可摆 → 需先育亲本 → 缺基础花」排序。</div>
     <div class="route" id="routeList"></div>
+  </section>
+
+  <!-- 全部杂交路线 -->
+  <section class="card pane" data-pane="routes">
+    <h2>全部杂交路线 <span class="sub" id="allRoutesSummary" style="font-weight:400"></span></h2>
+    <div class="sub" style="margin-bottom:12px">按花种列出每条杂交配方：亲本颜色（含自交）→ 子代颜色与品质，并标出按当前库存还能摆几对；常驻基础色（∞）不卡数量。混种时注意「同种异配方会互相抢邻花」，排布请按优先级（金 &gt; 紫 &gt; 蓝 &gt; 白，有出金路线优先，限定 &gt; 星海 &gt; 常驻）。</div>
+    <div id="allRoutesList" class="all-routes"></div>
   </section>
 
   <!-- 规则说明 -->
   <section class="card pane" data-pane="routes">
     <h2>规则来源与假设</h2>
     <div class="foot">
-      <p>配方、花色品质与图标来自 <a href="https://github.com/kazari-qwp/petit-planet-flower-breeding" target="_blank" rel="noopener">kazari-qwp/petit-planet-flower-breeding</a>（<code>references/rules.md</code>、<code>scripts/recipes.py</code>、<code>editor/flowers.png</code>）。机制口径见本地《星布谷地花朵杂交机制说明.md》。<b>上游已撤下布局推荐与固定产量预测，本工具输出仅为规划参考，不承诺产量。</b></p>
+      <p>配方、花色品质与图标来自 <a href="https://github.com/kazari-qwp/petit-planet-flower-breeding" target="_blank" rel="noopener">kazari-qwp/petit-planet-flower-breeding</a>（<code>references/rules.md</code>、<code>scripts/recipes.py</code>、<code>editor/flowers.png</code>）。机制口径见本地《星布谷地花朵杂交机制说明.md》。矮牵牛（常驻）的名称与图标取自米游社繁星档案馆百科，配方（白+红→朝颜、紫自交→浅紫、朝颜+浅紫→浅蓝）取自社区攻略。<b>上游已撤下布局推荐与固定产量预测，本工具输出仅为规划参考，不承诺产量。</b></p>
       <p>模拟规则（三种配对模型候选）：每天随机打乱原有亲本 → 发起花从八邻域选对象 → 锁亲本 → 按 p 判生花、按 q 判新色。M0：先筛「配方有效」的未锁同种邻花再随机选，无效组合不选入，判定失败双方锁定；M1：先随机选同种未锁邻花并锁定双方，再查配方，无效或失败双方都锁定；M3：先随机选同种未锁邻花，再查配方，无效或失败只锁发起花。每日上限按子代实际品质共享（白 10 / 蓝 10 / 紫 8 / 金 6），新色与亲本复制合并计数；达上限则「取消、不重抽」，不占落点也不计入负载。落点策略可选正交优先（上/下/左/右 → 四角）、八邻域均匀随机、固定次序。</p>
       <p>摆放约束：独立组之间横竖各隔 1 格，防止非目标配方抢锁；双排 ABBA 用于双方都不能自交的 A+B，2×2 同色块用于自交 A+A，1+1 独立组用于至少一方能自交的 A+B。默认区块外围一圈为空地；若多个区块紧邻摆放，请取消勾选「区块外围是空地」或留出空行。</p>
       <p>花苞与采摘：<b>开放花朵和花苞两种形态都能参与杂交</b>。当日新出的花不参与<b>当天</b>已结算的判定，从次日起可用。采摘后当场退回花苞、次日恢复开放花朵；蓝品质累计采摘 7 次、紫 6 次、金 5 次后退化为同品种白品质花（仍占格、仍可当亲本），因此防退化的正确做法是<b>不采</b>而非保持花苞。花苞占格并计入 75 负载，模拟中同样算可参与配对的亲本。</p>
