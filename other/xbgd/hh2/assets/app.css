@@ -32,7 +32,7 @@ h3{margin:0 0 8px;font-size:14px}
 .badge.b{background:var(--blue-soft);color:#075985;border-color:#bae6fd}
 .badge.warn{background:var(--red-soft);color:#991b1b;border-color:#fecaca}
 .badge.ok{background:var(--green-soft);color:#065f46;border-color:#a7f3d0}
-.badge.t{background:var(--teal-soft);color:#115e59;border-color:#99f6e4}
+.badge.t{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}
 .badge.season{background:#fff1f2;color:#9f1239;border-color:#fecdd3}
 .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 18px;align-items:end}
 /* 参数与模型口径：固定标题行/控件行高度，所有输入框严格对齐 */
