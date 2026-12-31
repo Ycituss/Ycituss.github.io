@@ -625,6 +625,11 @@
 </div>
 
 <div class="flower-tip" id="flowerTip" style="display:none"></div>
+<div class="ff-prog" id="ffProg" style="display:none" role="status" aria-live="polite">
+  <div class="ff-prog-title"><span class="warn-ico">⏳</span> <span id="ffProgTitle">正在生成全田截图…</span></div>
+  <div class="ff-prog-bar"><i id="ffProgBar"></i></div>
+  <div class="ff-prog-text" id="ffProgText"></div>
+</div>
 <div class="toast" id="toast"></div>
 
 <!-- 双击（file://）可用：普通脚本加载打包后的模块；js/ 源码保持原生 ESM，改动后跑 node tools/build.mjs -->

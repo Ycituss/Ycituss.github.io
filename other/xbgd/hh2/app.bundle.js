@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:9a41601b4f81cdd1 */
+   src:e351129501cca0bf */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -3915,9 +3915,11 @@ function esc(v) {
 }
 
 /** 花朵精灵图 chip */
-function chipHtml(sp, c, cls = '') {
+function chipHtml(sp, c, cls = '', plain = false) {
   if (!FLOWER_BOOK[sp] || !FLOWER_BOOK[sp].colors[c]) return '<span class="chip"></span>';
-  return `<span class="chip ${cls}" style="${chipStyle(sp, c)}" title="${esc(FLOWER_BOOK[sp].name)}·${esc(cname(sp, c))}"></span>`;
+  // plain=true 时不带原生 title，避免和自定义黑底悬浮提示叠出两个提示（摆田格子用）
+  const t = plain ? '' : ` title="${esc(FLOWER_BOOK[sp].name)}·${esc(cname(sp, c))}"`;
+  return `<span class="chip ${cls}" style="${chipStyle(sp, c)}"${t}></span>`;
 }
 
 /** 花种获取分类徽章 */
@@ -3943,14 +3945,14 @@ function colorOptions(sp, selected, depthName) {
     `<option value="${c}"${c === selected ? ' selected' : ''}>${esc(v[0])}（${depthName[v[3]]}品质）</option>`).join('');
 }
 
-function toast(msg, isErr) {
+function toast(msg, isErr, ms = 2600) {
   const box = $('#toast');
   if (!box) return;
   const el = document.createElement('div');
   el.className = 'toast-item' + (isErr ? ' err' : '');
   el.textContent = msg;
   box.appendChild(el);
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, 2600);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, Math.max(800, Number(ms) || 2600));
 }
 
 async function copyText(text) {
@@ -4544,7 +4546,7 @@ function renderChunks(app) {
   let html = '';
   for (let r = 0; r < 16; r++) for (let col = 0; col < 16; col++) {
     if (!mk[r * 16 + col]) {
-      html += `<div class="cell blocked" title="第${r + 1}行第${col + 1}列 · 不可用格（不能摆花，也不能作新花落点）"></div>`;
+      html += `<div class="cell blocked" data-tip="第${r + 1}行第${col + 1}列 · 不可用格（不能摆花，也不能作新花落点）"></div>`;
       continue;
     }
     const tok = c.grid[r][col], id = app.activeChunk + ':' + r + ':' + col;
@@ -4558,19 +4560,19 @@ function renderChunks(app) {
     const stateTxt = stc.pickedToday ? ' · 今日已摘（现为花苞，明日开花）' : stc.bud ? ' · 花苞（明日开花，仍可参与杂交）' : stc.degraded ? ' · 已退化为白品质' : '';
     const isRem = d && d.removed.has(id);
     if (isRem) {
-      html += `<div class="cell empty removed" title="第${r + 1}行 第${col + 1}列 · 本次移除"></div>`;
+      html += `<div class="cell empty removed" data-tip="第${r + 1}行 第${col + 1}列 · 本次移除"></div>`;
     } else if (tok === '.') {
       const cr = showCmp ? null : st.crossResults[id];
       if (cr) {
-        const t = `实际杂交产出 ${FLOWER_BOOK[cr.sp].name}${cname(cr.sp, cr.color)} ×${cr.n}（${cr.state === 'bud' ? '花苞' : '花朵'}，已同步当日新花）· 点击修改或清除`;
-        html += `<div class="cell empty result" data-r="${r}" data-c="${col}" title="第${r + 1}行 第${col + 1}列 · ${t}">${chipHtml(cr.sp, cr.color)}</div>`;
+        const t = `实际杂交产出 ${FLOWER_BOOK[cr.sp].name}·${cname(cr.sp, cr.color)}（${DEPTH_NAME[cdepth(cr.sp, cr.color)]}品质）×${cr.n}（${cr.state === 'bud' ? '花苞' : '花朵'}，已同步当日新花）· 点击修改或清除`;
+        html += `<div class="cell empty result" data-r="${r}" data-c="${col}" data-tip="第${r + 1}行 第${col + 1}列 · ${t}">${chipHtml(cr.sp, cr.color, '', true)}</div>`;
       } else {
-        html += `<div class="cell empty${cls}" data-r="${r}" data-c="${col}" title="第${r + 1}行 第${col + 1}列 · 留空/落点，点击登记今天实际杂交出的花${cls ? '（本次变动）' : ''}"></div>`;
+        html += `<div class="cell empty${cls}" data-r="${r}" data-c="${col}" data-tip="第${r + 1}行 第${col + 1}列 · 留空/落点，点击登记今天实际杂交出的花${cls ? '（本次变动）' : ''}"></div>`;
       }
     } else {
       const extra = `${stc.picks ? ' · 已采摘' + stc.picks + '次' : ''}${stateTxt}${cls.includes('changed') ? '（本次变动）' : ''}`;
       const t = tipOf(tok, r, col, extra);
-      html += `<div class="cell planted${cls}" title="${t}">${chipHtml(cellSp(tok), cellColor(tok))}</div>`;
+      html += `<div class="cell planted${cls}" data-tip="${t}">${chipHtml(cellSp(tok), cellColor(tok), '', true)}</div>`;
     }
   }
   if (board) board.innerHTML = html;
@@ -4584,10 +4586,10 @@ function renderChunks(app) {
       const isRem = d && d.removed.has(id), isAdd = d && d.added.has(id);
       if (tok === '.') {
         const t = `第${r + 1}行第${col + 1}列 · 更新前留空${isAdd ? '（更新后新增）' : ''}`;
-        oldHtml += `<div class="cell empty" title="${t}"></div>`;
+        oldHtml += `<div class="cell empty" data-tip="${t}"></div>`;
       } else {
         const t = tipOf(tok, r, col, isRem ? ' · 本次移除' : (isAdd ? ' · 本次替换' : ' · 保留'));
-        oldHtml += `<div class="cell planted${isRem ? ' removed-plant' : ''}" title="${t}">${chipHtml(cellSp(tok), cellColor(tok))}</div>`;
+        oldHtml += `<div class="cell planted${isRem ? ' removed-plant' : ''}" data-tip="${t}">${chipHtml(cellSp(tok), cellColor(tok), '', true)}</div>`;
       }
     }
     if (boardOld) boardOld.innerHTML = oldHtml;
@@ -4690,7 +4692,7 @@ function renderFullField(app) {
     const tagStyle = !above ? `left:${ox + 2}px;top:${oy - 13}px`
       : (!below ? `left:${ox + 2}px;top:${oy + bs + 1}px`
         : (!right ? `left:${ox + bs + 2}px;top:${oy + 2}px` : `left:${ox + 2}px;top:${oy + 2}px`));
-    html += `<div class="ff-block-tag ${pos.type === 'partial' ? 'partial' : ''}" data-ci="${ci}" style="${tagStyle}" title="区块 ${ci + 1} · 地图(${pos.mr + 1},${pos.mc + 1}) · 点击查看该区块">#${ci + 1}</div>`;
+    html += `<div class="ff-block-tag ${pos.type === 'partial' ? 'partial' : ''}" data-ci="${ci}" style="${tagStyle}" data-tip="区块 ${ci + 1} · 地图(${pos.mr + 1},${pos.mc + 1}) · 点击查看该区块">#${ci + 1}</div>`;
     if (!g) continue;
     const mk = chunkMask(st, ci);
     for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) {
@@ -4699,15 +4701,15 @@ function renderFullField(app) {
       if (tok !== '.') {
         const sp = cellSp(tok), col = cellColor(tok);
         parentN++; cnt[tok] = (cnt[tok] || 0) + 1;
-        const ft = `${FLOWER_BOOK[sp].name}·${cname(sp, col)}（${DEPTH_NAME[cdepth(sp, col)]}品质）· 区块${ci + 1} (${r + 1},${c + 1}) · 本株`;
-        html += `<div class="ff-cell" style="left:${ox + c * cell}px;top:${oy + r * cell}px;width:${cell}px;height:${cell}px" title="${ft}">${chipHtml(sp, col)}</div>`;
+        const ft = `${FLOWER_BOOK[sp].name}·${cname(sp, col)}（${DEPTH_NAME[cdepth(sp, col)]}品质）· 区块${ci + 1} 第${r + 1}行第${c + 1}列 · 本株`;
+        html += `<div class="ff-cell" style="left:${ox + c * cell}px;top:${oy + r * cell}px;width:${cell}px;height:${cell}px" data-tip="${ft}">${chipHtml(sp, col, '', true)}</div>`;
       }
     }
     for (const cr of Object.values(st.crossResults)) {
       if (cr.ci !== ci || g[cr.r][cr.c] !== '.') continue;
       newN++; const k = ckey(cr.sp, cr.color); cnt[k] = (cnt[k] || 0) + 1;
-      const ft = `实际杂交产出 ${FLOWER_BOOK[cr.sp].name}·${cname(cr.sp, cr.color)} ×${cr.n}（${cr.state === 'bud' ? '花苞' : '花朵'}）· 区块${ci + 1} (${cr.r + 1},${cr.c + 1}) · 点击修改或清除`;
-      html += `<div class="ff-cell new" data-r="${cr.r}" data-c="${cr.c}" data-ci="${ci}" style="left:${ox + cr.c * cell}px;top:${oy + cr.r * cell}px;width:${cell}px;height:${cell}px" title="${ft}">${chipHtml(cr.sp, cr.color)}</div>`;
+      const ft = `实际杂交产出 ${FLOWER_BOOK[cr.sp].name}·${cname(cr.sp, cr.color)}（${DEPTH_NAME[cdepth(cr.sp, cr.color)]}品质）×${cr.n}（${cr.state === 'bud' ? '花苞' : '花朵'}）· 区块${ci + 1} 第${cr.r + 1}行第${cr.c + 1}列 · 点击修改或清除`;
+      html += `<div class="ff-cell new" data-r="${cr.r}" data-c="${cr.c}" data-ci="${ci}" style="left:${ox + cr.c * cell}px;top:${oy + cr.r * cell}px;width:${cell}px;height:${cell}px" data-tip="${ft}">${chipHtml(cr.sp, cr.color, '', true)}</div>`;
     }
   }
   box.innerHTML = html;
@@ -4771,8 +4773,8 @@ function loadChipImage(key) {
   return p;
 }
 
-/** 按当前缩放把全田地预览画成 Canvas（2x 像素密度） */
-async function buildFullFieldCanvas(app) {
+/** 按当前缩放把全田地预览画成 Canvas（2x 像素密度）；progress(pct, text) 可选，用于进度提示 */
+async function buildFullFieldCanvas(app, progress) {
   const st = app.state;
   const N = chunkCount(st);
   const positions = Array.from({ length: N }, (_, ci) => ({ ci, pos: mapCellOf(st, ci) }));
@@ -4796,6 +4798,7 @@ async function buildFullFieldCanvas(app) {
   for (const cr of Object.values(st.crossResults || {})) keys.add(`${cr.sp}:${cr.color}`);
   const imgs = new Map();
   await Promise.all([...keys].map(async (k) => { const img = await loadChipImage(k); if (img) imgs.set(k, img); }));
+  if (progress) progress(35, `图标就绪（${imgs.size} 个），绘制 ${positions.length} 个区块…`);
 
   const canvas = document.createElement('canvas');
   canvas.width = Math.round((W + PAD * 2) * SCALE);
@@ -4844,7 +4847,9 @@ async function buildFullFieldCanvas(app) {
   };
 
   const occupied = new Set(positions.map((x) => x.pos.mr + ',' + x.pos.mc));
-  for (const { ci, pos } of positions) {
+  const crs = Object.values(st.crossResults || {});
+  for (let pi = 0; pi < positions.length; pi++) {
+    const { ci, pos } = positions[pi];
     const ox = (pos.mc - minMc) * 16 * cell, oy = (pos.mr - minMr) * 16 * cell, bs = 16 * cell;
     const g = currentChunkGrid(st, ci);
     if (g) {
@@ -4870,7 +4875,7 @@ async function buildFullFieldCanvas(app) {
       ctx.strokeRect(ox + 1, oy + 1, bs - 2, bs - 2);
     }
     // 图上登记的新杂交花（绿底 + 新角标）
-    for (const cr of Object.values(st.crossResults || {})) {
+    for (const cr of crs) {
       if (cr.ci !== ci || !g || g[cr.r][cr.c] !== '.') continue;
       const x = ox + cr.c * cell, y = oy + cr.r * cell;
       ctx.fillStyle = '#dcfce7';
@@ -4895,39 +4900,90 @@ async function buildFullFieldCanvas(app) {
     if (above && below) { ty = oy + 2; tx = ox + 2; }
     if (above && below && !right) { tx = ox + bs + 2; ty = oy + 2; }
     drawTag(`#${ci + 1}`, tx, ty, pos.type === 'partial' ? '#0369a1' : '#344054');
+    if (progress) progress(35 + Math.round(27 * (pi + 1) / positions.length), `绘制区块 ${pi + 1}/${positions.length}…`);
   }
   ctx.restore();
+  if (progress) progress(64, '布局绘制完成，编码 PNG…');
   return canvas;
+}
+
+/* ---- 复制截图：进度浮层 + 按钮禁用防连点 + 分段耗时 ---- */
+let ffShotBusy = false;
+let ffProgTimer = null;
+function ffProgShow(pct, text) {
+  const box = $('#ffProg'), bar = $('#ffProgBar'), tx = $('#ffProgText');
+  if (box) box.style.display = 'flex';
+  if (bar) bar.style.width = Math.max(0, Math.min(100, Number(pct) || 0)) + '%';
+  if (tx && text) tx.textContent = text;
+}
+function ffProgHide() {
+  const box = $('#ffProg');
+  if (box) box.style.display = 'none';
+  if (ffProgTimer) { clearInterval(ffProgTimer); ffProgTimer = null; }
 }
 
 /** 复制全田地截图为 PNG 到剪贴板；不支持写图片剪贴板时降级为下载 PNG */
 async function copyFullFieldImage(app) {
-  toast('正在生成全田截图…');
-  let canvas, blob;
+  if (ffShotBusy) return;
+  ffShotBusy = true;
+  const btn = $('#fullCopyImg');
+  const oldLabel = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 复制中…'; btn.title = '正在生成并复制全田截图，请稍候（勿重复点击）'; }
+  const now = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+  const t0 = now();
+  const elapsed = () => Math.max(0, (now() - t0) / 1000);
+  let stepText = '准备绘制…';
+  const setStep = (pct, txt) => { if (txt) stepText = txt; ffProgShow(pct, `${stepText}（已用 ${elapsed().toFixed(1)}s）`); };
+  const waitPaint = (ms = 30) => new Promise((r) => setTimeout(r, ms));
+  setStep(5, '准备绘制…');
+  ffProgTimer = setInterval(() => { const tx = $('#ffProgText'); if (tx) tx.textContent = `${stepText}（已用 ${elapsed().toFixed(1)}s）`; }, 100);
   try {
-    canvas = await buildFullFieldCanvas(app);
-    blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+    await waitPaint();
+    setStep(10, '预载花朵图标…');
+    const canvas = await buildFullFieldCanvas(app, (pct, txt) => setStep(pct, txt));
+    setStep(68, '编码 PNG（toBlob）…');
+    await waitPaint(10);
+    const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+    if (!blob) throw new Error('PNG 编码返回空（画布可能过大或内存不足）');
+    const tEnc = elapsed();
+    const kb = Math.max(1, Math.round(blob.size / 1024));
+    setStep(88, '写入剪贴板…');
+    await waitPaint(10);
+    let clipErr = '';
+    try {
+      if (!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem)) throw new Error('浏览器不支持图片剪贴板接口');
+      await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
+    } catch (e) { clipErr = (e && e.message) ? e.message : String(e); }
+    const total = elapsed();
+    setStep(100, '完成');
+    if (!clipErr) {
+      const msg = `已复制全田截图（${canvas.width}×${canvas.height}，${kb} KB，耗时 ${total.toFixed(2)}s）`;
+      if (typeof console !== 'undefined' && console.info) console.info('[全田截图]', { total: +total.toFixed(3), generate: +tEnc.toFixed(3), clipboard: +(total - tEnc).toFixed(3), px: `${canvas.width}x${canvas.height}`, kb });
+      toast(msg, false, 5200);
+      return;
+    }
+    // 降级：下载 PNG
+    let url = '', dlErr = '';
+    try {
+      url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `全田地预览_${bjFileStamp()}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch (e2) { dlErr = (e2 && e2.message) ? e2.message : String(e2); }
+    if (typeof console !== 'undefined' && console.warn) console.warn('[全田截图] 写剪贴板失败', clipErr);
+    toast(dlErr
+      ? `写入剪贴板失败（${clipErr}），下载也失败（${dlErr}）；可改用「新页面打开（仅图）」后截图（耗时 ${total.toFixed(2)}s）`
+      : `写入剪贴板失败（${clipErr}）：${/not|denied|unsupported|不支持/i.test(clipErr) ? '需在 https 页面并允许剪贴板权限' : '请检查浏览器权限'}；已改为下载 PNG（${kb} KB，耗时 ${total.toFixed(2)}s）`, true, 8000);
   } catch (e) {
-    toast('生成截图失败：' + (e && e.message ? e.message : String(e)), true);
-    return;
-  }
-  if (!blob) { toast('生成截图失败', true); return; }
-  try {
-    if (!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem)) throw new Error('unsupported');
-    await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
-    toast(`已复制全田截图（${canvas.width}×${canvas.height} PNG），可直接粘贴`);
-    return;
-  } catch (e) { /* 降级下载 */ }
-  try {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `全田地预览_${bjFileStamp()}.png`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-    toast('浏览器不允许写入图片剪贴板，已改为下载 PNG 图片', true);
-  } catch (e2) {
-    toast('复制失败：' + (e2 && e2.message ? e2.message : String(e2)), true);
+    const msg = (e && e.message) ? e.message : String(e);
+    if (typeof console !== 'undefined' && console.error) console.error('[全田截图] 失败', e);
+    toast(`生成全田截图失败：${msg}（耗时 ${elapsed().toFixed(2)}s）`, true, 8000);
+  } finally {
+    ffProgHide();
+    ffShotBusy = false;
+    if (btn) { btn.disabled = false; btn.textContent = oldLabel || '复制截图'; btn.title = '把当前全田地大图复制为 PNG 图片到剪贴板，可直接粘贴'; }
   }
 }
 
@@ -4978,11 +5034,10 @@ function bindBoardEvents(app) {
   // 悬浮提示
   const tip = $('#flowerTip');
   const showTip = (e) => {
-    const el = e.target.closest('[title]');
+    const el = e.target.closest('[data-tip]');
     if (!el || !tip) return;
-    const t = el.getAttribute('title');
-    el.dataset.tipHold = t; el.removeAttribute('title');
-    tip.textContent = t; tip.style.display = 'block';
+    tip.textContent = el.getAttribute('data-tip') || '';
+    tip.style.display = 'block';
     tip.style.left = Math.min(window.innerWidth - 320, e.clientX + 12) + 'px';
     tip.style.top = (e.clientY + 14) + 'px';
   };
@@ -4991,9 +5046,7 @@ function bindBoardEvents(app) {
     tip.style.left = Math.min(window.innerWidth - 320, e.clientX + 12) + 'px';
     tip.style.top = (e.clientY + 14) + 'px';
   };
-  const hideTip = (e) => {
-    const el = e.target.closest('[data-tip-hold]');
-    if (el) { el.setAttribute('title', el.dataset.tipHold); delete el.dataset.tipHold; }
+  const hideTip = () => {
     if (tip) tip.style.display = 'none';
   };
   document.addEventListener('mouseover', (e) => {
