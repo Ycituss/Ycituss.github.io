@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:11575e8cc0ab0753 */
+   src:cafa0bbd48820f41 */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -1901,12 +1901,38 @@ function freshReplan(state) {
   });
   plan.mode = 'fresh';
   plan.keepChildren = state.params.keepChildren !== false;
-  plan.oldGrids = null;
-  plan.chunkDiff = null;
+  // 完全重算也生成新旧对比与闲置库存变化明细（旧图 = 重算前的当前摆放）
+  const newGrids = plan.chunks.map((c) => c.grid);
+  const prevGrids = state.baseline && state.baseline.length ? state.baseline.slice(0, N) : null;
+  const prevUsed = prevGrids ? usedInGrids(prevGrids) : {};
+  if (prevGrids && Object.keys(prevUsed).length) {
+    const oldGrids = cloneGrids(prevGrids);
+    while (oldGrids.length < N) oldGrids.push(Array.from({ length: 16 }, () => Array(16).fill('.')));
+    plan.oldGrids = oldGrids;
+    plan.chunkDiff = newGrids.map((g, ci) => {
+      const cnt = {}, og = oldGrids[ci];
+      for (let r = 0; r < 16; r++) for (let cc = 0; cc < 16; cc++) {
+        if (og[r][cc] === g[r][cc]) continue;
+        if (og[r][cc] !== '.') cnt[og[r][cc]] = (cnt[og[r][cc]] || 0) - 1;
+        if (g[r][cc] !== '.') cnt[g[r][cc]] = (cnt[g[r][cc]] || 0) + 1;
+      }
+      return Object.fromEntries(Object.entries(cnt).filter(([, v]) => v !== 0));
+    });
+    const d = diffAgainst(oldGrids, newGrids);
+    d.mode = 'fresh';
+    d.idleMode = 'all';
+    d.freshChangedCount = d.changedCount;
+    d.unmet = {};
+    d.zoneChanges = idleChangesOf(state, usedInGrids(oldGrids), usedInGrids(newGrids));
+    state.diffInfo = d;
+  } else {
+    plan.oldGrids = null;
+    plan.chunkDiff = null;
+    state.diffInfo = null;
+  }
   state.currentPlan = plan;
-  state.diffInfo = null;
   state.idleAlertsGlobal = [];
-  state.baseline = cloneGrids(plan.chunks.map((c) => c.grid));
+  state.baseline = cloneGrids(newGrids);
   cleanIdleEnabled(state);
   return plan;
 }
@@ -2192,6 +2218,8 @@ function minimalUpdate(state) {
   d.unmet = unmet;
   // 本次更新前后，各花色在 杂交田 / 保留区 / 闲置区 之间的转移（如 闲置区 → 杂交田）
   d.zoneChanges = idleOutChangesOf(state, usedInGrids(base), usedInGrids(work));
+  d.mode = 'minimal';
+  d.idleMode = 'out';
   state.diffInfo = d;
   // 新摆上的花继承库存中该花色的累计采摘次数
   d.added.forEach((id) => {
@@ -2467,6 +2495,47 @@ function diffAgainst(before, after) {
 }
 
 /**
+ * 完全重算用：闲置库存变化明细（含转出与转入）。
+ * 数量 = 旧/新闲置区（computeZoneRows）之差；并尽量标出转入/转出的对方区。
+ */
+function idleChangesOf(state, oldUsed, newUsed) {
+  const a = zoneMapOf(state, oldUsed), b = zoneMapOf(state, newUsed);
+  const keys = new Set([...a.keys(), ...b.keys()]);
+  const out = [];
+  for (const k of keys) {
+    const A = a.get(k) || { field: 0, keep: 0, idle: 0 };
+    const B = b.get(k) || { field: 0, keep: 0, idle: 0 };
+    const delta = (B.idle || 0) - (A.idle || 0);
+    if (!delta) continue;
+    const moves = [];
+    if (delta < 0) {
+      let n = -delta;
+      const toField = Math.min(n, Math.max(0, (B.field || 0) - (A.field || 0)));
+      if (toField) { moves.push({ from: 'idle', to: 'field', n: toField }); n -= toField; }
+      const toKeep = Math.min(n, Math.max(0, (B.keep || 0) - (A.keep || 0)));
+      if (toKeep) { moves.push({ from: 'idle', to: 'keep', n: toKeep }); n -= toKeep; }
+      if (n > 0) moves.push({ from: 'idle', to: 'trim', n });
+    } else {
+      let n = delta;
+      const fromField = Math.min(n, Math.max(0, (A.field || 0) - (B.field || 0)));
+      if (fromField) { moves.push({ from: 'field', to: 'idle', n: fromField }); n -= fromField; }
+      const fromKeep = Math.min(n, Math.max(0, (A.keep || 0) - (B.keep || 0)));
+      if (fromKeep) { moves.push({ from: 'keep', to: 'idle', n: fromKeep }); n -= fromKeep; }
+      if (n > 0) moves.push({ from: 'field', to: 'idle', n });
+    }
+    const [sp, c] = k.split(':');
+    const info = FLOWER_BOOK[sp];
+    if (!info || !info.colors[c]) continue;
+    out.push({
+      k, sp, c, name: info.name, cname: cname(sp, c), depth: info.colors[c][3],
+      moves, before: { ...A }, after: { ...B },
+    });
+  }
+  out.sort((x, y) => (y.depth - x.depth) || x.name.localeCompare(y.name) || (x.c > y.c ? 1 : -1));
+  return out;
+}
+
+/**
  * 「区域调整」展示口径：只列从闲置区转出的花色，数量 = 旧闲置区 − 新闲置区
  * （按 computeZoneRows 对旧/新摆田分别算出的闲置区差异）。
  */
@@ -2682,6 +2751,7 @@ function crossSuggestions(state, ci, r, c) {
   __def(__exports, "minimalUpdate", () => minimalUpdate);
   __def(__exports, "trimOverInventory", () => trimOverInventory);
   __def(__exports, "diffAgainst", () => diffAgainst);
+  __def(__exports, "idleChangesOf", () => idleChangesOf);
   __def(__exports, "idleOutChangesOf", () => idleOutChangesOf);
   __def(__exports, "zoneChangesOf", () => zoneChangesOf);
   __def(__exports, "cleanCellState", () => cleanCellState);
@@ -4724,7 +4794,7 @@ function renderChunks(app) {
     const sp = cellSp(tok), cc = cellColor(tok);
     return `${FLOWER_BOOK[sp].name}·${cname(sp, cc)}（${DEPTH_NAME[cdepth(sp, cc)]}品质）· 第${r + 1}行第${col + 1}列${extra || ''}`;
   };
-  const hasCompare = plan.mode === 'minimal' && plan.oldGrids && plan.oldGrids[app.activeChunk];
+  const hasCompare = (plan.mode === 'minimal' || plan.mode === 'fresh') && plan.oldGrids && plan.oldGrids[app.activeChunk];
   const showCmp = !!hasCompare && app.compareOn;
   const cmpCol = $('#cmpGrid') ? $('#cmpGrid').parentElement : null;
   if (showCmp && cmpCol) {
@@ -4752,7 +4822,7 @@ function renderChunks(app) {
   if (ctog) ctog.textContent = showCmp ? '收起旧图对比' : '显示新旧对比';
   if (chint) chint.textContent = showCmp
     ? '左：更新前（删/换/增 角标 = 本次删除/替换/新增）· 右：更新后（新摆法）；下方列出本区块每种花的增减；已登记的实际杂交花见「全田地预览」'
-    : '当前为最少改动更新结果，可展开旧图对比';
+    : '可展开旧图对比（旧图角标：删 / 换 / 增 表示相对新摆法的变动）';
 
   let html = '';
   for (let r = 0; r < 16; r++) for (let col = 0; col < 16; col++) {
@@ -5463,26 +5533,38 @@ function applyTodayEditor(app) {
 
 const ZONE_LABEL = { field: '杂交田', keep: '保留区', idle: '闲置区', trim: '库存修正（原摆田超库存）' };
 
-/** 区域调整明细的 HTML：只列闲置区转出的花色（数量 = 旧闲置区 − 新闲置区） */
-function zoneChangeInner(changes) {
+/** 区域调整 / 闲置库存变化明细的 HTML（mode='all' 为完全重算的转入+转出变化） */
+function zoneChangeInner(changes, mode) {
+  const all = mode === 'all';
   if (!Array.isArray(changes) || !changes.length) {
-    return '<span class="sub">区域调整：无（没有从闲置区转出的花）</span>';
+    return all
+      ? '<span class="sub">闲置库存变化：无（旧/新闲置区没有变化）</span>'
+      : '<span class="sub">区域调整：无（没有从闲置区转出的花）</span>';
   }
   const pills = changes.map((z) => {
     const mv = z.moves.map((m) => `${ZONE_LABEL[m.from]} → ${ZONE_LABEL[m.to]} ×${m.n}`).join('，');
-    return `<span class="diff-pill edit">${chipHtml(z.sp, z.c, 'sm')}${esc(z.name)}·${esc(z.cname)}：${esc(mv)}</span>`;
+    const idleTxt = all && z.before && z.after ? `闲置 ${z.before.idle || 0} → ${z.after.idle || 0}｜` : '';
+    return `<span class="diff-pill edit">${chipHtml(z.sp, z.c, 'sm')}${esc(z.name)}·${esc(z.cname)}：${idleTxt}${esc(mv)}</span>`;
   }).join('');
-  return `<b>区域调整 · 闲置区转出（${changes.length} 种）：</b>${pills}`;
+  return `<b>${all ? '闲置库存变化' : '区域调整 · 闲置区转出'}（${changes.length} 种）：</b>${pills}`;
 }
 
 function renderDiff(app) {
   const st = app.state;
   const box = $('#diffBox'), info = $('#baselineInfo');
   const d = st.diffInfo;
-  const zoneHtml = d ? `<div style="margin-top:8px;line-height:2">${zoneChangeInner(d.zoneChanges)}</div>` : '';
+  const zoneMode = d && d.idleMode === 'all' ? 'all' : 'out';
+  const zoneHtml = d ? `<div style="margin-top:8px;line-height:2">${zoneChangeInner(d.zoneChanges, zoneMode)}</div>` : '';
   if (box) {
     if (!d) {
       box.innerHTML = '<span class="diff-pill">当前为全新生成方案（尚无改动对照）</span>';
+    } else if (d.mode === 'fresh') {
+      box.innerHTML = `
+        <span class="diff-pill edit">完全重排 · 改动 <b>${d.changedCount}</b> 格</span>
+        <span class="diff-pill add">新增 <b>${d.addedCount}</b> 朵</span>
+        <span class="diff-pill del">移除 <b>${d.removedCount}</b> 朵</span>
+        <span class="diff-pill">原地保留 <b>${d.kept}</b> 格</span>
+        ${zoneHtml}`;
     } else {
       const unmetN = Object.values(d.unmet || {}).reduce((a, b) => a + b, 0);
       box.innerHTML = `
@@ -5497,7 +5579,7 @@ function renderDiff(app) {
   }
   // 其他面板（今日摆田 KPI 区、采摘与退化）也同步显示最近一次区域调整
   const shared = d
-    ? `<div style="line-height:2"><span class="sub">最近一次「最少改动更新 / 推进次日」的区域调整：</span> ${zoneChangeInner(d.zoneChanges)}</div>`
+    ? `<div style="line-height:2"><span class="sub">${d.mode === 'fresh' ? '最近一次「完全重算」的闲置库存变化：' : '最近一次「最少改动更新 / 推进次日」的区域调整：'}</span> ${zoneChangeInner(d.zoneChanges, zoneMode)}</div>`
     : '<span class="sub">尚无「最少改动更新」记录；点「最少改动更新」或「推进次日」后，这里会列出哪些花在 杂交田 / 保留区 / 闲置区 之间调整（如「闲置区 → 杂交田」）。</span>';
   const bz = $('#boardZoneBox'), pz = $('#pickZoneBox');
   if (bz) bz.innerHTML = shared;
