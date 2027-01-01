@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:cafa0bbd48820f41 */
+   src:d21c23b03717b0fe */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -1933,6 +1933,8 @@ function freshReplan(state) {
   state.currentPlan = plan;
   state.idleAlertsGlobal = [];
   state.baseline = cloneGrids(newGrids);
+  // 完全重排后旧摆田上的「图上登记的杂交花」位置已失效 → 清空标记（库存与当日新花列表保持不动）
+  state.crossResults = {};
   cleanIdleEnabled(state);
   return plan;
 }
@@ -4830,9 +4832,10 @@ function renderChunks(app) {
       html += `<div class="cell blocked" data-tip="第${r + 1}行第${col + 1}列 · 不可用格（不能摆花，也不能作新花落点）"></div>`;
       continue;
     }
-    const tok = c.grid[r][col], id = app.activeChunk + ':' + r + ':' + col;
+    const tok = c.grid[r][col];
     const stc = getCellState(st, app.activeChunk, r, col);
-    // 新摆田直接显示新摆法，不做新旧变动的任何标记（变动标记只画在左/旧摆田上）
+    // 新摆田直接显示新摆法：不做新旧变动标记，也不叠加「图上登记的杂交花」标记
+    // （不论新旧对比是否展开，新图都相同；杂交花登记可在「全田地预览」查看/修改）
     let cls = '';
     if (tok !== '.') {
       if (stc.pickedToday) cls += ' picked';
@@ -4841,13 +4844,7 @@ function renderChunks(app) {
     }
     const stateTxt = stc.pickedToday ? ' · 今日已摘（现为花苞，明日开花）' : stc.bud ? ' · 花苞（明日开花，仍可参与杂交）' : stc.degraded ? ' · 已退化为白品质' : '';
     if (tok === '.') {
-      const cr = showCmp ? null : st.crossResults[id];
-      if (cr) {
-        const t = `实际杂交产出 ${FLOWER_BOOK[cr.sp].name}·${cname(cr.sp, cr.color)}（${DEPTH_NAME[cdepth(cr.sp, cr.color)]}品质）×${cr.n}（${cr.state === 'bud' ? '花苞' : '花朵'}，已同步当日新花）· 点击修改或清除`;
-        html += `<div class="cell empty result" data-r="${r}" data-c="${col}" data-tip="第${r + 1}行 第${col + 1}列 · ${t}">${chipHtml(cr.sp, cr.color, '', true)}</div>`;
-      } else {
-        html += `<div class="cell empty" data-r="${r}" data-c="${col}" data-tip="第${r + 1}行 第${col + 1}列 · 留空/落点，点击登记今天实际杂交出的花"></div>`;
-      }
+      html += `<div class="cell empty" data-r="${r}" data-c="${col}" data-tip="第${r + 1}行 第${col + 1}列 · 留空/落点，点击登记今天实际杂交出的花"></div>`;
     } else {
       const extra = `${stc.picks ? ' · 已采摘' + stc.picks + '次' : ''}${stateTxt}`;
       const t = tipOf(tok, r, col, extra);
