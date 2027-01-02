@@ -1,5 +1,5 @@
 /* 自动生成，请勿直接编辑。源码见 js/，重新生成：node tools/build.mjs
-   src:d21c23b03717b0fe */
+   src:c951fd52e88309fa */
 (function () {
 'use strict';
 const __cache = new Map();
@@ -1933,8 +1933,11 @@ function freshReplan(state) {
   state.currentPlan = plan;
   state.idleAlertsGlobal = [];
   state.baseline = cloneGrids(newGrids);
-  // 完全重排后旧摆田上的「图上登记的杂交花」位置已失效 → 清空标记（库存与当日新花列表保持不动）
+  // 完全重排后旧摆田上的「图上登记的杂交花」位置失效；手动调整 / 当日新花的临时条目
+  // 在重算后清空（数值已并入库存，不再支持逐条撤销）
   state.crossResults = {};
+  state.todayEntries = [];
+  state.manualEntries = [];
   cleanIdleEnabled(state);
   return plan;
 }
@@ -2247,6 +2250,10 @@ function minimalUpdate(state) {
     idleAlerts: [], params: P,
   };
   state.baseline = cloneGrids(work);
+  // 重算完成后清空临时记录：图上登记杂交花（旧坐标失效）、当日新花 / 手动调整条目（已并入库存，不再可撤销）
+  state.crossResults = {};
+  state.todayEntries = [];
+  state.manualEntries = [];
   cleanIdleEnabled(state);
   return state.currentPlan;
 }
@@ -4832,10 +4839,10 @@ function renderChunks(app) {
       html += `<div class="cell blocked" data-tip="第${r + 1}行第${col + 1}列 · 不可用格（不能摆花，也不能作新花落点）"></div>`;
       continue;
     }
-    const tok = c.grid[r][col];
+    const tok = c.grid[r][col], id = app.activeChunk + ':' + r + ':' + col;
     const stc = getCellState(st, app.activeChunk, r, col);
-    // 新摆田直接显示新摆法：不做新旧变动标记，也不叠加「图上登记的杂交花」标记
-    // （不论新旧对比是否展开，新图都相同；杂交花登记可在「全田地预览」查看/修改）
+    // 新摆田直接显示新摆法：不做新旧变动标记；
+    // 但当前布置上刚登记的「图上杂交花」要显示（重算后 crossResults 会被清空，自然不再显示）
     let cls = '';
     if (tok !== '.') {
       if (stc.pickedToday) cls += ' picked';
@@ -4844,7 +4851,13 @@ function renderChunks(app) {
     }
     const stateTxt = stc.pickedToday ? ' · 今日已摘（现为花苞，明日开花）' : stc.bud ? ' · 花苞（明日开花，仍可参与杂交）' : stc.degraded ? ' · 已退化为白品质' : '';
     if (tok === '.') {
-      html += `<div class="cell empty" data-r="${r}" data-c="${col}" data-tip="第${r + 1}行 第${col + 1}列 · 留空/落点，点击登记今天实际杂交出的花"></div>`;
+      const cr = st.crossResults[id];
+      if (cr) {
+        const t = `实际杂交产出 ${FLOWER_BOOK[cr.sp].name}·${cname(cr.sp, cr.color)}（${DEPTH_NAME[cdepth(cr.sp, cr.color)]}品质）×${cr.n}（${cr.state === 'bud' ? '花苞' : '花朵'}，已同步当日新花）· 点击修改或清除`;
+        html += `<div class="cell empty result" data-r="${r}" data-c="${col}" data-tip="第${r + 1}行 第${col + 1}列 · ${t}">${chipHtml(cr.sp, cr.color, '', true)}</div>`;
+      } else {
+        html += `<div class="cell empty" data-r="${r}" data-c="${col}" data-tip="第${r + 1}行 第${col + 1}列 · 留空/落点，点击登记今天实际杂交出的花"></div>`;
+      }
     } else {
       const extra = `${stc.picks ? ' · 已采摘' + stc.picks + '次' : ''}${stateTxt}`;
       const t = tipOf(tok, r, col, extra);
@@ -4896,9 +4909,12 @@ function renderChunks(app) {
 
   const cnt = {};
   for (const row of c.grid) for (const tok of row) if (tok !== '.') cnt[tok] = (cnt[tok] || 0) + 1;
+  // 花名明细：×本区块摆田株数（括号内 = 该花色当前闲置区株数，取自分区清单的闲置采集区）
+  const idleN = new Map((app.zone && app.zone.idle ? app.zone.idle : []).map((r) => [r.k, r.idle || 0]));
   const legend = Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([tok, n]) => {
     const sp = cellSp(tok), ch = cellColor(tok);
-    return `<span>${chipHtml(sp, ch, 'sm')}${FLOWER_BOOK[sp].name}${cname(sp, ch)} ×${n}</span>`;
+    const iq = idleN.get(tok) || 0;
+    return `<span title="×${n} = 本区块摆田株数；括号内 = 该花色当前闲置区株数"><span class="sub" style="margin-right:0">${chipHtml(sp, ch, 'sm')}${FLOWER_BOOK[sp].name}${cname(sp, ch)} ×${n}（${iq}）</span></span>`;
   }).join('');
   const legEl = $('#legend');
   if (legEl) legEl.innerHTML = legend || '<span class="sub">该区块无亲本</span>';
